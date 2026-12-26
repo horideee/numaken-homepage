@@ -1,0 +1,78 @@
+{
+  "sections": [
+    {
+      "title": "仮埋葬",
+      "items": [
+        {"date": "2026.12", "title": "仮埋葬のあとがき", "url": "/karimaisou.html", "note": "祖父が死んだとき、ぼくはテレビゲームをやっていた。", "new": true},
+        {"date": "2026.12", "title": "戦没者への追悼式辞", "url": "/karimaisou.html#shikiji", "note": "ワンマン「仮埋葬」で読んだ詩", "new": true}
+      ]
+    },
+    {
+      "title": "日記",
+      "items": [
+        {"date": "", "title": "沼田謙二朗避難日記", "url": "https://numaken.hatenadiary.com/", "note": "いまの日記"},
+        {"date": "", "title": "note", "url": "https://note.com/numata_kenjirou", "note": "連載「ぼくんちの歴史」ほか"},
+        {"date": "2021–25", "title": "HPの日記", "url": "/diary.html"}
+      ]
+    },
+    {
+      "title": "読みもの",
+      "items": [
+        {"date": "2025.12", "title": "ソウルの問題に寄せる長いポスト", "url": "/soul-no-mondai.html"},
+        {"date": "2024.8", "title": "「沼田謙二朗VS千葉」の記録", "url": "/numatavschiba.html"},
+        {"date": "2024.1", "title": "2024年の抱負", "url": "/2024houfu.html"},
+        {"date": "2023.11", "title": "国際芸術祭に行ってからのポエム", "url": "/222693855533464348993108512395348921238712390123631242512398125091245612512.html"}
+      ]
+    },
+    {
+      "title": "詩",
+      "items": [
+        {"date": "2026", "title": "詩 2026年", "url": "/poem2022-02.html"},
+        {"date": "2022–25", "title": "詩 2022年〜2025年", "url": "/poem2022-2025.html"}
+      ]
+    },
+    {
+      "title": "歌詞",
+      "items": [
+        {"title": "町の家 整備士編", "url": "/300101239823478-25972206332276332232.html"},
+        {"title": "町の家 実家編", "url": "/300101239823478-234552347832232.html"},
+        {"title": "パークハイツからくりだして", "url": "/12497125401246312495124521248412363124251236712426123841237512390.html"},
+        {"title": "父への弔辞", "url": "/2923812408123982434036766.html"},
+        {"title": "能登と原発", "url": "/3302130331123922140730330.html"},
+        {"title": "横で聞いた言葉", "url": "/27178123913286212356123833532833865.html"},
+        {"title": "小さな歌", "url": "/23567123731239427468.html"},
+        {"title": "星とおでん", "url": "/2614312392123621239112435.html"},
+        {"title": "三千年紀の鳥", "url": "/199772131524180320001239840165.html"},
+        {"title": "震災の後で", "url": "/3866328797123982446012391.html"},
+        {"title": "愛してた", "url": "/24859123751239012383.html"},
+        {"title": "とあるミュージシャンの話", "url": "/123921235412427125111251712540124721247112515125311239835441.html"},
+        {"title": "空の梯子", "url": "/31354123982679923376.html"},
+        {"title": "フェスティバル", "url": "/12501124551247312486124511249612523.html"}
+      ]
+    },
+    {
+      "title": "レビュー",
+      "items": [
+        {"date": "", "title": "吉村志保『ハイビスカス』", "url": "/review1.html"}
+      ]
+    },
+    {
+      "title": "ブログ",
+      "items": [
+        {"title": "tumblr", "url": "https://silen--ce.tumblr.com/"},
+        {"title": "Blogger", "url": "https://silen--ce.blogspot.com/"}
+      ]
+    },
+    {
+      "title": "昔のやつ",
+      "items": [
+        {"title": "過去のライブ", "url": "/past-live.html", "note": "2013年〜"},
+        {"title": "コラム……になりそこねた何か", "url": "/column.html", "note": "2015年"},
+        {"title": "昔の詩", "url": "/poem_old.html"},
+        {"title": "HPブログ", "url": "/blog.html", "note": "2017〜2018年"},
+        {"title": "思記", "url": "http://numatakenjirou.blog.fc2.com/", "note": "旧ブログ"},
+        {"title": "対思記", "url": "http://numata.doorblog.jp/", "note": "旧ブログ"}
+      ]
+    }
+  ]
+}

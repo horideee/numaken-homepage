@@ -11,7 +11,9 @@
  ]).then(function(a){
   var st=document.createElement("style");st.textContent=a[0];document.head.appendChild(st);
   el.innerHTML=a[1];
-  el.querySelector("[data-nk-schedule]").innerHTML=(a[2].lives||[]).map(function(l){
+  // 日付が過ぎたライブは出さない（過去のライブページに past.js が出す）
+  var today=new Date(Date.now()+9*3600*1000).toISOString().slice(0,10); // 日本時間の今日
+  el.querySelector("[data-nk-schedule]").innerHTML=(a[2].lives||[]).filter(function(l){return l.date>=today;}).sort(function(x,y){return x.date<y.date?-1:1;}).map(function(l){
    var lines=[l.venue].concat(l.details||[]).filter(Boolean).map(esc).join("<br>");
    var flyer=l.flyer?'<img class="nkFlyer" src="'+esc(l.flyer)+'" alt="'+esc(l.title)+' フライヤー" title="押すと拡大">':"";
    return '<div class="row"><div class="date"><span class="md">'+esc(l.md)+'</span><small>'+esc(l.yearWeekday)+'</small></div><div class="what">'+esc(l.title)+'<span>'+lines+'</span></div>'+flyer+'</div>';
