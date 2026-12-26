@@ -11,15 +11,26 @@
  ]).then(function(a){
   var st=document.createElement("style");st.textContent=a[0];document.head.appendChild(st);
   el.innerHTML=a[1];
-  var ul=el.querySelector("[data-nk-schedule]");
-  ul.innerHTML=(a[2].lives||[]).map(function(l){
-   var details=(l.details||[]).map(function(x){return "<span>"+esc(x)+"</span>";}).join("");
-   return '<li><div class="date"><span class="md">'+esc(l.md)+'</span><small>'+esc(l.yearWeekday)+'</small></div><div class="what">'+esc(l.title)+'<span>'+esc(l.venue)+'</span>'+details+'</div></li>';
+  el.querySelector("[data-nk-schedule]").innerHTML=(a[2].lives||[]).map(function(l){
+   var lines=[l.venue].concat(l.details||[]).filter(Boolean).map(esc).join("<br>");
+   var flyer=l.flyer?'<img class="nkFlyer" src="'+esc(l.flyer)+'" alt="'+esc(l.title)+' フライヤー" title="押すと拡大">':"";
+   return '<div class="row"><div class="date"><span class="md">'+esc(l.md)+'</span><small>'+esc(l.yearWeekday)+'</small></div><div class="what">'+esc(l.title)+'<span>'+lines+'</span></div>'+flyer+'</div>';
   }).join("");
-  var car=el.querySelector("[data-nk-carousel]");
-  if(car){var imgs=[].slice.call(car.querySelectorAll("img")),i=0,count=car.querySelector("[data-nk-count]");
-   function show(n){i=(n+imgs.length)%imgs.length;imgs.forEach(function(im,k){im.hidden=k!==i;});count.textContent=("0"+(i+1)).slice(-2)+" / "+("0"+imgs.length).slice(-2);}
-   car.querySelector("[data-nk-prev]").addEventListener("click",function(){show(i-1);});
-   car.querySelector("[data-nk-next]").addEventListener("click",function(){show(i+1);});}
+  // 写真の切り替え
+  var imgs=el.querySelectorAll("#nkStage img"),num=el.querySelector("#nkNum"),i=0;
+  function go(d){imgs[i].className="";i=(i+d+imgs.length)%imgs.length;imgs[i].className="on";num.textContent="0"+(i+1)+" / 0"+imgs.length;}
+  if(imgs.length){
+   el.querySelector("#nkPrev").addEventListener("click",function(){go(-1);});
+   el.querySelector("#nkNext").addEventListener("click",function(){go(1);});
+  }
+  // フライヤーの拡大
+  var box=document.createElement("div");box.id="nkLightbox";box.innerHTML='<img alt="">';document.body.appendChild(box);
+  function close(){box.className="";}
+  box.addEventListener("click",close);
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")close();});
+  el.addEventListener("click",function(e){
+   if(!e.target.classList.contains("nkFlyer"))return;
+   box.firstChild.src=e.target.src;box.firstChild.alt=e.target.alt;box.className="open";
+  });
  }).catch(function(e){el.textContent="読み込めませんでした。";console.error(e);});
 })();
