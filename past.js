@@ -12,6 +12,6 @@
    return head+"■"+[esc(l.md)+"("+day+")"+esc(l.venue),esc(l.title)].concat((l.details||[]).map(esc)).join("<br>");
   }).join("<br><br>");
   if(!html)return;
-  el.className="paragraph";el.style.paddingTop="28px";el.innerHTML=html;
+  el.className="paragraph";el.innerHTML="<br>"+html;
  }).catch(function(e){console.error(e);});
 })();
