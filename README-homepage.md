@@ -9,7 +9,9 @@
 Weeblyトップへ入れるコード（切替時）:
 
 ```html
-<div id="numaken-content"></div><script src="https://horideee.github.io/numaken-homepage/loader.js?v=1"></script>
+<div id="numaken-content"></div><script src="https://horideee.github.io/numaken-homepage/loader.js?v=2"></script>
 ```
 
 ライブ追加例は schedule.json の既存1件を複製して date/md/yearWeekday/title/venue/details/flyer を書き換える。`flyer` はフライヤー画像のURL。無いときは `""`。反映はGitHub Pages側で通常1分程度。
+
+`loader.js` を直したときだけ、`index.html`（とWeeblyのコード）の `loader.js?v=` の数字を1つ上げる。上げないと古い版がブラウザに残って表示が崩れる。他のファイルは上げなくてよい。
