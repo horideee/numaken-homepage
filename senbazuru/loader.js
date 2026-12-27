@@ -13,6 +13,11 @@ window.__senbaLoaded=true;
   function md2(r){var d=r.date.split('-');return (+d[1])+'/'+(+d[2]);}
   function applyBtn(r){return '<a class="btn" style="'+DARK+'" href="'+esc(APPLY+encodeURIComponent(r.md+' 第'+r.no+'回'))+'" target="_blank" rel="noopener">第'+r.no+'回の出演を申し込む（Googleフォーム）</a>';}
   function reserveBtn(r){return '<a class="btn" href="'+esc(RESERVE+encodeURIComponent(md2(r)+' 第'+r.no+'回 歌の千羽鶴（越谷 音楽茶屋ごりごりハウス）'))+'" target="_blank" rel="noopener">第'+r.no+'回の来場予約（Googleフォーム）</a>';}
+  function recruitFlyer(data,rs){
+    var f=data.recruitFlyer;
+    if(!f||!f.src||!rs.some(function(r){return r.recruit;}))return '';
+    return '<figure style="max-width:260px;margin:.3rem 0 1.1rem"><button type="button" class="img-btn" data-large="'+esc(f.src)+'" data-caption="出演者募集のビラ" aria-label="出演者募集のビラを大きく開く"><img src="'+esc(f.src)+'" alt="'+esc(f.alt||'出演者募集のビラ')+'"></button></figure>';
+  }
   function senbaNext(data){
     var today=new Date(Date.now()+9*3600*1000).toISOString().slice(0,10);
     var rs=(data.rounds||[]).filter(function(r){return r.date>=today;}).sort(function(x,y){return x.date<y.date?-1:1;});
@@ -28,7 +33,7 @@ window.__senbaLoaded=true;
     if(r.recruit)h+='<div style="margin-top:.6rem">出演者募集中</div>'+applyBtn(r);
     var rest=rs.slice(1);
     if(rest.length){
-      h+='<div class="upcoming">'+rest.map(function(x){return '<div style="margin:.2rem 0 1rem"><b class="m">第'+x.no+'回　'+esc(x.md)+'</b>'+(x.recruit?'　出演者募集中<br>'+applyBtn(x):'')+'</div>';}).join('')+'</div>';
+      h+='<div class="upcoming">'+recruitFlyer(data,rs)+rest.map(function(x){return '<div style="margin:.2rem 0 1rem"><b class="m">第'+x.no+'回　'+esc(x.md)+'</b>'+(x.recruit?'　出演者募集中<br>'+applyBtn(x):'')+'</div>';}).join('')+'</div>';
     }
     return h+'</div>';
   }

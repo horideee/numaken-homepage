@@ -5,6 +5,11 @@
     "cranes": 796,
     "yen": 793614
   },
+  "recruitFlyer": {
+    "memo": "出演者募集のビラ。recruit:true の回が一つもなくなると自動で消える",
+    "src": "https://horideee.github.io/numaken-homepage/senbazuru/flyers/2027-02-03-boshu.jpg",
+    "alt": "歌の千羽鶴プロジェクトの出演者募集ビラ。第24回2月15日（月）、第25回3月29日（月）。会場は越谷の音楽茶屋ごりごりハウス、持ち時間20分（転換別）、リハなし、参加費等なし"
+  },
   "rounds": [
     {
       "date": "2027-01-25",
