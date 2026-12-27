@@ -44,3 +44,11 @@ words（words.html）:
 - `senbazuru/noto-map.svg`: 能登の絵地図。`data-spot` が photos.json の `spot` と対応し、押すとその写真が出る。
 - `senbazuru/loader.js`: Weebly側の読み込み役。content.html と schedule.json を取って描画する。出演フォームの希望日欄は `entry.55016862`、予約フォームは `entry.206652467`。
 - `senbazuru/weebly-original/`: 移す前のWeeblyのファイルの控え（使っていない）。
+
+## 能登・越谷・千葉（中間ページ）
+
+`noto-koshigaya-chiba/` に置いてある。千羽鶴のメニューとヌマケンの「読みもの」から入る、独立したページ。URLは https://horideee.github.io/numaken-homepage/noto-koshigaya-chiba/ 。
+
+- `noto-koshigaya-chiba/index.html`: 入口・能登・越谷・千葉・沼田謙二朗の五つを、ハッシュ（`#chiba` など）で切り替える。文章はここを直す。年表の一項目は `<div class="ev">` 一つ。
+- `noto-koshigaya-chiba/photos/`: 写真。長辺1000pxまで、Exif（撮影場所など）は消してから置く。顔、表札、ナンバー、よその家が写っていないか見る。
+- 能登の六回の写真は `senbazuru/photos/` のものを使っている。旅が増えたら一覧に一つ足す。
