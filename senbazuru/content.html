@@ -126,14 +126,22 @@
   dialog.lightbox .close{position:absolute;top:-.4rem;right:-.4rem;width:2.5rem;height:2.5rem;border:1px solid #f3efe4;border-radius:50%;background:var(--ink);color:#f3efe4;font-size:1.15rem;line-height:1;cursor:pointer}
 
   .page-head img.tegami{aspect-ratio:auto}
-  .trip{margin-bottom:3rem}
-  .trip h2{margin-bottom:.2rem}
+  .trip-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9rem;margin-bottom:2.6rem;align-items:start}
+  .trip-nav button{display:block;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+  .trip-nav img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;margin:0 0 .4rem}
+  .trip-nav b{display:block;font-size:1.02rem;line-height:1.4}
+  .trip-nav span{display:block;font-size:.76rem;color:var(--sub);line-height:1.5}
+  .trip{margin-bottom:3.6rem}
+  .trip h2{position:sticky;top:0;z-index:2;margin:0 0 .4rem;padding:.55rem 0;background:#fff;border-bottom:2px solid var(--ink);font-size:1.5rem;line-height:1.35}
   .trip .small{margin:0 0 1rem}
-  .shashin{columns:3;column-gap:.6rem}
-  .shashin figure{break-inside:avoid;margin:0 0 .6rem}
-  .shashin .img-btn{border-color:transparent;display:block}
+  .trip h3{margin:1.6rem 0 .6rem;font-size:1.02rem;line-height:1.4}
+  .shashin{display:flex;flex-wrap:wrap;gap:.6rem}
+  .shashin::after{content:"";flex:1000 0 0}
+  .shashin figure{min-width:0;margin:0}
+  .shashin .img-btn{border-color:transparent;display:block;width:100%}
+  .shashin .img-btn img{display:block;width:100%;height:auto;margin:0}
   .shashin figcaption{font-size:.76rem;color:var(--sub);margin-top:.3rem;line-height:1.5}
-  @media (max-width:720px){.shashin{columns:2}}
+  @media (max-width:720px){.trip-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.trip h2{font-size:1.25rem}}
   .page-head.plain{grid-template-columns:minmax(0,1fr)}
   .archive{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.9rem 1.4rem}
   .round{border-top:1px solid var(--ink);padding-top:.8rem}
@@ -404,7 +412,7 @@
           <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:1.2rem 0">
             <figure><button type="button" class="img-btn" data-large="https://horideee.github.io/numaken-homepage/senbazuru/photos/2024-12_66.jpg" data-caption="イカキング" aria-label="イカキングを大きく開く"><img src="https://horideee.github.io/numaken-homepage/senbazuru/photos/2024-12_66_s.jpg" alt="芝生に寝そべる巨大なイカの像" loading="lazy" style="width:100%;max-width:none;aspect-ratio:4/3;object-fit:cover;object-position:50% 42%;margin:0"></button><figcaption>イカキング</figcaption></figure>
             <figure><button type="button" class="img-btn" data-large="https://horideee.github.io/numaken-homepage/senbazuru/photos/2024-12_62.jpg" data-caption="真脇遺跡" aria-label="真脇遺跡を大きく開く"><img src="https://horideee.github.io/numaken-homepage/senbazuru/photos/2024-12_62_s.jpg" alt="草地に太い木の柱が輪になって立っている" loading="lazy" style="width:100%;max-width:none;aspect-ratio:4/3;object-fit:cover;object-position:50% 42%;margin:0"></button><figcaption>真脇遺跡</figcaption></figure>
-            <figure><button type="button" class="img-btn" data-large="https://horideee.github.io/numaken-homepage/senbazuru/photos/2024-12_71.jpg" data-caption="のとじま水族館のジンベエザメ" aria-label="のとじま水族館のジンベエザメを大きく開く"><img src="https://horideee.github.io/numaken-homepage/senbazuru/photos/2024-12_71_s.jpg" alt="青い水槽を泳ぐジンベエザメ" loading="lazy" style="width:100%;max-width:none;aspect-ratio:4/3;object-fit:cover;object-position:50% 42%;margin:0"></button><figcaption>のとじま水族館のジンベエザメ</figcaption></figure>
+            <figure><button type="button" class="img-btn" data-large="https://horideee.github.io/numaken-homepage/senbazuru/photos/2024-12_71.jpg" data-caption="2025年1月　のとじま水族館のジンベエザメ「モモ」。2026年1月に死んでしまいました" aria-label="のとじま水族館のジンベエザメ「モモ」を大きく開く"><img src="https://horideee.github.io/numaken-homepage/senbazuru/photos/2024-12_71_s.jpg" alt="青い水槽を泳ぐジンベエザメ" loading="lazy" style="width:100%;max-width:none;aspect-ratio:4/3;object-fit:cover;object-position:50% 42%;margin:0"></button><figcaption>2025年1月　のとじま水族館のジンベエザメ「モモ」。2026年1月に死んでしまいました</figcaption></figure>
             <figure><button type="button" class="img-btn" data-large="https://horideee.github.io/numaken-homepage/senbazuru/photos/2024-12_89.jpg" data-caption="コスモアイル羽咋" aria-label="コスモアイル羽咋を大きく開く"><img src="https://horideee.github.io/numaken-homepage/senbazuru/photos/2024-12_89_s.jpg" alt="ワイシャツにネクタイの宇宙人の人形が座っている" loading="lazy" style="width:100%;max-width:none;aspect-ratio:4/3;object-fit:cover;object-position:50% 42%;margin:0"></button><figcaption>コスモアイル羽咋</figcaption></figure>
             <figure><button type="button" class="img-btn" data-large="https://horideee.github.io/numaken-homepage/senbazuru/photos/2025-05_10.jpg" data-caption="モーゼの墓の記帳所にあった千羽鶴" aria-label="モーゼの墓の記帳所にあった千羽鶴を大きく開く"><img src="https://horideee.github.io/numaken-homepage/senbazuru/photos/2025-05_10_s.jpg" alt="小屋の柱に虹色の千羽鶴が下がっている" loading="lazy" style="width:100%;max-width:none;aspect-ratio:4/3;object-fit:cover;object-position:50% 42%;margin:0"></button><figcaption>モーゼの墓の記帳所にあった千羽鶴</figcaption></figure>
             <figure><button type="button" class="img-btn" data-large="https://horideee.github.io/numaken-homepage/senbazuru/photos/2025-05_55.jpg" data-caption="珠洲・大谷の鯉のぼり" aria-label="珠洲・大谷の鯉のぼりを大きく開く"><img src="https://horideee.github.io/numaken-homepage/senbazuru/photos/2025-05_55_s.jpg" alt="青空を泳ぐ色とりどりの鯉のぼり" loading="lazy" style="width:100%;max-width:none;aspect-ratio:4/3;object-fit:cover;object-position:50% 42%;margin:0"></button><figcaption>珠洲・大谷の鯉のぼり</figcaption></figure>
@@ -431,7 +439,7 @@
     <div class="page-head">
       <div>
         <h2 class="m" tabindex="-1" id="shashin-title">能登の写真</h2>
-        <p>能登へ行くたびに撮った写真です。写真は押すと大きく開きます。</p>
+        <p>能登へ行くたびに撮った写真です。行った時期ごとに、日付と市町で分けています。写真は押すと大きく開きます。</p>
       </div>
       <figure>
         <button type="button" class="img-btn" data-large="https://horideee.github.io/numaken-homepage/senbazuru/photos/2026-05_01.jpg" data-caption="2026年5月4日　奥能登にて" aria-label="手書きの紙「能登はおもしろい」を大きく開く"><img class="tegami" src="https://horideee.github.io/numaken-homepage/senbazuru/photos/2026-05_01.jpg" alt="手書きの紙。「能登はおもしろい」で始まり、「能登の話を聞かせてください」で終わる。2026年5月4日、奥能登にて"></button>
@@ -1293,6 +1301,9 @@
   var base = 'https://horideee.github.io/numaken-homepage/senbazuru/';
   fetch(base + 'photos.json?v=' + Date.now()).then(function (r) { return r.json(); }).then(function (data) {
     var list = document.getElementById('shashin-list');
+    var nav = document.createElement('div');
+    nav.className = 'trip-nav';
+    list.appendChild(nav);
     data.trips.forEach(function (trip) {
       if (!trip.photos.length) { return; }
       var box = document.createElement('div');
@@ -1307,23 +1318,60 @@
         note.textContent = trip.note;
         box.appendChild(note);
       }
-      var grid = document.createElement('div');
-      grid.className = 'shashin';
+
+      // 上の見出し（押すとその回へ移る）
+      var jump = document.createElement('button');
+      jump.type = 'button';
+      var face = document.createElement('img');
+      face.src = base + 'photos/' + (trip.cover || trip.photos[0].file) + '_s.jpg';
+      face.alt = '';
+      var when = document.createElement('b');
+      when.className = 'm';
+      when.textContent = trip.when;
+      var count = document.createElement('span');
+      count.textContent = trip.photos.length + '枚';
+      jump.appendChild(face);
+      jump.appendChild(when);
+      jump.appendChild(count);
+      jump.addEventListener('click', function () { box.scrollIntoView(); });
+      nav.appendChild(jump);
+
+      // 撮った日か市町が変わるところで段を分ける
+      var grid = null;
+      var last = '';
       trip.photos.forEach(function (p, i) {
+        var d = (p.day || '').split('-');
+        var day = d.length === 3 ? Number(d[1]) + '月' + Number(d[2]) + '日' : '';
+        var date = day ? d[0] + '年' + day : '';
+        var head = [date, p.place].filter(Boolean).join('　');
+        if (!grid || head !== last) {
+          last = head;
+          if (head) {
+            var sub = document.createElement('h3');
+            sub.className = 'm';
+            sub.textContent = head;
+            box.appendChild(sub);
+          }
+          grid = document.createElement('div');
+          grid.className = 'shashin';
+          box.appendChild(grid);
+        }
+        var full = [date || trip.when, p.place, p.caption].filter(Boolean).join('　');
         var fig = document.createElement('figure');
+        var ratio = p.w / p.h;
+        fig.style.flex = ratio + ' 1 ' + Math.round(ratio * (window.innerWidth > 720 ? 175 : 112)) + 'px';
         var btn = document.createElement('button');
-        var name = p.caption || trip.when + '　能登の写真 ' + (i + 1);
         btn.type = 'button';
         btn.className = 'img-btn';
         btn.setAttribute('data-large', base + 'photos/' + p.file + '.jpg');
-        btn.setAttribute('data-caption', trip.when + (p.caption ? '　' + p.caption : ''));
-        btn.setAttribute('aria-label', name + 'を大きく開く');
+        btn.setAttribute('data-caption', full);
+        btn.setAttribute('aria-label', (p.caption ? full : full + '　写真' + (i + 1)) + 'を大きく開く');
         var img = document.createElement('img');
         img.loading = 'lazy';
         img.width = p.w;
         img.height = p.h;
         img.src = base + 'photos/' + p.file + '_s.jpg';
-        img.alt = name;
+        img.alt = p.caption || full;
         btn.appendChild(img);
         openLarge(btn);
         fig.appendChild(btn);
@@ -1334,7 +1382,6 @@
         }
         grid.appendChild(fig);
       });
-      box.appendChild(grid);
       list.appendChild(box);
     });
   }).catch(function () {
