@@ -100,7 +100,7 @@
   .ev-grid figure img{width:100%;max-width:none;aspect-ratio:4/3;object-fit:cover;margin-top:.4rem}
   .ev-grid figure.flyer img{aspect-ratio:1;object-fit:contain;background:#fff}
   .ev-grid .img-btn img{margin-top:0}
-  .ev-grid .stack{display:grid;gap:1.1rem}
+  .ev-grid .stack{display:grid;grid-template-columns:minmax(0,1fr);gap:1.1rem}
   .record{width:100%;max-width:34em;border-collapse:collapse;margin-top:1rem}
   .record td{border-top:1px solid var(--line);padding:.55rem .5rem .55rem 0;vertical-align:baseline;line-height:1.7}
   .record td:first-child{width:7.5rem;color:var(--sub);font-size:.86rem;white-space:nowrap}
@@ -125,6 +125,15 @@
   dialog.lightbox figcaption small{display:block;color:#b9b2a2;font-size:.76rem}
   dialog.lightbox .close{position:absolute;top:-.4rem;right:-.4rem;width:2.5rem;height:2.5rem;border:1px solid #f3efe4;border-radius:50%;background:var(--ink);color:#f3efe4;font-size:1.15rem;line-height:1;cursor:pointer}
 
+  .page-head img.tegami{aspect-ratio:auto}
+  .trip{margin-bottom:3rem}
+  .trip h2{margin-bottom:.2rem}
+  .trip .small{margin:0 0 1rem}
+  .shashin{columns:3;column-gap:.6rem}
+  .shashin figure{break-inside:avoid;margin:0 0 .6rem}
+  .shashin .img-btn{border-color:transparent;display:block}
+  .shashin figcaption{font-size:.76rem;color:var(--sub);margin-top:.3rem;line-height:1.5}
+  @media (max-width:720px){.shashin{columns:2}}
   .page-head.plain{grid-template-columns:minmax(0,1fr)}
   .archive{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.9rem 1.4rem}
   .round{border-top:1px solid var(--ink);padding-top:.8rem}
@@ -223,6 +232,7 @@
     <a href="#past-all" data-route="past-all">これまでの回</a>
     <a href="#bunsho" data-route="bunsho">文章</a>
     <a href="#noto" data-route="noto">能登への道</a>
+    <a href="#noto-shashin" data-route="noto-shashin">能登の写真</a>
   </nav>
 
   <main id="page-top">
@@ -307,10 +317,10 @@
           <p>珠洲のほうぼうをレンタカーでまわり、飯田町の「泊まれるお寺・乗光寺」に泊まりました。夜中、お腹がすいてあたりを散策しても、飲食店がほとんどない。唯一営業していると思われたスナックに飛び込みました。いちばん記憶に残ったのは、作品ではなく、そのママの言葉でした。</p>
           <blockquote class="m">「アートなんてやるより、復興に金つかえ。」</blockquote>
           <p>奥能登は震災の前から群発地震の被害を受けていました。お気楽な観光客としてそこにいたぼくは、その事実すら知らなかった。「おっしゃるとおりです」と、うなづいて聞くしかありませんでした。</p>
-        </div><figure>
-          <img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-009_orig.jpg" alt="能登の道から見た海と松の木の写真" loading="lazy">
-          <figcaption>能登の道から、海を見る</figcaption>
-        </figure></div></div>
+        </div><div class="stack">
+          <figure><button type="button" class="img-btn" data-large="https://horideee.github.io/numaken-homepage/senbazuru/photos/2023-11_04.jpg" data-caption="ファイグ・アフメッド《自身への扉》　2023年11月" aria-label="ファイグ・アフメッド《自身への扉》　2023年11月を大きく開く"><img src="https://horideee.github.io/numaken-homepage/senbazuru/photos/2023-11_04.jpg" alt="珠洲の海岸に立つ、きらきら光る鳥居の形の作品" loading="lazy"></button><figcaption>ファイグ・アフメッド《自身への扉》　2023年11月</figcaption></figure>
+          <figure><button type="button" class="img-btn" data-large="https://horideee.github.io/numaken-homepage/senbazuru/photos/2023-11_01.jpg" data-caption="塩田千春《時を運ぶ船》　2023年11月" aria-label="塩田千春《時を運ぶ船》　2023年11月を大きく開く"><img src="https://horideee.github.io/numaken-homepage/senbazuru/photos/2023-11_01.jpg" alt="赤い糸が部屋じゅうに張られ、床に古い舟が置かれた作品" loading="lazy"></button><figcaption>塩田千春《時を運ぶ船》　2023年11月</figcaption></figure>
+        </div></div></div>
 
         <div class="ev">
           <div class="when m">2024年1月1日</div><div class="what m">能登半島地震</div>
@@ -328,10 +338,7 @@
           <p>あのスナックをまた見に行きました。お店の看板は落ちていて、とても営業できそうな状態ではなかった。ママが無事かどうかも分かりませんでした。</p>
           <p>はじめての輪島で、朝市通りも歩きました。黒い廃墟になったビル、焼け焦げた自動車、ねじ曲がった自転車。Googleマップで震災前の同じ場所を見ると、変わり果てた姿に愕然としました。</p>
           <blockquote class="m">歩きながら、「まるで焼け野原のようだ」と思いました。</blockquote>
-        </div><figure>
-          <img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-010_orig.jpg" alt="能登の海岸沿いの道と海の写真" loading="lazy">
-          <figcaption>海沿いの道を走る</figcaption>
-        </figure></div></div>
+        </div><figure><button type="button" class="img-btn" data-large="https://horideee.github.io/numaken-homepage/senbazuru/photos/2024-05_03.jpg" data-caption="立入禁止の道　2024年5月" aria-label="立入禁止の道　2024年5月を大きく開く"><img src="https://horideee.github.io/numaken-homepage/senbazuru/photos/2024-05_03.jpg" alt="車の中から見た、立入禁止の看板と三角コーンでふさがれた道" loading="lazy"></button><figcaption>立入禁止の道　2024年5月</figcaption></figure></div></div>
 
         <div class="ev">
           <div class="when m">2024年9月</div><div class="what m">橋の下世界音楽祭で、義援金を手渡す</div>
@@ -365,6 +372,7 @@
           </table>
           <p class="small">これまでの累計です。投げ銭は、能登で開くイベントの資金になります。折り鶴は、能登半島地震で亡くなられた方々の数を超え、いまは生まれてくる未来への祈りとして折りつづけています。</p>
         </div><div class="stack">
+          <figure><button type="button" class="img-btn" data-large="https://horideee.github.io/numaken-homepage/senbazuru/photos/2026-05_06.jpg" data-caption="2026年5月　珠洲の海辺" aria-label="2026年5月　珠洲の海辺を大きく開く"><img src="https://horideee.github.io/numaken-homepage/senbazuru/photos/2026-05_06.jpg" alt="海辺に土が盛られ、重機が動いている" loading="lazy"></button><figcaption>2026年5月　珠洲の海辺</figcaption></figure>
           <figure>
             <img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-012_orig.jpg" alt="能登で撮った写真。崩れた家の木材と瓦が積み重なっている" loading="lazy">
             <figcaption>2025年5月　能登</figcaption>
@@ -401,9 +409,24 @@
       <div class="page-nav">
         <a href="#top" data-route="top">← トップへ戻る</a>
         <a href="#next" data-route="next">次の回を見る →</a>
+        <a href="#noto-shashin" data-route="noto-shashin">能登の写真を見る →</a>
         <a href="#bunsho" data-route="bunsho">文章を読む →</a>
       </div>
     </section>
+  </main>
+
+  <main id="page-shashin">
+    <div class="page-head">
+      <div>
+        <h2 class="m" tabindex="-1" id="shashin-title">能登の写真</h2>
+        <p>能登へ行くたびに撮った写真です。写真は押すと大きく開きます。</p>
+      </div>
+      <figure>
+        <button type="button" class="img-btn" data-large="https://horideee.github.io/numaken-homepage/senbazuru/photos/2026-05_01.jpg" data-caption="2026年5月4日　奥能登にて" aria-label="手書きの紙「能登はおもしろい」を大きく開く"><img class="tegami" src="https://horideee.github.io/numaken-homepage/senbazuru/photos/2026-05_01.jpg" alt="手書きの紙。「能登はおもしろい」で始まり、「能登の話を聞かせてください」で終わる。2026年5月4日、奥能登にて"></button>
+        <figcaption>2026年5月4日　奥能登にて</figcaption>
+      </figure>
+    </div>
+    <section class="sec last" id="shashin-list"></section>
   </main>
 
   <main id="page-past">
@@ -1157,6 +1180,7 @@
   var pages = {
     top: document.getElementById('page-top'),
     noto: document.getElementById('page-noto'),
+    'noto-shashin': document.getElementById('page-shashin'),
     'past-all': document.getElementById('page-past'),
     bunsho: document.getElementById('page-bunsho'),
     'bunsho-dai20kai': document.getElementById('page-bunsho-dai20kai'),
@@ -1168,6 +1192,7 @@
   var titles = {
     top: '歌の千羽鶴プロジェクト',
     noto: '能登への道｜歌の千羽鶴プロジェクト',
+    'noto-shashin': '能登の写真｜歌の千羽鶴プロジェクト',
     'past-all': 'これまでの回｜歌の千羽鶴プロジェクト',
     bunsho: '文章｜歌の千羽鶴プロジェクト',
     'bunsho-dai20kai': '歌の千羽鶴 第20回をむかえて｜歌の千羽鶴プロジェクト',
@@ -1176,7 +1201,7 @@
     'bunsho-project': '歌の千羽鶴プロジェクトとは？｜歌の千羽鶴プロジェクト'
   };
   var headings = {
-    noto: 'noto-title', 'past-all': 'past-title', bunsho: 'bunsho-title',
+    noto: 'noto-title', 'noto-shashin': 'shashin-title', 'past-all': 'past-title', bunsho: 'bunsho-title',
     'bunsho-dai20kai': 'doc-dai20kai-title', 'bunsho-kosigaya': 'doc-kosigaya-title',
     'bunsho-soul': 'doc-soul-title', 'bunsho-project': 'doc-project-title'
   };
@@ -1228,7 +1253,7 @@
   var dialog = document.getElementById('lightbox');
   var large = document.getElementById('lightboxLarge');
   var caption = document.getElementById('lightboxCaption');
-  Array.prototype.forEach.call(document.querySelectorAll('[data-large]'), function (btn) {
+  function openLarge(btn) {
     btn.addEventListener('click', function () {
       var img = btn.querySelector('img');
       large.src = btn.getAttribute('data-large');
@@ -1237,6 +1262,59 @@
       if (typeof dialog.showModal === 'function') { dialog.showModal(); }
       else { dialog.setAttribute('open', ''); }
     });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-large]'), openLarge);
+
+  // 「能登の写真」を photos.json から並べる
+  var base = 'https://horideee.github.io/numaken-homepage/senbazuru/';
+  fetch(base + 'photos.json?v=' + Date.now()).then(function (r) { return r.json(); }).then(function (data) {
+    var list = document.getElementById('shashin-list');
+    data.trips.forEach(function (trip) {
+      if (!trip.photos.length) { return; }
+      var box = document.createElement('div');
+      box.className = 'trip';
+      var h = document.createElement('h2');
+      h.className = 'm';
+      h.textContent = trip.when;
+      box.appendChild(h);
+      if (trip.note) {
+        var note = document.createElement('p');
+        note.className = 'small';
+        note.textContent = trip.note;
+        box.appendChild(note);
+      }
+      var grid = document.createElement('div');
+      grid.className = 'shashin';
+      trip.photos.forEach(function (p, i) {
+        var fig = document.createElement('figure');
+        var btn = document.createElement('button');
+        var name = p.caption || trip.when + '　能登の写真 ' + (i + 1);
+        btn.type = 'button';
+        btn.className = 'img-btn';
+        btn.setAttribute('data-large', base + 'photos/' + p.file + '.jpg');
+        btn.setAttribute('data-caption', trip.when + (p.caption ? '　' + p.caption : ''));
+        btn.setAttribute('aria-label', name + 'を大きく開く');
+        var img = document.createElement('img');
+        img.loading = 'lazy';
+        img.width = p.w;
+        img.height = p.h;
+        img.src = base + 'photos/' + p.file + '_s.jpg';
+        img.alt = name;
+        btn.appendChild(img);
+        openLarge(btn);
+        fig.appendChild(btn);
+        if (p.caption) {
+          var cap = document.createElement('figcaption');
+          cap.textContent = p.caption;
+          fig.appendChild(cap);
+        }
+        grid.appendChild(fig);
+      });
+      box.appendChild(grid);
+      list.appendChild(box);
+    });
+  }).catch(function () {
+    document.getElementById('shashin-list').textContent = '写真を読み込めませんでした。';
   });
   dialog.addEventListener('click', function () { dialog.close(); });
 })();
