@@ -16,13 +16,14 @@ window.__senbaLoaded=true;
   function recruitFlyer(data,rs){
     var f=data.recruitFlyer;
     if(!f||!f.src||!rs.some(function(r){return r.recruit;}))return '';
-    return '<figure style="max-width:260px;margin:.3rem 0 1.1rem"><button type="button" class="img-btn" data-large="'+esc(f.src)+'" data-caption="出演者募集のビラ" aria-label="出演者募集のビラを大きく開く"><img src="'+esc(f.src)+'" alt="'+esc(f.alt||'出演者募集のビラ')+'"></button></figure>';
+    return '<figure><button type="button" class="img-btn" data-large="'+esc(f.src)+'" data-caption="出演者募集のビラ" aria-label="出演者募集のビラを大きく開く"><img src="'+esc(f.src)+'" alt="'+esc(f.alt||'出演者募集のビラ')+'"></button></figure>';
   }
   function senbaNext(data){
     var today=new Date(Date.now()+9*3600*1000).toISOString().slice(0,10);
     var rs=(data.rounds||[]).filter(function(r){return r.date>=today;}).sort(function(x,y){return x.date<y.date?-1:1;});
     if(!rs.length)return '<div><div class="small">次の回は決まりしだいお知らせします。</div></div>';
-    var r=rs[0],h='';
+    var r=rs[0],h='',poster=recruitFlyer(data,rs),posterTop=poster&&!r.flyer&&r.recruit;
+    if(posterTop)h+=poster;
     if(r.flyer){h+='<figure><button type="button" class="img-btn" data-large="'+esc(r.flyer)+'" data-caption="'+esc('第'+r.no+'回 歌の千羽鶴プロジェクト　'+r.date.slice(0,4)+'年'+r.md)+'" aria-label="第'+r.no+'回のフライヤーを大きく開く"><img src="'+esc(r.flyer)+'" alt="'+esc(r.flyerAlt||('第'+r.no+'回のフライヤー'))+'"></button></figure>';}
     h+='<div><div class="no m">第'+r.no+'回</div><div class="big m">'+esc(r.md)+'</div>';
     h+='<div>越谷 <a href="https://ongakujaya-gorigorihouse.com/" target="_blank" rel="noopener">音楽茶屋ごりごりハウス</a>'+(r.time?'　'+esc(r.time):'')+'</div>';
@@ -33,7 +34,10 @@ window.__senbaLoaded=true;
     if(r.recruit)h+='<div style="margin-top:.6rem">出演者募集中</div>'+applyBtn(r);
     var rest=rs.slice(1);
     if(rest.length){
-      h+='<div class="upcoming">'+recruitFlyer(data,rs)+rest.map(function(x){return '<div style="margin:.2rem 0 1rem"><b class="m">第'+x.no+'回　'+esc(x.md)+'</b>'+(x.recruit?'　出演者募集中<br>'+applyBtn(x):'')+'</div>';}).join('')+'</div>';
+      var list=rest.map(function(x){return '<div style="margin:.2rem 0 1rem"><b class="m">第'+x.no+'回　'+esc(x.md)+'</b>'+(x.recruit?'　出演者募集中<br>'+applyBtn(x):'')+'</div>';}).join('');
+      // 募集ビラがあるときは、左にビラ、右に日付とボタンを並べる
+      if(poster&&!posterTop)return h+'</div><div class="next upcoming" style="grid-column:1/-1;margin-top:0;padding-top:1.5rem">'+poster+'<div>'+list+'</div></div>';
+      h+='<div class="upcoming">'+list+'</div>';
     }
     return h+'</div>';
   }
