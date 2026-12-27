@@ -3,6 +3,9 @@
  var base="https://horideee.github.io/numaken-homepage/";
  var el=document.getElementById("numaken-content");
  if(!el){el=document.createElement("div");el.id="numaken-content";document.currentScript.parentNode.insertBefore(el,document.currentScript.nextSibling);}
+ // 予約フォーム。entry.～ は「予約したいライブの日付・会場」の欄で、ライブ名を入れた状態で開く
+ var form="https://docs.google.com/forms/d/e/1FAIpQLScg5tNCMSAuVad9qPJ8fd_HpSXezQ6sba-BNOX0M6bRZA8-xw/viewform?usp=pp_url&entry.206652467=";
+ function reserveUrl(l){var d=l.date.split("-");return form+encodeURIComponent(+d[1]+"/"+ +d[2]+" "+l.title+(l.venue?"（"+l.venue+"）":""));}
  function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
  Promise.all([
   fetch(base+"top.css?v="+Date.now()).then(function(r){if(!r.ok)throw new Error(r.status);return r.text();}),
@@ -16,7 +19,7 @@
   el.querySelector("[data-nk-schedule]").innerHTML=(a[2].lives||[]).filter(function(l){return l.date>=today;}).sort(function(x,y){return x.date<y.date?-1:1;}).map(function(l){
    var lines=[l.venue].concat(l.details||[]).filter(Boolean).map(esc).join("<br>");
    var flyer=l.flyer?'<img class="nkFlyer" src="'+esc(l.flyer)+'" alt="'+esc(l.title)+' フライヤー" title="押すと拡大">':"";
-   return '<div class="row"><div class="date"><span class="md">'+esc(l.md)+'</span><small>'+esc(l.yearWeekday)+'</small></div><div class="what">'+esc(l.title)+'<span>'+lines+'</span></div>'+flyer+'</div>';
+   return '<div class="row"><div class="date"><span class="md">'+esc(l.md)+'</span><small>'+esc(l.yearWeekday)+'</small></div><div class="what">'+esc(l.title)+'<span>'+lines+'</span><a class="nkReserve" href="'+esc(reserveUrl(l))+'" target="_blank" rel="noopener" aria-label="'+esc(l.md+" "+l.title)+'を予約する">予約する</a></div>'+flyer+'</div>';
   }).join("");
   // 写真の切り替え
   var imgs=el.querySelectorAll("#nkStage img"),num=el.querySelector("#nkNum"),i=0;

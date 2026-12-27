@@ -1,6 +1,7 @@
 # ヌマケンHP 外部ファイル
 
 - `schedule.json`: これからのライブ。日常更新はここだけ。`lives` に1件追加する。終わったライブは消さない（日本時間で翌日になると、自動でトップから消えて過去のライブに出る）。日付は必ず `date` を2026-12-29の形で入れる。
+- 各ライブの「予約する」は `loader.js` が schedule.json の date/title/venue から自動で出す。ライブ名の入ったGoogleフォームが開く。フォームのライブ欄を作り直したら、`loader.js` の `entry.206652467` を新しい番号に直す。
 - `top-content.html`: トップ本文（ライブ一覧以外）
 - `top.css`: デザイン（スマホ表示含む）
 - `loader.js`: Weebly側に置く読み込み役。top.css / top-content.html / schedule.json を取得して描画する。
