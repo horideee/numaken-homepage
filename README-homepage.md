@@ -45,7 +45,7 @@ words（words.html）:
 - `senbazuru/loader.js`: Weebly側の読み込み役。content.html と schedule.json を取って描画する。出演フォームの希望日欄は `entry.55016862`、予約フォームは `entry.206652467`。
 - `senbazuru/weebly-original/`: 移す前のWeeblyのファイルの控え（使っていない）。
 
-## 能登・越谷・千葉（中間ページ）
+## フィールドフォーク（能登・越谷・千葉）
 
 原本は https://github.com/field-folk/field-folk.github.io 。URLは https://field-folk.github.io/ 。千羽鶴のメニューとヌマケンの「読みもの」から入る。直し方はそちらの README.md を見る。
 
