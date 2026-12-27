@@ -13,6 +13,19 @@
       "flyer": "https://horideee.github.io/numaken-homepage/flyers/2026-12-29-kouhaku.jpg"
     },
     {
+      "date": "2027-01-07",
+      "md": "1月7日",
+      "yearWeekday": "2027年・木曜",
+      "title": "BURGER SHOP LIVE",
+      "venue": "松戸 八柱 SUNLIT BURGER",
+      "details": [
+        "開場 18:30　開演 19:00　2,500円＋ドリンク（チケット代は現金のみ）",
+        "沼田は21:00から",
+        "出演　今泉まな／月岡達長／チャビンソン／沼田謙二朗／ハセガワカズヒト（ポップコーンズ）"
+      ],
+      "flyer": "https://horideee.github.io/numaken-homepage/flyers/2027-01-07-burger-shop-live.jpg"
+    },
+    {
       "date": "2027-01-18",
       "md": "1月18日",
       "yearWeekday": "2027年・月曜",
@@ -63,6 +76,24 @@
       "yearWeekday": "2027年・月曜",
       "title": "第24回 歌の千羽鶴",
       "venue": "越谷 音楽茶屋ごりごりハウス",
+      "details": [],
+      "flyer": ""
+    },
+    {
+      "date": "2027-02-19",
+      "md": "2月19日",
+      "yearWeekday": "2027年・金曜",
+      "title": "千葉 MOTOWN CLUB",
+      "venue": "",
+      "details": [],
+      "flyer": ""
+    },
+    {
+      "date": "2027-03-09",
+      "md": "3月9日",
+      "yearWeekday": "2027年・火曜",
+      "title": "八柱 SUNLIT BURGER",
+      "venue": "千葉県松戸市",
       "details": [],
       "flyer": ""
     },
