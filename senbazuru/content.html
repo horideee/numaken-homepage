@@ -117,21 +117,21 @@
   .road-row{display:grid;grid-template-columns:repeat(3,1fr);gap:.45rem;margin-top:2rem}
   .road-row img{width:100%;aspect-ratio:4/3;object-fit:cover}
   .page-nav{display:flex;flex-wrap:wrap;gap:.6rem 2rem;margin-top:2.2rem;padding-top:1.1rem;border-top:1px solid var(--line)}
-  dialog.lightbox{border:none;padding:0;margin:0;background:transparent;width:100vw;max-width:none;height:100vh;height:100dvh;max-height:none;overflow:hidden}
-  dialog.lightbox::backdrop{background:rgba(22,20,17,.94)}
-  dialog.lightbox .pages{display:flex;width:100%;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior:contain;scrollbar-width:none}
-  dialog.lightbox .pages::-webkit-scrollbar{display:none}
-  dialog.lightbox figure{flex:0 0 100%;width:100%;height:100%;margin:0;padding:3.2rem 0 .8rem;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;scroll-snap-align:center;scroll-snap-stop:always;text-align:center}
-  dialog.lightbox img{flex:0 1 auto;min-height:0;max-width:96vw;width:auto;height:auto;margin:0;object-fit:contain;user-select:none;-webkit-user-drag:none}
-  dialog.lightbox figcaption{flex:none;margin:.7rem 0 0;padding:0 1rem;color:#f3efe4;font-size:.85rem;line-height:1.6;min-height:1.6em}
-  dialog.lightbox .count{position:absolute;top:.9rem;left:1rem;margin:0;color:#b9b2a2;font-size:.82rem;line-height:1.6}
-  dialog.lightbox button{position:absolute;padding:0;border:1px solid #f3efe4;border-radius:50%;background:rgba(22,20,17,.75);color:#f3efe4;line-height:1;cursor:pointer}
-  dialog.lightbox button[hidden]{display:none}
-  dialog.lightbox .close{top:.5rem;right:.7rem;width:2.5rem;height:2.5rem;font-size:1.15rem}
-  dialog.lightbox .leaf-prev,dialog.lightbox .leaf-next{top:calc(50% - 1.5rem);width:3rem;height:3rem;font-size:1.5rem}
-  dialog.lightbox .leaf-prev{left:.8rem}
-  dialog.lightbox .leaf-next{right:.8rem}
-  @media (hover:none){dialog.lightbox .leaf-prev,dialog.lightbox .leaf-next{display:none}}
+  dialog.photo-book{border:none!important;padding:0!important;margin:0;background:transparent!important;box-shadow:none!important;width:100vw;max-width:none;height:100vh;height:100dvh;max-height:none;overflow:hidden}
+  dialog.photo-book::backdrop{background:rgba(22,20,17,.94)}
+  dialog.photo-book .pages{display:flex;width:100%;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior:contain;scrollbar-width:none}
+  dialog.photo-book .pages::-webkit-scrollbar{display:none}
+  dialog.photo-book figure{flex:0 0 100%;width:100%;height:100%;margin:0;padding:3.2rem 0 .8rem;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;scroll-snap-align:center;scroll-snap-stop:always;text-align:center}
+  dialog.photo-book img{flex:0 1 auto;min-height:0;max-width:96vw;width:auto;height:auto;margin:0;object-fit:contain;user-select:none;-webkit-user-drag:none}
+  dialog.photo-book figcaption{flex:none;margin:.7rem 0 0;padding:0 1rem;color:#f3efe4;font-size:.85rem;line-height:1.6;min-height:1.6em}
+  dialog.photo-book .count{position:absolute;top:.9rem;left:1rem;margin:0;color:#b9b2a2;font-size:.82rem;line-height:1.6}
+  dialog.photo-book button{position:absolute;padding:0;border:1px solid #f3efe4;border-radius:50%;background:rgba(22,20,17,.75);color:#f3efe4;line-height:1;cursor:pointer}
+  dialog.photo-book button[hidden]{display:none}
+  dialog.photo-book .close{top:.5rem;right:.7rem;width:2.5rem;height:2.5rem;font-size:1.15rem}
+  dialog.photo-book .leaf-prev,dialog.photo-book .leaf-next{top:calc(50% - 1.5rem);width:3rem;height:3rem;font-size:1.5rem}
+  dialog.photo-book .leaf-prev{left:.8rem}
+  dialog.photo-book .leaf-next{right:.8rem}
+  @media (hover:none){dialog.photo-book .leaf-prev,dialog.photo-book .leaf-next{display:none}}
 
   .page-head img.tegami{aspect-ratio:auto}
   .noto-map{display:block;width:100%;max-width:760px;height:auto;margin:0 auto}
@@ -1228,7 +1228,7 @@
   </footer>
 </div>
 
-<dialog class="lightbox" id="lightbox" aria-label="写真の拡大表示">
+<dialog class="photo-book" id="lightbox" aria-label="写真の拡大表示">
   <div class="pages" id="lightboxPages"></div>
   <p class="count" id="lightboxCount"></p>
   <button type="button" class="leaf-prev" aria-label="前の写真">‹</button>
