@@ -1299,6 +1299,7 @@
   function routeFromHash() {
     var hash = window.location.hash.replace('#', '');
     if (pages[hash]) { return hash; }
+    if (hash.indexOf('noto-shashin-') === 0) { return 'noto-shashin'; }
     if (hash === 'next' || hash === 'past' || hash === 'text') { return hash; }
     return 'top';
   }
@@ -1390,6 +1391,8 @@
       if (!trip.photos.length) { return; }
       var box = document.createElement('div');
       box.className = 'trip';
+      // #noto-shashin-2024-05 のように、写真のファイル名の頭（年-月）で、その回へ直接とべる
+      box.id = 'noto-shashin-' + trip.photos[0].file.split('_')[0];
       var h = document.createElement('h2');
       h.className = 'm';
       h.textContent = trip.when;
@@ -1467,11 +1470,21 @@
       list.appendChild(box);
     });
 
+    var toTrip = function () {
+      var box = document.getElementById(window.location.hash.replace('#', ''));
+      if (box && box.className === 'trip') { box.scrollIntoView(); }
+    };
+    toTrip();
+    window.addEventListener('hashchange', toTrip);
+    window.addEventListener('popstate', toTrip);
+
     // 絵地図。押した場所の写真を、全部の回から集めて並べる
     fetch(base + 'noto-map.svg?v=' + Date.now()).then(function (r) { return r.text(); }).then(function (svg) {
       var map = document.getElementById('noto-map');
       var panel = document.getElementById('spot-photos');
       map.innerHTML = svg;
+      // 地図の高さのぶん下へずれるので、合わせなおす
+      toTrip();
       var spots = map.querySelectorAll('.spot');
       var open = function (spot) {
         Array.prototype.forEach.call(spots, function (el) { el.classList.toggle('on', el === spot); });
