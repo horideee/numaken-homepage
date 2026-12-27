@@ -27,6 +27,6 @@ words（words.html）:
 <div id="numaken-past"></div><script src="https://horideee.github.io/numaken-homepage/past.js"></script>
 ```
 
-ライブ追加例は schedule.json の既存1件を複製して date/md/yearWeekday/title/venue/details/flyer を書き換える。`flyer` はフライヤー画像のURL。無いときは `""`。反映はGitHub Pages側で通常1分程度。
+ライブ追加例は schedule.json の既存1件を複製して date/md/yearWeekday/title/venue/details/flyer を書き換える。`flyer` はフライヤー画像のURL。画像は `flyers/` に入れて `https://horideee.github.io/numaken-homepage/flyers/ファイル名` と書く。無いときは `""`。反映はGitHub Pages側で通常1分程度。
 
 `loader.js` を直したら `index.html` の `loader.js?v=` の数字を1つ上げる。Weebly側は、最大10分ほどで自然に新しくなる。ただし `top-content.html` と組で変えて古い版では動かないときは、Weeblyのコードの数字も上げて公開する。
