@@ -37,6 +37,7 @@ words（words.html）:
 `senbazuru/` に置いてある。2026-12-27 にWeeblyから移した。
 
 - `senbazuru/schedule.json`: 次の回と出演者募集の日程。日常更新はここだけ。`rounds` に1件足す（`date` は2027-02-15の形、`no` は回、`md` は「2月15日（月）」）。`recruit: true` で「出演者募集中」と、その日付が入った出演申し込みフォームのボタンが出る。出演者が決まったら `cast` を書いて `recruit` を false にする。`time` `price` `flyer` `flyerAlt` は分かったら書く。日付が過ぎた回は自動で消える。一番近い回に「来場予約」ボタン（ヌマケンと共通の予約フォーム）が出る。
+- `schedule.json` の `totals`: 「ここまでの道」の数字。ライブのあとに `done`（終わった回の数）、`cranes`（折り鶴の累計）、`yen`（投げ銭の累計）を直す。「越谷での回数 第◯回へ」は done+1 で自動。
 - `senbazuru/content.html`: サイトの本文（全ページ、ハッシュで切替）。回の記録・感想・合計の数字はここを直す。
 - `senbazuru/loader.js`: Weebly側の読み込み役。content.html と schedule.json を取って描画する。出演フォームの希望日欄は `entry.55016862`、予約フォームは `entry.206652467`。
 - `senbazuru/weebly-original/`: 移す前のWeeblyのファイルの控え（使っていない）。
