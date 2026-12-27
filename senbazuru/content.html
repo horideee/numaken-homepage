@@ -1268,6 +1268,18 @@
   }
   Array.prototype.forEach.call(document.querySelectorAll('[data-large]'), openLarge);
 
+  // Weebly側のメニュー（スマホの三本線）にも「能登の写真」を足す
+  Array.prototype.forEach.call(document.querySelectorAll('a.wsite-menu-item[href$="#noto"]'), function (link) {
+    var item = link.closest('li');
+    if (!item || item.parentNode.querySelector('a[href$="#noto-shashin"]')) { return; }
+    var copy = item.cloneNode(true);
+    copy.removeAttribute('id');
+    var a = copy.querySelector('a.wsite-menu-item');
+    a.setAttribute('href', link.getAttribute('href') + '-shashin');
+    a.textContent = '能登の写真';
+    item.parentNode.insertBefore(copy, item.nextSibling);
+  });
+
   // 「能登の写真」を photos.json から並べる
   var base = 'https://horideee.github.io/numaken-homepage/senbazuru/';
   fetch(base + 'photos.json?v=' + Date.now()).then(function (r) { return r.json(); }).then(function (data) {
