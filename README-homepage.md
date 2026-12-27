@@ -40,6 +40,7 @@ words（words.html）:
 - `schedule.json` の `totals`: 「ここまでの道」の数字。ライブのあとに `done`（終わった回の数）、`cranes`（折り鶴の累計）、`yen`（投げ銭の累計）を直す。「越谷での回数 第◯回へ」は done+1 で自動。
 - 出演者募集のビラは schedule.json の `recruitFlyer`。画像は `senbazuru/flyers/` に置き、`src` と `alt` を直す。募集中の回がなくなると自動で消える。
 - `senbazuru/content.html`: サイトの本文（全ページ、ハッシュで切替）。回の記録・感想・合計の数字はここを直す。
-- `senbazuru/photos.json`: 「能登の写真」ページ。1行が1枚。`file` は `senbazuru/photos/` の画像名（拡張子なし）、`w` `h` は大きい画像の縦横、`day` は撮った日（2025-01-02の形）、`place` は市町、`caption` は説明（空でよい）。日か市町が変わるところで自動で段が分かれる。各回の `cover` はページ上の見出しに使う画像名。画像は1枚につき2つ、長辺1600pxの `名前.jpg` と640pxの `名前_s.jpg` を置く。撮影場所などのExif情報は消してから置く。
+- `senbazuru/photos.json`: 「能登の写真」ページ。1行が1枚。`file` は `senbazuru/photos/` の画像名（拡張子なし）、`w` `h` は大きい画像の縦横、`day` は撮った日（2025-01-02の形）、`place` は市町、`spot` は絵地図の場所の名前（地図にない場所なら書かない）、`caption` は説明（空でよい）。日か市町が変わるところで自動で段が分かれる。各回の `cover` はページ上の見出しに使う画像名。画像は1枚につき2つ、長辺1600pxの `名前.jpg` と640pxの `名前_s.jpg` を置く。撮影場所などのExif情報は消してから置く。
+- `senbazuru/noto-map.svg`: 能登の絵地図。`data-spot` が photos.json の `spot` と対応し、押すとその写真が出る。
 - `senbazuru/loader.js`: Weebly側の読み込み役。content.html と schedule.json を取って描画する。出演フォームの希望日欄は `entry.55016862`、予約フォームは `entry.206652467`。
 - `senbazuru/weebly-original/`: 移す前のWeeblyのファイルの控え（使っていない）。

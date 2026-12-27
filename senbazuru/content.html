@@ -126,6 +126,23 @@
   dialog.lightbox .close{position:absolute;top:-.4rem;right:-.4rem;width:2.5rem;height:2.5rem;border:1px solid #f3efe4;border-radius:50%;background:var(--ink);color:#f3efe4;font-size:1.15rem;line-height:1;cursor:pointer}
 
   .page-head img.tegami{aspect-ratio:auto}
+  .noto-map{display:block;width:100%;max-width:760px;height:auto;margin:0 auto}
+  .noto-map .spot{cursor:pointer;outline:none}
+  .noto-map .spot .e{transform-box:fill-box;transition:opacity .15s}
+  .noto-map .spot:hover .e,.noto-map .spot.on .e{opacity:.65}
+  .noto-map .spot:focus-visible .e{opacity:.5}
+  #noto-chizu .small{margin:.6rem 0 0;text-align:center}
+  #spot-photos{margin:1.2rem 0 0;padding:1rem;border:2px solid #3b2f25;border-radius:14px}
+  #spot-photos h3{margin:0 0 .7rem;font-size:1.1rem}
+  #spot-photos .strip{display:flex;gap:.7rem;overflow-x:auto;padding-bottom:.6rem;-webkit-overflow-scrolling:touch}
+  #spot-photos figure{flex:none;margin:0}
+  #spot-photos .img-btn{display:block;border-color:transparent}
+  #spot-photos .img-btn img{display:block;height:170px;width:auto;max-width:none;margin:0}
+  #spot-photos figcaption{margin-top:.3rem;font-size:.78rem;color:var(--sub)}
+  .noto-info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem 1.9rem;margin-top:2rem}
+  .noto-info h3{margin:0 0 .3rem;font-size:1.08rem}
+  .noto-info p{margin:0;font-size:.92rem}
+  @media (max-width:720px){.noto-info{grid-template-columns:minmax(0,1fr)}#spot-photos .img-btn img{height:140px}}
   .trip-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9rem;margin-bottom:2.6rem;align-items:start}
   .trip-nav button{display:block;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
   .trip-nav img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;margin:0 0 .4rem}
@@ -449,6 +466,18 @@
         <figcaption>2026年5月4日　奥能登にて</figcaption>
       </figure>
     </div>
+    <section class="sec" id="noto-chizu">
+      <div id="noto-map"></div>
+      <p class="small">絵を押すと、そこで撮った写真が出ます。</p>
+      <div id="spot-photos" aria-live="polite" hidden></div>
+      <div class="noto-info">
+        <div><h3 class="m">どこ</h3><p>石川県の北側、日本海に突き出た、日本海側でいちばん大きい半島です。外側の「外浦」は断崖、内側の「内浦」はなだらかな海辺です。先のほうの輪島市・珠洲市・穴水町・能登町を「奥能登」と呼びます。</p></div>
+        <div><h3 class="m">行き方</h3><p>東京から新幹線で金沢まで約2時間30分。金沢駅から特急バスで輪島まで約170分、珠洲まで約220分。羽田からのと里山空港までは飛行機で約60分。車なら金沢から無料の「のと里山海道」があります。</p></div>
+        <div><h3 class="m">能登半島地震</h3><p>2024年1月1日16時10分、マグニチュード7.6。輪島市と志賀町で震度7。亡くなった方は災害関連死を含めて770人です（2026年12月25日時点）。</p></div>
+        <div><h3 class="m">奥能登豪雨</h3><p>2024年9月、地震の復旧のさなかに降った大雨です。石川県で21人が犠牲になりました（2026年9月時点）。</p></div>
+      </div>
+      <p class="small">地図は国土数値情報（行政区域データ）を加工して作成。位置と形はおおよそです。</p>
+    </section>
     <section class="sec last" id="shashin-list"></section>
   </main>
 
@@ -1387,6 +1416,61 @@
       });
       list.appendChild(box);
     });
+
+    // 絵地図。押した場所の写真を、全部の回から集めて並べる
+    fetch(base + 'noto-map.svg?v=' + Date.now()).then(function (r) { return r.text(); }).then(function (svg) {
+      var map = document.getElementById('noto-map');
+      var panel = document.getElementById('spot-photos');
+      map.innerHTML = svg;
+      var spots = map.querySelectorAll('.spot');
+      var open = function (spot) {
+        Array.prototype.forEach.call(spots, function (el) { el.classList.toggle('on', el === spot); });
+        var name = spot.getAttribute('data-name');
+        var strip = document.createElement('div');
+        strip.className = 'strip';
+        data.trips.forEach(function (trip) {
+          trip.photos.forEach(function (p) {
+            if (p.spot !== spot.getAttribute('data-spot')) { return; }
+            var d = p.day.split('-');
+            var date = d[0] + '年' + Number(d[1]) + '月' + Number(d[2]) + '日';
+            var fig = document.createElement('figure');
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'img-btn';
+            btn.setAttribute('data-large', base + 'photos/' + p.file + '.jpg');
+            btn.setAttribute('data-caption', [date, p.place, p.caption].filter(Boolean).join('　'));
+            btn.setAttribute('aria-label', name + '　' + date + 'の写真を大きく開く');
+            var img = document.createElement('img');
+            img.loading = 'lazy';
+            img.width = p.w;
+            img.height = p.h;
+            img.src = base + 'photos/' + p.file + '_s.jpg';
+            img.alt = p.caption || name + '　' + date;
+            btn.appendChild(img);
+            openLarge(btn);
+            var cap = document.createElement('figcaption');
+            cap.textContent = date;
+            fig.appendChild(btn);
+            fig.appendChild(cap);
+            strip.appendChild(fig);
+          });
+        });
+        var h = document.createElement('h3');
+        h.className = 'm';
+        h.textContent = name + '　' + strip.children.length + '枚';
+        panel.innerHTML = '';
+        panel.appendChild(h);
+        panel.appendChild(strip);
+        panel.hidden = false;
+        panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      };
+      Array.prototype.forEach.call(spots, function (spot) {
+        spot.addEventListener('click', function () { open(spot); });
+        spot.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(spot); }
+        });
+      });
+    }).catch(function () {});
 
     // スクロール中、いま見ている日付と市町を画面の上に出す
     var ima = document.createElement('div');
