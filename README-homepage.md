@@ -31,3 +31,12 @@ words（words.html）:
 ライブ追加例は schedule.json の既存1件を複製して date/md/yearWeekday/title/venue/details/flyer を書き換える。`flyer` はフライヤー画像のURL。画像は `flyers/` に入れて `https://horideee.github.io/numaken-homepage/flyers/ファイル名` と書く。無いときは `""`。反映はGitHub Pages側で通常1分程度。
 
 `loader.js` を直したら `index.html` の `loader.js?v=` の数字を1つ上げる。Weebly側は、最大10分ほどで自然に新しくなる。ただし `top-content.html` と組で変えて古い版では動かないときは、Weeblyのコードの数字も上げて公開する。
+
+## 歌の千羽鶴（utanosenbazuru.weebly.com）
+
+`senbazuru/` に置いてある。2026-12-27 にWeeblyから移した。
+
+- `senbazuru/schedule.json`: 次の回と出演者募集の日程。日常更新はここだけ。`rounds` に1件足す（`date` は2027-02-15の形、`no` は回、`md` は「2月15日（月）」）。`recruit: true` で「出演者募集中」と、その日付が入った出演申し込みフォームのボタンが出る。出演者が決まったら `cast` を書いて `recruit` を false にする。`time` `price` `flyer` `flyerAlt` は分かったら書く。日付が過ぎた回は自動で消える。一番近い回に「来場予約」ボタン（ヌマケンと共通の予約フォーム）が出る。
+- `senbazuru/content.html`: サイトの本文（全ページ、ハッシュで切替）。回の記録・感想・合計の数字はここを直す。
+- `senbazuru/loader.js`: Weebly側の読み込み役。content.html と schedule.json を取って描画する。出演フォームの希望日欄は `entry.55016862`、予約フォームは `entry.206652467`。
+- `senbazuru/weebly-original/`: 移す前のWeeblyのファイルの控え（使っていない）。

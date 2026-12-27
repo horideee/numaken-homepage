@@ -1,0 +1,1223 @@
+<div id="senba-root"><style>
+  *{box-sizing:border-box}
+  :root{--ink:#1e1c19;--sub:#6b665e;--line:#d8d3ca;--hair:#e3ded5;--shu:#a23219}
+  #senba-root{scroll-behavior:smooth}
+  #senba-root{margin:0;background:#fff;color:var(--ink);
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic",Meiryo,sans-serif;
+    font-size:15px;line-height:1.9;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  .m{font-family:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif}
+  a{color:inherit;text-underline-offset:4px;text-decoration-color:#b9b2a6}
+  a:hover{text-decoration-color:var(--ink)}
+  img{display:block;max-width:100%}
+  figure{margin:0}
+  [hidden]{display:none!important}
+  .w{max-width:960px;margin:0 auto;padding:0 clamp(1.2rem,4vw,1.5rem)}
+  header{text-align:center;padding:2.25rem 0 1.25rem;border-bottom:1px solid var(--ink)}
+  header h1{margin:0;font-size:clamp(1.45rem,5vw,1.75rem);font-weight:700;letter-spacing:.2em;text-indent:.2em;line-height:1.35}
+  header h1 a{text-decoration:none}
+  header p{margin:.4rem 0 0;font-size:.82rem;color:var(--sub);letter-spacing:.15em;text-indent:.15em}
+  nav.menu{display:flex;flex-wrap:wrap;justify-content:center;gap:.2rem 1.75rem;padding:.7rem 0;border-bottom:1px solid var(--line);font-size:.84rem}
+  nav.menu a{text-decoration:none;padding:.25rem 0}
+  nav.menu a:hover{text-decoration:underline;text-underline-offset:5px}
+  nav.menu a[aria-current="page"]{font-weight:700;text-decoration:underline;text-decoration-color:var(--shu);text-decoration-thickness:2px;text-underline-offset:6px}
+  .hero{display:grid;grid-template-columns:1.25fr 1fr;gap:2rem;padding:2.25rem 0;border-bottom:1px solid var(--line);align-items:start}
+  .hero img{width:100%;aspect-ratio:1;object-fit:cover}
+  .hero .t{font-size:clamp(1.55rem,4.5vw,1.875rem);font-weight:700;line-height:1.6;margin:0 0 1.125rem}
+  .hero p{margin:0 0 .75rem}
+  .hero .goal{font-size:1.125rem;font-weight:700;line-height:1.85;margin:0}
+  .sec{padding:2.25rem 0;border-bottom:1px solid var(--line);scroll-margin-top:16px}
+  .sec.last{border-bottom:none}
+  h2{font-size:1.375rem;font-weight:700;letter-spacing:.08em;margin:0 0 1rem;line-height:1.45}
+  .next{display:grid;grid-template-columns:240px minmax(0,1fr);gap:1.75rem;align-items:start}
+  .img-btn{padding:0;line-height:0;cursor:zoom-in;border:1px solid var(--hair);background:#fff;width:100%}
+  .img-btn img{width:100%;height:auto}
+  .img-btn:hover{border-color:var(--ink)}
+  .img-btn:focus-visible{outline:2px solid var(--shu);outline-offset:3px}
+  .no{font-weight:700;color:var(--shu)}
+  .big{font-size:clamp(1.8rem,5vw,2.125rem);font-weight:700;line-height:1.25;margin:.25rem 0 .6rem}
+  .cast{font-size:1.125rem;font-weight:700;line-height:1.9;margin:.5rem 0}
+  .small{font-size:.84rem;color:var(--sub)}
+  .upcoming{margin-top:1.4rem;border-top:1px solid var(--line);padding-top:.9rem;line-height:2.05}
+  .btn{display:inline-block;border:1px solid var(--ink);padding:.45rem 1.15rem;text-decoration:none;margin-top:.7rem}
+  .btn:hover{background:var(--ink);color:#fff}
+  .ledger{width:100%;border-collapse:collapse}
+  .ledger td{border-top:1px solid var(--line);padding:.75rem .5rem;vertical-align:top;line-height:1.85}
+  .ledger td:first-child{width:4.4rem;font-weight:700;font-size:1.125rem;white-space:nowrap}
+  .ledger td:nth-child(2){width:9.4rem;color:var(--sub);font-size:.84rem;white-space:nowrap}
+  .boards{display:grid;grid-template-columns:repeat(4,1fr);gap:.65rem;margin-top:1.25rem}
+  .boards .img-btn{border-color:transparent}
+  .boards .img-btn:hover{border-color:var(--ink)}
+  .boards img{width:100%;aspect-ratio:3/4;object-fit:cover}
+  .boards figcaption{font-size:.76rem;color:var(--sub);margin-top:.3rem}
+  .subhead{font-size:1rem;font-weight:700;letter-spacing:.08em;margin:1.7rem 0 0;line-height:1.5}
+  .flyers{display:grid;grid-template-columns:repeat(4,1fr);gap:.65rem;margin-top:.85rem}
+  .flyers .img-btn{border-color:var(--hair)}
+  .flyers .img-btn:hover{border-color:var(--ink)}
+  .flyers img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff}
+  .flyers figcaption{font-size:.76rem;color:var(--sub);margin-top:.3rem;line-height:1.5}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:start}
+  blockquote{margin:0 0 1rem;padding:0 0 0 1.1rem;border-left:2px solid var(--shu);font-size:1.25rem;font-weight:700;line-height:1.8}
+  .two p{margin:0 0 .8rem}
+  .two>figure img{width:100%;aspect-ratio:4/3;object-fit:cover}
+  .text-item{font-size:1.05rem;margin:0 0 1.15rem}
+  .text-road{border-top:1px solid var(--line);padding-top:1.15rem}
+  .text-road .road-title{font-size:1.05rem;font-weight:700;margin:0 0 .45rem}
+  .text-road p{margin:0 0 .7rem}
+  .text-road .road-years{font-size:.84rem;color:var(--sub);line-height:2;margin:0}
+  footer{padding:1.75rem 0 3.2rem;font-size:.84rem;color:var(--sub);line-height:1.95}
+  footer b{color:var(--ink);font-size:.95rem}
+  .organizer{display:grid;grid-template-columns:132px minmax(0,1fr);gap:1.4rem;align-items:start}
+  .organizer img{width:132px;aspect-ratio:1;object-fit:cover}
+  .organizer figcaption{font-size:.74rem;margin-top:.35rem;line-height:1.5}
+  .organizer .venue{margin-top:1.1rem}
+  .organizer a{overflow-wrap:anywhere}
+  /* 能登への道 */
+  .page-head{display:grid;grid-template-columns:1fr 1.15fr;gap:2rem;padding:2.25rem 0;border-bottom:1px solid var(--line);align-items:start}
+  .page-head h2{font-size:clamp(1.7rem,5vw,2.1rem);letter-spacing:.12em;margin:0 0 .7rem}
+  .page-head .lead{font-size:1.2rem;font-weight:700;margin:0 0 1rem}
+  .page-head p{margin:0 0 .75rem}
+  .page-head figure img{width:100%;aspect-ratio:4/3;object-fit:cover}
+  .page-head figcaption,.ev figcaption{font-size:.78rem;color:var(--sub);margin-top:.4rem}
+  .tl{position:relative;margin:0;padding-left:2.1rem}
+  .tl:before{content:"";position:absolute;left:.45rem;top:.55rem;bottom:.55rem;border-left:1px dashed #9a948b}
+  .ev{position:relative;margin-bottom:1.75rem}
+  .ev:last-child{margin-bottom:0}
+  .ev:before{content:"";position:absolute;left:-2.02rem;top:.55rem;width:11px;height:11px;border-radius:50%;background:#fff;border:2px solid var(--ink)}
+  .ev.goal:before{background:var(--shu);border-color:var(--shu)}
+  .ev .when{font-weight:700;font-size:.9rem;color:var(--sub)}
+  .ev.goal .when{color:var(--shu)}
+  .ev .what{font-size:1.19rem;font-weight:700;line-height:1.55}
+  .ev p{margin:.25rem 0 0;font-size:.93rem;color:#3f3b36;max-width:38em}
+  .ev img{width:100%;max-width:520px;aspect-ratio:16/9;object-fit:cover;margin-top:.65rem}
+
+  .route{margin:1.1rem 0 0;padding-top:.8rem;border-top:1px solid var(--hair);font-size:.86rem;line-height:2;color:#3f3b36}
+  .route b{color:var(--shu);font-weight:700}
+  .ev{margin-bottom:2.6rem}
+  .ev p{font-size:.95rem;line-height:1.95;margin:.45rem 0 0}
+  .ev blockquote{font-size:1.08rem;margin:.85rem 0 .35rem;padding-left:.95rem;max-width:34em}
+  .ev-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:1.9rem;align-items:start}
+  .ev-grid figure img{width:100%;max-width:none;aspect-ratio:4/3;object-fit:cover;margin-top:.4rem}
+  .ev-grid figure.flyer img{aspect-ratio:1;object-fit:contain;background:#fff}
+  .ev-grid .img-btn img{margin-top:0}
+  .ev-grid .stack{display:grid;gap:1.1rem}
+  .record{width:100%;max-width:34em;border-collapse:collapse;margin-top:1rem}
+  .record td{border-top:1px solid var(--line);padding:.55rem .5rem .55rem 0;vertical-align:baseline;line-height:1.7}
+  .record td:first-child{width:7.5rem;color:var(--sub);font-size:.86rem;white-space:nowrap}
+  .record td:last-child{font-weight:700;font-size:1.05rem}
+  .road-end{margin-top:2.4rem}
+  .road-end img{width:100%;aspect-ratio:21/9;object-fit:cover}
+  .road-end figcaption{font-size:.78rem;color:var(--sub);margin-top:.4rem}
+  @media (max-width:720px){
+    .ev-grid{grid-template-columns:minmax(0,1fr);gap:1rem}
+    .ev-grid figure{max-width:520px}
+    .ev-grid figure.flyer{max-width:260px}
+    .road-end img{aspect-ratio:16/9}
+  }
+  .road-row{display:grid;grid-template-columns:repeat(3,1fr);gap:.45rem;margin-top:2rem}
+  .road-row img{width:100%;aspect-ratio:4/3;object-fit:cover}
+  .page-nav{display:flex;flex-wrap:wrap;gap:.6rem 2rem;margin-top:2.2rem;padding-top:1.1rem;border-top:1px solid var(--line)}
+  dialog.lightbox{border:none;padding:0;background:transparent;width:fit-content;max-width:96vw;max-height:96dvh;overflow:visible}
+  dialog.lightbox::backdrop{background:rgba(22,20,17,.9)}
+  dialog.lightbox figure{text-align:center}
+  dialog.lightbox img{max-width:96vw;max-height:calc(96dvh - 3.4rem);width:auto;height:auto;margin:0 auto;cursor:zoom-out;background:#fff}
+  dialog.lightbox figcaption{margin-top:.7rem;padding:.55rem .8rem;background:rgba(22,20,17,.88);color:#f3efe4;font-size:.85rem;line-height:1.6}
+  dialog.lightbox figcaption small{display:block;color:#b9b2a2;font-size:.76rem}
+  dialog.lightbox .close{position:absolute;top:-.4rem;right:-.4rem;width:2.5rem;height:2.5rem;border:1px solid #f3efe4;border-radius:50%;background:var(--ink);color:#f3efe4;font-size:1.15rem;line-height:1;cursor:pointer}
+
+  .page-head.plain{grid-template-columns:minmax(0,1fr)}
+  .archive{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.9rem 1.4rem}
+  .round{border-top:1px solid var(--ink);padding-top:.8rem}
+  .round h3{margin:0;font-size:1.08rem;line-height:1.5}
+  .round h3 span{font-size:.82rem;color:var(--sub);font-weight:500;margin-left:.4rem;white-space:nowrap}
+  .round-cast{margin:.3rem 0 .7rem;font-size:.86rem;line-height:1.75;color:#3f3b36;min-height:3em}
+  .round-imgs{display:flex;gap:.55rem}
+  .round-imgs figure{flex:1;min-width:0}
+  .round-imgs .img-btn{border-color:var(--hair)}
+  .round-imgs .img-btn:hover{border-color:var(--ink)}
+  .round-imgs img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff}
+  .round-imgs figcaption,.doc-grid figcaption{font-size:.76rem;color:var(--sub);margin-top:.3rem;line-height:1.5}
+  .record-line{margin:.85rem 0 0;font-size:.88rem;font-weight:700;line-height:1.7}
+  .record-sub{display:block;font-size:.8rem;font-weight:500;color:var(--sub)}
+  details.kanso{margin-top:.7rem;border-top:1px solid var(--hair);padding-top:.5rem}
+  details.kanso summary{cursor:pointer;font-size:.88rem;color:var(--sub);line-height:1.7}
+  details.kanso summary:hover{color:var(--ink)}
+  details.kanso summary::marker{color:var(--shu)}
+  .kanso-#senba-root{font-size:.92rem;line-height:1.95;margin-top:.4rem}
+  .kanso-body p{margin:0 0 .7em}
+  .kanso-body .kanso-meta{font-size:.78rem;color:var(--sub);margin:1.1em 0 .35em}
+  .kanso-body .kanso-meta:first-child{margin-top:.2em}
+  .round:has(details.kanso[open]){grid-column:1/-1}
+  .round:has(details.kanso[open]) .round-cast{min-height:0}
+  .round:has(details.kanso[open]) .round-imgs{max-width:500px}
+  .round:has(details.kanso[open]) .live-grid{max-width:640px}
+  .round:has(details.kanso[open]) .kanso-#senba-root{max-width:40em}
+  .live-label{font-size:.76rem;color:var(--sub);margin:.85rem 0 .35rem;line-height:1.5}
+  .live-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem}
+  .live-grid .img-btn{border-color:transparent}
+  .live-grid .img-btn:hover{border-color:var(--ink)}
+  .live-grid img{width:100%;aspect-ratio:4/3;object-fit:cover}
+  .doc-meta{color:var(--sub);font-size:.86rem;margin:-.5rem 0 .6rem}
+  .doc-text{max-width:38em;line-height:2}
+  .doc-text p{margin:0 0 1em}
+  .doc-text h3{font-size:1.12rem;font-weight:700;letter-spacing:.06em;margin:2.2rem 0 .9rem;line-height:1.6}
+  .doc-text h3:first-child{margin-top:0}
+  .doc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;margin-top:1.1rem}
+  .doc-grid .img-btn{border-color:var(--hair)}
+  .doc-grid img{width:100%;aspect-ratio:1/1.414;object-fit:cover;object-position:top}
+  .doc-grid.single{grid-template-columns:minmax(0,340px)}
+  .doc-grid.wide{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .doc-grid.wide img{aspect-ratio:1.414/1}
+  .text-list{list-style:none;margin:0;padding:0}
+  .text-list li{border-top:1px solid var(--hair);padding:.65rem 0;line-height:1.7}
+  .text-list li:first-child{border-top:none;padding-top:0}
+  .text-list .when{color:var(--sub);font-size:.82rem;margin-left:.6rem;white-space:nowrap}
+  .bunsho-list{list-style:none;margin:0;padding:0;max-width:46em}
+  .bunsho-list li{border-top:1px solid var(--line)}
+  .bunsho-list li:last-child{border-bottom:1px solid var(--line)}
+  .bunsho-list a{display:grid;grid-template-columns:9.5rem minmax(0,1fr);gap:.15rem 1.5rem;padding:1.2rem .2rem;text-decoration:none}
+  .bunsho-list .when{color:var(--sub);font-size:.84rem;padding-top:.4rem;line-height:1.7}
+  .bunsho-list .ttl{font-size:1.28rem;font-weight:700;line-height:1.5}
+  .bunsho-list a:hover .ttl{text-decoration:underline;text-underline-offset:5px;text-decoration-color:var(--shu)}
+  .bunsho-list .note{display:block;font-size:.9rem;color:#3f3b36;margin-top:.3rem;line-height:1.75}
+  .doc-back{margin:0 0 1.4rem;font-size:.88rem}
+  .doc-text p.photo-cap,.kanso-body p.photo-cap{margin:0 0 .3em;font-size:.82rem;color:var(--sub);line-height:1.7}
+  .doc-text a,.kanso-body a{overflow-wrap:anywhere}
+  @media (max-width:720px){
+    .two,.page-head{grid-template-columns:minmax(0,1fr);gap:1.4rem;padding:1.8rem 0}
+    .hero{grid-template-columns:minmax(0,1fr);gap:1.4rem;padding:1.8rem 0}
+    .sec{padding:1.9rem 0}
+    .next{grid-template-columns:150px minmax(0,1fr);gap:1.2rem}
+    .boards{grid-template-columns:repeat(2,1fr)}
+    .flyers{grid-template-columns:repeat(2,1fr)}
+    .archive{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.6rem 1rem}
+    .doc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .doc-grid.wide{grid-template-columns:minmax(0,1fr)}
+    .ledger td:nth-child(2){width:auto;white-space:normal}
+    .ledger td:first-child{width:3.9rem;font-size:1rem}
+    .organizer{grid-template-columns:104px minmax(0,1fr);gap:1rem}
+    .organizer img{width:104px}
+  }
+  @media (max-width:480px){
+    .bunsho-list a{grid-template-columns:minmax(0,1fr);gap:.1rem;padding:1rem .1rem}
+    .bunsho-list .when{padding-top:0}
+    nav.menu{gap:.2rem 1.1rem;font-size:.8rem}
+    .next{grid-template-columns:minmax(0,1fr)}
+    .next figure{max-width:220px}
+    .road-row{grid-template-columns:1fr}
+    .archive{grid-template-columns:minmax(0,1fr)}
+    .round-cast{min-height:0}
+    .road-row img{aspect-ratio:16/9}
+  }
+  @media (prefers-reduced-motion:reduce){#senba-root{scroll-behavior:auto}}
+  @media print{[hidden]{display:block!important}nav.menu{display:none}}
+</style>
+<div class="w">
+  <header id="top">
+    <h1 class="m"><a href="#top" data-route="top">歌の千羽鶴プロジェクト</a></h1>
+    <p>うたい、つながり、またはじめる。</p>
+  </header>
+  <nav class="menu" aria-label="目次">
+    <a href="#about" data-route="about">はじめに</a>
+    <a href="#next" data-route="next">次の回</a>
+    <a href="#past-all" data-route="past-all">これまでの回</a>
+    <a href="#bunsho" data-route="bunsho">文章</a>
+    <a href="#noto" data-route="noto">能登への道</a>
+  </nav>
+
+  <main id="page-top">
+    <div class="hero" id="about">
+      <img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-001_orig.jpg" alt="木の机の上に、赤や黄色、青、緑など色とりどりの折り鶴がたくさん集まっている写真">
+      <div>
+        <p class="t m">人間やりなおし。</p>
+        <p>歌の千羽鶴は、人間らしさをやりなおす、音楽プロジェクトです。</p>
+        <p>2023年11月「奥能登国際芸術祭」を観るため、はじめて能登を訪れました。それ以来、年に2回ほど能登へ通っています。</p>
+        <p>能登半島地震をきっかけに、埼玉県越谷のライブ茶屋「ごりごりハウス」で、毎月の投げ銭イベントを始めました。</p>
+        <p class="goal m">能登で歌の場をひらくこと。<br>それが、このプロジェクトの目標です。</p>
+      </div>
+    </div>
+
+    <section class="sec" id="next">
+      <h2 class="m">次の回</h2>
+      <div class="next" data-senba-next></div>
+    </section>
+
+    <section class="sec" id="past">
+      <h2 class="m">これまでの回</h2>
+      <table class="ledger">
+        <tr><td class="m">第22回</td><td>2026年12月23日（水）</td><td>岩崎けんいち　しばたやん子　舞姫えみ　殿殿　沼田謙二朗</td></tr>
+        <tr><td class="m">第21回</td><td>2026年11月23日（月・祝）</td><td>沼田謙二朗　殿殿　シュウジゲンノウズ</td></tr>
+        <tr><td class="m">第20回</td><td>2026年10月25日（日）</td><td>染谷芽依　パキラ　深谷エリ　殿殿　沼田謙二朗</td></tr>
+        <tr><td class="m">第19回</td><td>2026年9月9日（水）</td><td>望月淳　山下健太（鼻ホームランの森）　殿殿　沼田謙二朗</td></tr>
+        <tr><td class="m">第18回</td><td>2026年8月17日（月）</td><td>アメノネ-solo-　ふぁにーぴー　まゆかつ　殿殿　沼田謙二朗</td></tr>
+        <tr><td class="m">第17回</td><td>2026年7月13日（月）</td><td>望月淳　ЯEiKU　ENDO　殿殿　沼田謙二朗</td></tr>
+      </table>
+      <div class="flyers" style="margin-top:1.25rem"><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-002_orig.jpg" data-caption="第22回 歌の千羽鶴プロジェクト　2026年12月23日（水）　フライヤー" aria-label="第22回のフライヤーを大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-002_orig.jpg" alt="第22回 歌の千羽鶴プロジェクトのフライヤー。2026年12月23日（水）、出演は岩崎けんいち、しばたやん子、舞姫えみ、殿殿、沼田謙二朗" loading="lazy"></button><figcaption>第22回　2026.12.23</figcaption></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-003_orig.jpg" data-caption="第21回 歌の千羽鶴プロジェクト　2026年11月23日（月・祝）　フライヤー" aria-label="第21回のフライヤーを大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-003_orig.jpg" alt="第21回 歌の千羽鶴プロジェクトのフライヤー。2026年11月23日（月・祝）、出演は沼田謙二朗、殿殿、シュウジゲンノウズ" loading="lazy"></button><figcaption>第21回　2026.11.23</figcaption></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-004_orig.jpg" data-caption="第20回 歌の千羽鶴プロジェクト　2026年10月25日（日）　フライヤー" aria-label="第20回のフライヤーを大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-004_orig.jpg" alt="第20回 歌の千羽鶴プロジェクトのフライヤー。2026年10月25日（日）、出演は染谷芽依、パキラ、深谷エリ、殿殿、沼田謙二朗" loading="lazy"></button><figcaption>第20回　2026.10.25</figcaption></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-005_orig.jpg" data-caption="第19回 歌の千羽鶴プロジェクト　2026年9月9日（水）　フライヤー" aria-label="第19回のフライヤーを大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-005_orig.jpg" alt="第19回 歌の千羽鶴プロジェクトのフライヤー。2026年9月9日（水）、出演は望月淳、山下健太（鼻ホームランの森）、殿殿、沼田謙二朗" loading="lazy"></button><figcaption>第19回　2026.9.9</figcaption></figure></div>
+      <p style="margin:1.1rem 0 0"><a class="btn" href="#past-all" data-route="past-all">第1回からの全部を見る（フライヤー・看板・ライブ写真）</a></p>
+    </section>
+
+    <section class="sec last two" id="text">
+      <div>
+        <h2 class="m">文章</h2>
+        <ul class="text-list">
+          <li><a href="#bunsho-dai20kai" data-route="bunsho-dai20kai">歌の千羽鶴 第20回をむかえて</a><span class="when">2026年10月31日</span></li>
+          <li><a href="#bunsho-kosigaya" data-route="bunsho-kosigaya">コシガヤアサイラム2026にて</a><span class="when">2026年4月18日</span></li>
+          <li><a href="#bunsho-soul" data-route="bunsho-soul">歌の千羽鶴12 ソウルの問題</a><span class="when">2025年12月19日　第12回に寄せて</span></li>
+          <li><a href="#bunsho-project" data-route="bunsho-project">歌の千羽鶴プロジェクトとは？</a><span class="when">2025年8月13日　プロジェクトの説明文</span></li>
+        </ul>
+        <div class="text-road">
+          <p class="road-title m"><a href="#noto" data-route="noto">能登への道</a></p>
+          <p>2023年11月、はじめて能登へ行った。そこから越谷で毎月の投げ銭ライブが始まり、いま第22回まで来た。ここまでの道のりを書いたページです。</p>
+          <p class="road-years">2023年11月　はじめて能登へ<br>
+          2024年10月　第1回 歌の千羽鶴<br>
+          2026年12月　第22回</p>
+          <p style="margin:.7rem 0 0"><a href="#noto" data-route="noto">能登への道を読む →</a></p>
+        </div>
+      </div>
+      <figure>
+        <img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-007_orig.jpg" alt="ごりごりハウスでのライブの写真。ギターを弾いて歌う沼田謙二朗と、ベースとドラムの演奏者" loading="lazy">
+      </figure>
+    </section>
+  </main>
+
+  <main id="page-noto">
+    <div class="page-head">
+      <div>
+        <h2 class="m" tabindex="-1" id="noto-title">能登への道</h2>
+        <p class="lead m">越谷から、能登へ。</p>
+        <p>2023年11月、奥能登国際芸術祭を観るため、はじめて能登を訪れました。その2か月後に能登半島地震が起き、2024年5月に再訪。地元に戻って、越谷のごりごりハウスで毎月の投げ銭ライブ「歌の千羽鶴」を始めました。</p>
+        <p>いまもGWと年末年始に能登へ通いながら、回を重ねています。越谷で歌うことは、能登で歌の場をひらくための、道の途中です。</p>
+        <p class="route">千葉 ― <b>越谷・ごりごりハウス</b>（毎月）<br>
+        金沢 ― のと里山海道 ― <b>珠洲・輪島</b>（GWと年末年始）</p>
+      </div>
+      <figure>
+        <img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-008_orig.jpg" alt="能登の海岸沿いの道を車で走る写真。左に海、右に崖が続いている">
+        <figcaption>能登の道</figcaption>
+      </figure>
+    </div>
+
+    <section class="sec last">
+      <h2 class="m">ここまでの道</h2>
+      <div class="tl">
+
+        <div class="ev"><div class="ev-grid"><div>
+          <div class="when m">2023年11月</div><div class="what m">はじめて能登へ</div>
+          <p>「奥能登国際芸術祭」を観に行ったのが最初でした。それまで石川県に行ったこともなく、奥能登には鉄道が通っていないことも、はじめて知りました。</p>
+          <blockquote class="m">自分は日本のことをほとんど知らずに生きてきたんだなあと思いました。</blockquote>
+          <p>珠洲のほうぼうをレンタカーでまわり、飯田町の「泊まれるお寺・乗光寺」に泊まりました。夜中、お腹がすいてあたりを散策しても、飲食店がほとんどない。唯一営業していると思われたスナックに飛び込みました。いちばん記憶に残ったのは、作品ではなく、そのママの言葉でした。</p>
+          <blockquote class="m">「アートなんてやるより、復興に金つかえ。」</blockquote>
+          <p>奥能登は震災の前から群発地震の被害を受けていました。お気楽な観光客としてそこにいたぼくは、その事実すら知らなかった。「おっしゃるとおりです」と、うなづいて聞くしかありませんでした。</p>
+        </div><figure>
+          <img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-009_orig.jpg" alt="能登の道から見た海と松の木の写真" loading="lazy">
+          <figcaption>能登の道から、海を見る</figcaption>
+        </figure></div></div>
+
+        <div class="ev">
+          <div class="when m">2024年1月1日</div><div class="what m">能登半島地震</div>
+          <p>その2か月後。ついこないだ自分が歩いた町が、画面の向こうでめちゃくちゃになっている。ショックを受けました。</p>
+          <p>SNSは「迷惑ボランティア論争」の場のようになっていました。知事からは「不要不急の移動はやめてください」という呼びかけ。火葬場も被災し、亡くなった人を金沢まで運ばないといけなくなっている、という報道もありましたが、そちらは注目されなかった。</p>
+          <blockquote class="m">「なにが正しいか」という議論ばかりに夢中になって、そこに「悼みがない」ことにひっかかっていました。</blockquote>
+          <p>東日本大震災のときにはまだあったような、死者への弔いや鎮魂の言葉が、SNSや報道の前面に出てこなくなったように感じたのです。</p>
+        </div>
+
+        <div class="ev"><div class="ev-grid"><div>
+          <div class="when m">2024年5月</div><div class="what m">能登再訪</div>
+          <p>ゴールデンウィーク。地元、千葉市鎌取のサンマルクカフェでコーヒーをすすっていると、ふと湧いてきました。</p>
+          <blockquote class="m">「いま能登に行かなければ後悔するのではないか？」</blockquote>
+          <p>いきおい、その日に深夜バスを予約しました。翌日、金沢駅からレンタカーを借り、のと里山海道を走っていく。まだ「能登に行くのは不謹慎」のような空気が残っていて、びくびくしながら運転したことを覚えています。悪路でパンクでもして現地の負担になれば大失態だ、という不安がありました。</p>
+          <p>あのスナックをまた見に行きました。お店の看板は落ちていて、とても営業できそうな状態ではなかった。ママが無事かどうかも分かりませんでした。</p>
+          <p>はじめての輪島で、朝市通りも歩きました。黒い廃墟になったビル、焼け焦げた自動車、ねじ曲がった自転車。Googleマップで震災前の同じ場所を見ると、変わり果てた姿に愕然としました。</p>
+          <blockquote class="m">歩きながら、「まるで焼け野原のようだ」と思いました。</blockquote>
+        </div><figure>
+          <img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-010_orig.jpg" alt="能登の海岸沿いの道と海の写真" loading="lazy">
+          <figcaption>海沿いの道を走る</figcaption>
+        </figure></div></div>
+
+        <div class="ev">
+          <div class="when m">2024年9月</div><div class="what m">橋の下世界音楽祭で、義援金を手渡す</div>
+          <p>岐阜県でのイベント「秘境にて」に出演した翌日、愛知県豊田市で開かれていた「橋の下世界音楽祭」を見に行きました。そこで展開していた「奥能登横丁」で、珠洲市のみなさんに、それまでごりごりハウスが集めていた義援金13万円を手渡しました。</p>
+          <p>このお金はのちに、珠洲市飯田町の成人の集いで使っていただきました。</p>
+        </div>
+
+        <div class="ev"><div class="ev-grid"><div>
+          <div class="when m">2024年10月15日</div><div class="what m">第1回 歌の千羽鶴</div>
+          <p>地元に戻り、ごりごりハウスのらぁめんさんに能登の話をしました。なにかできることはないか、二人で話し合って決めたのが「能登でイベントをやろう！」でした。</p>
+          <p>第1回は、はりやさん、まゆかつさん、森田遊人くん、兄とゴリとイイダを迎えて開催。スライドショーで写真を流しながらライブをして、最後に投げ銭を集めるスタイルで、その後、毎月やっていく方針が決まりました。</p>
+          <p>「千羽鶴」とタイトルにつけたのは、「被災地に千羽鶴は迷惑だ」と言われていたことからです。かさばるだけで役に立たない、自己満足だ。そうした意見も、ごもっともと思います。それでもあえて名前にしたのは、音楽も折り鶴もおなじようなものだと思うからです。</p>
+          <blockquote class="m">千羽鶴は、もしかすると、ほかの表現手段をもたない人の「歌」のようなものだったのかもしれません。</blockquote>
+        </div><figure class="flyer">
+          <button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-011_orig.jpg" data-caption="第1回 歌の千羽鶴プロジェクト　2024年10月15日（火）　フライヤー" aria-label="第1回のフライヤーを大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-011_orig.jpg" alt="第1回 歌の千羽鶴プロジェクトのフライヤー。2024年10月15日（火）、出演は沼田謙二朗、森田遊人、まゆかつ、はりや、兄とゴリとイイダ" loading="lazy"></button>
+          <figcaption>第1回のフライヤー　2024.10.15</figcaption>
+        </figure></div></div>
+
+        <div class="ev"><div class="ev-grid"><div>
+          <div class="when m">その後、毎月。そして毎年、能登へ</div><div class="what m">回を重ね、通い続ける</div>
+          <p>ごりごりハウスで毎月ライブをしながら、投げ銭でイベント資金を募り、みんなで折り鶴もつくってきました。能登にも、GWと年末年始に通っています。</p>
+          <p>珠洲市飯田町で出会った人は、「金沢のほうが不便」と言っていました。祭りで使う足袋を金沢で買おうとしたら、どこにも売っていなくて苦労したそうです。地元の飯田町なら、すぐに買えるのに。能登から見れば、東京こそが異質な場所かもしれません。</p>
+          <p>また別のある人は、「震災が起きて、もう町はアトラクションだと思ってました」と言って笑いました。家々が崩れた町を、笑いも交えて前向きにとらえる。能登の人々の、なんとも言えないエネルギーと反悲観主義のようなものが、聞いていてとてもひらけた感じがしました。</p>
+          <p>通ううちに、自分のことも見えてきました。実家の墓参りに一人で行ったとき、「自分の家には弔いがなかったんだなあ」と思ったのです。羽咋市の折口信夫の墓の奥にある古い土葬墓地では、「自分はいま死者の土の上に立っている」と感じ、身体がこわばりました。</p>
+          <blockquote class="m">人は引っ越せるけど土地は引っ越せない。</blockquote>
+          <p>土地というのは「先祖の霊」のことでもあって、それが「ふるさと」という感覚の核なんだと思いました。珠洲でかつてあった原発の建設計画や、志賀原発のある志賀町でも、話を聞かせてもらいました。知りたいのは右左や賛否の主張ではなく、町や人の歴史でした。能登に行って、自分の地元や東京の見え方が変わることがあります。</p>
+          <table class="record">
+            <tr><td>折った鶴</td><td class="m">796羽</td></tr>
+            <tr><td>集まった投げ銭</td><td class="m">793,614円</td></tr>
+            <tr><td>越谷での回数</td><td class="m">第23回へ</td></tr>
+          </table>
+          <p class="small">これまでの累計です。投げ銭は、能登で開くイベントの資金になります。折り鶴は、能登半島地震で亡くなられた方々の数を超え、いまは生まれてくる未来への祈りとして折りつづけています。</p>
+        </div><div class="stack">
+          <figure>
+            <img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-012_orig.jpg" alt="能登で撮った写真。崩れた家の木材と瓦が積み重なっている" loading="lazy">
+            <figcaption>2025年5月　能登</figcaption>
+          </figure>
+          <figure>
+            <img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-013_orig.jpg" alt="色とりどりの折り鶴がたくさん集まっている写真" loading="lazy">
+            <figcaption>折り鶴</figcaption>
+          </figure>
+        </div></div></div>
+
+        <div class="ev">
+          <div class="when m">2026年4月18日</div><div class="what m">コシガヤアサイラム2026に参加</div>
+          <p>「アサイラム ASYLUM」は、英語で避難所、聖域などを意味する言葉です。沖縄から始まり、福島でも開催されてきたライブイベント「ASYLUM」の流れを受けて、越谷でも2016年から2019年まで行われていました。ぼくも「隊長会」というボランティアスタッフとして参加しながら、沖縄、福島のアサイラムも見てきました。</p>
+          <p>2026年に「コシガヤアサイラム2026」として復活し、「歌の千羽鶴」として参加しました。当日に配布したペーパーは、文章のページに転載しています。</p>
+          <blockquote class="m">草の根でつながった土地や人は、その後も関心の対象になります。</blockquote>
+          <p>音楽やアートは、医療や土木の代わりにはなりませんが、べつの役割があるのだと思いました。それは、心と心をつなげること、と言ってもいいかもしれません。</p>
+          <p><a href="#bunsho-kosigaya" data-route="bunsho-kosigaya">「コシガヤアサイラム2026にて」を読む →</a></p>
+        </div>
+
+        <div class="ev"><div class="ev-grid"><div><p>場を与えてくれたごりごりハウス、殿殿をはじめ出演してくれたみなさん、折り鶴を折ってくれた人、足を運んでくれた人、支えてくれた人たちのおかげで、歌の千羽鶴はここまで続いてきました。</p><p><a href="#next" data-route="next">次の回を見る →</a>　<a href="#past-all" data-route="past-all">これまでの回を見る →</a></p></div><figure class="michi-photo"><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/x9_orig.jpg" data-caption="集合写真" aria-label="集合写真を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/x9_orig.jpg" alt="ライブのあと、出演者と仲間たちで撮った集合写真" style="aspect-ratio:3/2" loading="lazy"></button></figure></div></div>
+
+        <div class="ev goal">
+          <div class="when m">これから</div><div class="what m">能登で、歌の場をひらく。</div>
+          <p>能登の食べ物はおいしいですし、観光地としても魅力的です。縄文の遺跡（真脇遺跡）もあるしイカキングもいるし、のとじま水族館には能登半島近海の魚を中心にした展示もあります。「モーゼの墓」という謎スポットもあるし、羽咋市のコスモアイルには実際に宇宙から帰還したヴォストーク型の本物のカプセルがあります。</p>
+          <blockquote class="m">能登は、被災地でもあるけれど、観光地でもあるし、学びのある場所でもある。そんな能登のおもしろさに恋しながら、歌の千羽鶴をつづけています。</blockquote>
+          <p>能登での開催まで、もうしばらくお待ちください。</p>
+        </div>
+
+      </div>
+      <figure class="road-end">
+        <img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-014_orig.jpg" alt="能登の海沿いの道を走る車の写真" loading="lazy">
+        <figcaption>能登の道は、まだつづく</figcaption>
+      </figure>
+      <div class="page-nav">
+        <a href="#top" data-route="top">← トップへ戻る</a>
+        <a href="#next" data-route="next">次の回を見る →</a>
+        <a href="#bunsho" data-route="bunsho">文章を読む →</a>
+      </div>
+    </section>
+  </main>
+
+  <main id="page-past">
+    <div class="page-head plain">
+      <div>
+        <h2 class="m" tabindex="-1" id="past-title">これまでの回</h2>
+        <p class="lead m">第22回から第1回まで。新しい回が上です。</p>
+        <p>回ごとのフライヤーと、ごりごりハウスの店先の看板です。ライブ写真も並べました。写真は押すと大きく開きます。各回に、その日の投げ銭と折り鶴、終わったあとの感想も添えました。</p>
+      </div>
+    </div>
+    <section class="sec last">
+      <div class="archive">
+        <article class="round">
+          <h3 class="m">第22回 <span>2026年12月23日（水）</span></h3>
+          <p class="round-cast">岩崎けんいち　しばたやん子　舞姫えみ　殿殿　沼田謙二朗</p>
+          <div class="round-imgs"><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-002_orig.jpg" data-caption="第22回 歌の千羽鶴プロジェクト　2026年12月23日（水）　フライヤー" aria-label="第22回のフライヤーを大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-002_orig.jpg" alt="第22回 歌の千羽鶴プロジェクトのフライヤー。2026年12月23日（水）、出演は岩崎けんいち、しばたやん子、舞姫えみ、殿殿、沼田謙二朗" loading="lazy"></button><figcaption>フライヤー</figcaption></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/1img-2226_orig.jpeg" data-caption="第22回 歌の千羽鶴プロジェクト　2026年12月23日（水）　看板" aria-label="第22回の看板を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/1img-2226_orig.jpeg" alt="第22回の看板" loading="lazy"></button><figcaption>看板</figcaption></figure></div>
+                  <p class="record-line">投げ銭 41,750円　折り鶴 21羽<span class="record-sub">累計 793,614円・796羽</span></p><p class="live-label">ライブ写真 6枚</p><div class="live-grid"><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/2-2_orig.jpg" data-caption="第22回 ライブ写真" aria-label="第22回のライブ写真を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/2-2_orig.jpg" alt="第22回のライブ写真" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/3_orig.jpg" data-caption="第22回 ライブ写真" aria-label="第22回のライブ写真を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/3_orig.jpg" alt="第22回のライブ写真" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/4_orig.jpg" data-caption="第22回 ライブ写真" aria-label="第22回のライブ写真を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/4_orig.jpg" alt="第22回のライブ写真" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/5_orig.jpg" data-caption="第22回 ライブ写真" aria-label="第22回のライブ写真を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/5_orig.jpg" alt="第22回のライブ写真" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/6_orig.jpeg" data-caption="第22回 ライブ写真" aria-label="第22回のライブ写真を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/6_orig.jpeg" alt="第22回のライブ写真" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/7_orig.jpg" data-caption="第22回 ライブ写真" aria-label="第22回のライブ写真を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/7_orig.jpg" alt="第22回のライブ写真" loading="lazy"></button></figure></div><details class="kanso"><summary>感想を読む</summary><div class="kanso-body"> <p class="kanso-meta">2026年12月24日 <a href="https://x.com/i/status/2136083794155151733" target="_blank" rel="noopener">X原投稿</a></p> <p>12月23日（水）第22回 歌の千羽鶴<br>＠越谷 音楽茶屋ごりごりハウス</p> <p>来ていただいたみなさま、出演してくれたみなさま、ごりごりハウス、ありがとうございました！！！</p> <p>冒頭、あらためて歌の千羽鶴プロジェクトの説明をしました。<br>能登半島地震の二ヶ月前、奥能登国際芸術祭に行ったこと。たまたま入ったスナックで、「アートなんてするなら復興に金使え」と言われたこと。<br>弔いのこと。亡くなった方のお名前の読み上げ。種を蒔くこと。そんなお話をしました。</p> <p>■</p> <p>舞姫えみさん。<br>初出演。神戸のお話。「3.11リメンバー」というイベントのお話。<br>お友達がつくったという「渚」という曲がとてもよかった。瀬戸内海の開発と、油の汚れ。<br>千葉の海も埋め立てで似たような状況があったと聞くので、共通のものを感じました。<br>しっとりとした、落ち着いた世界観。じっくりと歌を聞かせていただきました！</p> <p>しばたやん子さん。<br>大阪から。はじめましてでした！<br>自分の生きざまや思いを歌にする。正統派のシンガーソングライターだなあと思った。とてもよかった。<br>ごりごりハウスのトイレに貼ってあった歌の千羽鶴のビラを読んで、これなら一曲つくれそうだな、と出演を決めてくれたそう。<br>うれしいなあ。ビラ貼っといてよかった！</p> <p>岩崎けんいちさん。<br>福島の飯舘村から、原発事故のあとに引き取った牛の福ちゃん、島ちゃん。山梨の南アルプスで育てているというお話。いまも生きている。長生きだ。<br>「歌う」というのは、「うったえる」ということなんだ、というお話からの歌。どれも心に響いた。そしてビートが刻まれた。<br>土地を忘れない、という歌の言葉がとても印象に残った。<br>名前は大事だよね、とも言ってくれた。<br>ローカルフォークの大先輩だなあ、と感じながら聞いていました。</p> <p>殿殿。<br>こんなに長くつづくと思わなかったけど、つづいている。そのこと自体に意味があるんだよなあ、とライブを聞きながら思った。<br>コーダイさんのバスドラがいつも以上に響いていた。ハートビート。hitominさんのハモンドの鍵盤ハーモニカもガンガン響く。じょんさん、兄者の歌も響く。らぁめんさんはベースを持って客席へ。<br>ウホウホ。ゴリゴリ。<br>盛り上がったぜ！！！</p> <p>沼田謙二朗。<br>能登のふるさと。能登と原発。横で聞いた言葉。<br>能登と出会って、自分のなかになにが生まれたのか。<br>福島で「おれたちの伝承館」を見に行ったときの話もした。<br>町の外から、なにか町を二分するようなモノが持ち込まれて、そこに傷がつくということ。<br>その傷って、あんまり外からは見えなくて、気づかない。<br>そんなことを、歌にした。<br>すこしでも伝わってくれたらいい。</p> <p>■</p> <p>今回、<br>投げ銭 41,750円<br>折り鶴 21羽<br>いただきました！</p> <p>22回終えての合計は……</p> <p>投げ銭 793,614円<br>折り鶴 796羽</p> <p>となりました！！！🕊<br>ありがとうございます😭</p> <p>いただいた投げ銭は、能登でのイベント開催のための資金にいたします。</p> <p>■</p> <p>種まき。</p> <p>能登に知り合いができたり、能登の人がライブを見に来てくれたり。<br>能登に行く理由が、ひとつずつ増えてきた。</p> <p>第20回の時点で、折り鶴の数は能登半島地震で亡くなった方々の数を超えました。</p> <p>弔いの鶴とともに、これからは新しい出会い、新しいつながりを思いながら、鶴を折っていきます。</p> <p>歌も、折り鶴も、不要不急といわれれば、そうなのかもしれない。</p> <p>でも、種なんだなあ、と。<br>トイレに貼った一枚のビラも。<br>読み上げた、一人ひとりの名前も。</p> <p>歌の折り鶴を、一羽、一羽。<br>種を蒔くように。</p> <p>■</p> <p>終演後もごりごりハウスで、コーダイさん、じょんさんと今後のことをじっくり話しました。</p> <p>もっと発信していこう。<br>もっとおもしろいことをやっていこう。<br>そして能登での開催に向けて動こう。</p> <p>いままでからいい意味で変化して、これからは、もっとみんなでやっていく形にしていけたらいいなと思っています。</p> <p>前向きな話ができて、心強かったし、うれしかった。<br>さっそく動いていくぞ！</p> <p>次回は1月25日（月）。</p> <p>その前に、この年末年始、また能登に行ってきます。</p> <p>みなさんほんとうにありがとう！！！🕊</p> </div></details>
+        </article>
+        <article class="round">
+          <h3 class="m">第21回 <span>2026年11月23日（月・祝）</span></h3>
+          <p class="round-cast">沼田謙二朗　殿殿　シュウジゲンノウズ</p>
+          <div class="round-imgs"><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-003_orig.jpg" data-caption="第21回 歌の千羽鶴プロジェクト　2026年11月23日（月・祝）　フライヤー" aria-label="第21回のフライヤーを大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-003_orig.jpg" alt="第21回 歌の千羽鶴プロジェクトのフライヤー。2026年11月23日（月・祝）、出演は沼田謙二朗、殿殿、シュウジゲンノウズ" loading="lazy"></button><figcaption>フライヤー</figcaption></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-015_orig.jpg" data-caption="第21回 歌の千羽鶴プロジェクト　2026年11月23日（月・祝）　看板" aria-label="第21回の看板を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-015_orig.jpg" alt="第21回の看板。ごりごりハウスの店先に置かれた手書きの看板で、2026年11月23日（月・祝）と出演者名が書かれている" loading="lazy"></button><figcaption>看板</figcaption></figure></div>
+                  <p class="record-line">投げ銭 26,000円　折り鶴 5羽<span class="record-sub">累計 751,864円・775羽</span></p><p class="live-label">ライブ写真 3枚</p><div class="live-grid"><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/x19_orig.jpg" data-caption="第21回 ライブ写真" aria-label="第21回のライブ写真を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/x19_orig.jpg" alt="第21回のライブ写真" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/x20_orig.jpg" data-caption="第21回 ライブ写真" aria-label="第21回のライブ写真を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/x20_orig.jpg" alt="第21回のライブ写真" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/x21_orig.jpg" data-caption="第21回 ライブ写真" aria-label="第21回のライブ写真を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/x21_orig.jpg" alt="第21回のライブ写真" loading="lazy"></button></figure></div>
+          <details class="kanso"><summary>感想を読む</summary><div class="kanso-body">
+          <p class="kanso-meta">2026年11月24日　<a href="https://x.com/i/status/2124887023047880881" target="_blank" rel="noopener">X原投稿</a></p>
+          <p>歌の千羽鶴ありがとうございました！<br>また感想のちほど！</p>
+          <p class="kanso-meta">2026年11月25日　<a href="https://x.com/i/status/2125589405364793626" target="_blank" rel="noopener">X原投稿</a></p>
+          <p>11月23日（月）第21回 歌の千羽鶴でした！</p>
+          <p>個人的にもろもろ重なって調子が不調！<br>会場入りも遅れ……<br>そんななかでの冒頭のおしゃべり。<br>淡々とした調子で、「負けからはじまるお話がある」ってことを語った。</p>
+          <p>能登の町の物語。<br>スズレコードセンターで見たショッピングセンター・シーサイドの昔の写真アルバム。<br>子どもたちの笑顔とヒーローショー。</p>
+          <p>そして能登の震災で亡くなった人のお名前を読み上げる。十人のお名前。<br>名字が同じ人がいる。夫婦だったり、親子だったりしたのかな、と気づく。<br>覚えていれば、お話はつづく。それを、見る。近づいてみる。知る。それから、ふれあう。</p>
+          <p>■</p>
+          <p>シュウジゲンノウズ。<br>いつもいつも、ほんとうに、ありがたい。<br>胸を張れ。あいつを守れ。シュウジさんのライブを見ると、いつも、覚悟を感じる。背負ったものを感じる。<br>シュウジさんは真っ直ぐ語る。この日だけのお話よかった。小細工なし。自分の言葉で、体験で。心があって眼がある。だから響く。いつもそれを、見上げて聞く。魂を注入されて後押しされる。押忍！</p>
+          <p>殿殿。<br>この日は30分ステージで曲多め。<br>ガソリンスタンドの亡霊。百花繚乱。hitominさんの鍵盤ハーモニカがいつも以上に響いていた。じょんさんの歌よかった。兄者のギターソロよかった。らぁめんさんベース間近でぶんぶんしてた。コーダイさんは夏を求めてた。<br>殿殿がいるから歌の千羽鶴もつづけてこれた。毎回ほんとうにありがとうございます！</p>
+          <p>沼田謙二朗。<br>がんばりました。能登の歌。横で聞いた言葉。<br>子どもになにを見せるか？　見せないか？　争いを見せない！っていう選択、態度、あるよねえ。<br>過去があって、いまがある。そして未来が。「お話」の最小単位が個人や家族の物語。自分の物語を歌って。悩んで迷ってすすんでいく。</p>
+          <p>■</p>
+          <p>今回、<br>投げ銭 26,000円<br>折り鶴 5羽<br>いただきました！</p>
+          <p>21回終えての合計は……<br>投げ銭 751,864円<br>折り鶴 775羽<br>となりました！！</p>
+          <p>参加していただいているみなさんのおかげです😭<br>いただいた投げ銭は、能登でのイベント開催のための資金にいたします。</p>
+          <p>いよいよ能登開催へ向けて動いてくぞ〜〜〜<br>草の根から紡ぐ物語。<br>それが歌の千羽鶴プロジェクト！！</p>
+          <p>次回、12月23日（水）<br>また越谷 音楽茶屋ごりごりハウスで<br>初登場がたくさんの全5組！<br>年末はまた能登いく予定<br>よろしくいってきます！！！🕊️</p>
+          </div></details>
+        </article>
+        <article class="round">
+          <h3 class="m">第20回 <span>2026年10月25日（日）</span></h3>
+          <p class="round-cast">染谷芽依　パキラ　深谷エリ　殿殿　沼田謙二朗</p>
+          <div class="round-imgs"><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-004_orig.jpg" data-caption="第20回 歌の千羽鶴プロジェクト　2026年10月25日（日）　フライヤー" aria-label="第20回のフライヤーを大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-004_orig.jpg" alt="第20回 歌の千羽鶴プロジェクトのフライヤー。2026年10月25日（日）、出演は染谷芽依、パキラ、深谷エリ、殿殿、沼田謙二朗" loading="lazy"></button><figcaption>フライヤー</figcaption></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-016_orig.jpg" data-caption="第20回 歌の千羽鶴プロジェクト　2026年10月25日（日）　看板" aria-label="第20回の看板を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-016_orig.jpg" alt="第20回の看板。ごりごりハウスの店先に置かれた手書きの看板で、2026年10月25日（日）と出演者名が書かれている" loading="lazy"></button><figcaption>看板</figcaption></figure></div>
+          <p class="live-label">ライブ写真 5枚</p>
+          <div class="live-grid"><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-017_orig.jpg" data-caption="第20回 歌の千羽鶴プロジェクト　2026年10月25日（日）　ライブ写真" aria-label="第20回のライブ写真1枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-017_orig.jpg" alt="第20回 歌の千羽鶴のライブ写真（1枚目）" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-018_orig.jpg" data-caption="第20回 歌の千羽鶴プロジェクト　2026年10月25日（日）　ライブ写真" aria-label="第20回のライブ写真2枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-018_orig.jpg" alt="第20回 歌の千羽鶴のライブ写真（2枚目）" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-019_orig.jpg" data-caption="第20回 歌の千羽鶴プロジェクト　2026年10月25日（日）　ライブ写真" aria-label="第20回のライブ写真3枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-019_orig.jpg" alt="第20回 歌の千羽鶴のライブ写真（3枚目）" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-020_orig.jpg" data-caption="第20回 歌の千羽鶴プロジェクト　2026年10月25日（日）　ライブ写真" aria-label="第20回のライブ写真4枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-020_orig.jpg" alt="第20回 歌の千羽鶴のライブ写真（4枚目）" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-021_orig.jpg" data-caption="第20回 歌の千羽鶴プロジェクト　2026年10月25日（日）　ライブ写真" aria-label="第20回のライブ写真5枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-021_orig.jpg" alt="第20回 歌の千羽鶴のライブ写真（5枚目）" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-022_orig.jpg" data-caption="第20回 歌の千羽鶴プロジェクト　2026年10月25日（日）　ライブ写真" aria-label="第20回のライブ写真6枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-022_orig.jpg" alt="第20回 歌の千羽鶴のライブ写真（6枚目）" loading="lazy"></button></figure></div>
+                  <p class="record-line">投げ銭 40,000円　折り鶴 25羽<span class="record-sub">累計 725,864円・770羽（能登半島地震の死者数を超えた）</span></p>
+          <details class="kanso"><summary>感想を読む（全文）</summary><div class="kanso-body">
+          <p class="kanso-meta">2026年10月31日　<a href="https://x.com/numata_kenjirou/status/2116249568316977496" target="_blank" rel="noopener">X原投稿</a></p>
+          <p><b class="m">歌の千羽鶴 第20回をむかえて</b></p>
+          <p>2026年10月25日、<br>「歌の千羽鶴プロジェクト」は第20回をむかえました。<br>2024年10月の第1回目から丸2年。<br>人と出会い、助けられながら、20回のイベントになりました。<br>一人ではできなかったことです。ほんとうに、みんなのおかげです。</p>
+          <p>当日の冒頭、少し話しました。<br>ここでも、あらためて経緯を説明します。</p>
+          <p>このプロジェクトのはじまりには、2023年11月、奥能登国際芸術祭を訪ねたことがありました。<br>その年の5月に起きた震度6強の地震で会期が延期されたことで行くことができた、はじめての能登。<br>金沢駅まで深夜バスで向かい、そこからレンタカーで奥能登は珠洲市へ。<br>山のなかを歩きながら絵と文章をめぐる展示や、廃校や廃保育園を使った展示。<br>かつてあった文化のモチーフ。奥能登の天然自然の壮大さ。<br>ふらっと入ったショッピングプラザ・シーサイドでは、時代を感じさせる内装と、高齢の方々が元気に働く姿を目にしました。<br>夜中、開いてるお店がなく、立ち寄ったスナックでは、気っ風が良いママがもてなしてくれました。<br>はじめて知ること、味わう感覚がそこにはありました。</p>
+          <p class="photo-cap">弓指寛治「プレイス・ビヨンド」木ノ浦自然歩道（2023年11月6日）</p>
+          <p class="photo-cap">弓指寛治「物語るテーブルランナーin珠洲2」飯田町旧時計店（2023年11月7日）</p>
+          <p class="photo-cap">山本基「記憶への回廊」旧小泊保育所（2023年11月6日）</p>
+          <p class="photo-cap">珠洲市飯田町ドルフィン（2023年11月6日）</p>
+          <p class="photo-cap">珠洲市飯田町 スナック（2023年11月6日）</p>
+          <p>そうして2024年1月1日、能登半島地震が起きました。<br>つい2ヶ月前に歩いた町がめちゃくちゃになっている光景を見て、深くショックでした。<br>SNSではその後、渋滞を理由にした「能登には来ないで」の県知事からの発信もあり、被害そのもの以上に、迷惑ボランティア論や被災地に行くことの是非論が盛り上がっていました。</p>
+          <p>能登に再訪問したのはその年の5月のゴールデンウィーク。<br>輪島の朝市通りも行きました。一帯が焼けてしまって、焼けただれた建物だけが残っているような姿でした。<br>珠洲市の飯田町では、シーサイドが津波の被害を受け、半分宙に浮いた車が放置されていました。<br>穴水町には大仏がある。天災が起きたからこそ、行ってみようと立ち寄ると、立入禁止で入れない状況になっていました。</p>
+          <p class="photo-cap">輪島市朝市通りの永井豪記念館（2024年5月4日）</p>
+          <p class="photo-cap">珠洲市飯田町 ショッピングプラザ・シーサイド（2024年5月4日）</p>
+          <p class="photo-cap">珠洲市飯田町ドルフィン（2024年5月4日）</p>
+          <p>それから千葉に戻り、越谷ごりごりハウスに出演した際に店主のらぁめんさんに能登の感想を話すと、<br>「じゃあなんか能登でイベントやろう！」<br>となり、はじまったのがこの歌の千羽鶴プロジェクトです。</p>
+          <p>およそ月に一回のペースで越谷ごりごりハウスでライブをやり、そこで集めた投げ銭を資金にして、能登で音楽イベントをやる、というプロジェクトです。<br>能登にはその後も、年に二回のペースで通っています。<br>2025年11月には、能登でつながりが出来た珠洲市飯田町・いろは書店の八木さんのバンド「いろはにほへ党」にも出演していただきました。<br>第6回目からはイベント中に折り鶴を折り、能登半島地震で亡くなった人の人数分を目指して折りつづけてきました。<br>昨今、「送ったら迷惑だ」と言われる千羽鶴。<br>しかしそのときに人がいだく想いや祈りは、否定できない大切なものだと思います。<br>折り鶴を折る人の手には、人間らしさが宿る。<br>「歌の千羽鶴」というタイトルには、そんな思いがあります。</p>
+          <p class="photo-cap">第11回歌の千羽鶴の出演者。いろはにほへ党とともに（2025年11月17日）</p>
+          <p>20回目のライブの感想に戻ります。<br>染谷芽依。<br>人生ツケ払い界隈の仲間。もう古いつきあい。歌う人間として、おなじ温度でしゃべれるひと。20回目に、出てほしかった。<br>生きる速度と、歌う速度。それを、合わせたい、と思うから、むやみやたらに歌えないときもある。<br>「沼田さんは変態紳士、頭のなかが宇宙」という言葉もいただいた（いつも言われる）。<br>ありがとう！<br>パキラ。<br>やはり、古いつきあい。そういえば、芽依ちゃんもパキラも、2019年に沖縄のSakurazakaASYLUMで共演した仲間だった。<br>ベースほっしーが入ってこの3人になって、ちかごろ絶好調だ。<br>ドラム、ベース、ギター、ボーカル。ロックと叙情がパキパキ前にきてます。<br>興奮のライブ。かっこいい。<br>楽しかった！</p>
+          <p>深谷エリ。<br>歌の千羽鶴には何度も出演していただいて、助けてもらった。<br>セブンティーンアイス。かたっぽの靴。まっすぐ上のほうへ突き抜けていくような歌。<br>甘くて苦い、人生の一場面を歌にする。昔の自分と今の自分が、一つの歌のなかにいるんだなあとかんじる。<br>「沼田さんの頭のなかは宇宙」と、やはり言ってもらえた（この日2度目）。ありがとうございます！</p>
+          <p>殿殿。<br>今回はらぁめんさんと兄者が欠席し、3人での出演。<br>じょんさん、いいださん、ひとみんさん。いつも以上に、熱と力と思いがとどいた。<br>100%、いや101%、いや102%……いいや、103%だった。<br>いつもいつも、ありがたや。百花繚乱、シェゲナベイビー！</p>
+          <p>沼田謙二朗。<br>町の家。能登と原発。横で聞いた言葉。小さな歌。アンコールでセツルメントボーイブルース。<br>精一杯やりました。大きな話と小さな話。人は小さい。だから歌う。自分の声で。それが、力になっていく。0.01の力。そんなふうに信じる。<br>今回、<br>25羽の折り鶴と<br>40,000円の投げ銭をいただきました！<br>投げ銭の合計は、<br>725,864円<br>となりました！<br>そして、折り鶴の合計は<br>770羽<br>となり、能登半島地震で亡くなった方々の数、災害関連死を含めた2026年9月17日時点での人数758人を超えました。<br>「亡くなった人数分の折り鶴を折ろう」<br>いままで、弔いの意味を込めて、集まってくれたみんなでイベント中に折り鶴を折りつづけてきました。<br>「弔い鶴」にくわえて、新しい出会いや生まれるものとしての「新生鶴」を、今後も折ろうと思います。<br>一羽一羽、手を動かして折ってくれたみんなの折り鶴を、大事にしたいです。</p>
+          <p>長いプロジェクトになってきました。<br>その間に、能登での豪雨、熊本での震災や千葉での大雨など、災害が相次いでいます。<br>ほんとうにいろんなことがある時代ですが、こんなときだからこそ、人間にとっての「原点」を見つめ直すようなプロジェクトをつくりたいです。</p>
+          <p>能登では、新しい場所ができたり、生まれ変わっている場所があります。<br>珠洲市飯田町には、2025年に地域の記憶や記録を集めるスズレコードセンターができました。なかには、昔の町の写真やアルバムがあり、レコード（記録）された過去にふれることができます。<br>今年の5月に行った中田文化額装店は、若者のたまり場のようになっていて、学生に勉強を教えていたり、夜はお酒と食べ物を出すお店になっていたりととてもユニークな場所でした。<br>芸術祭のときにも宿泊させていただいた乗光寺。訪ねるたびに、昔の町の話を伺っています。珠洲に原発の建設計画があったころの話も、その一つです。<br>いろは書店も、震災前にあった場所に戻るために進んでいます。毎回、行くたびに心がほっとする場所です。</p>
+          <p class="photo-cap">珠洲市飯田町 スズレコードセンター（2026年5月5日）</p>
+          <p class="photo-cap">珠洲市飯田町 中田文化額装店（2026年5月6日）</p>
+          <p class="photo-cap">珠洲市飯田町 乗光寺（2023年11月6日）</p>
+          <p class="photo-cap">珠洲市飯田町 いろは書店（2026年1月3日）</p>
+          <p>歌の千羽鶴プロジェクトを継続していき、能登でのイベント開催につなげます。<br>越谷でやってきた一回一回のイベントが、ぜんぶ物語になっています。</p>
+          <p>一人だったら、頭の中にあるだけでした。<br>「沼田さんは、人と生きたいんだな」とミノに言ってもらえた。<br>たしかに、そのとおりです。<br>みんながいてくれたから、この回数ができて、つづけてこれました。<br>音楽茶屋ごりごりハウス、出演してくれたみなさん、足を運んでくれたみなさん、ありがとうございます。</p>
+          <p>来年に向けて、しっかりやっていきます。<br>来月は、11月23日(祝月)、越谷ごりごりハウスにて。<br>出演者もまだ募集中です。</p>
+          <p>さて、この文章もだいぶ長くなりました。<br>お読みいただきありがとうございます。<br>これからも、歌の千羽鶴プロジェクトをよろしくお願いします🕊️</p>
+          <p>プロジェクトHP<br><a href="https://utanosenbazuru.weebly.com/" target="_blank" rel="noopener">https://utanosenbazuru.weebly.com/</a><br>出演者応募フォーム<br><a href="https://forms.gle/Hn495u1ZSx6KxizV7" target="_blank" rel="noopener">https://forms.gle/Hn495u1ZSx6KxizV7</a></p>
+          </div></details>
+        </article>
+        <article class="round">
+          <h3 class="m">第19回 <span>2026年9月9日（水）</span></h3>
+          <p class="round-cast">望月淳　山下健太（鼻ホームランの森）　殿殿　沼田謙二朗</p>
+          <div class="round-imgs"><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-005_orig.jpg" data-caption="第19回 歌の千羽鶴プロジェクト　2026年9月9日（水）　フライヤー" aria-label="第19回のフライヤーを大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-005_orig.jpg" alt="第19回 歌の千羽鶴プロジェクトのフライヤー。2026年9月9日（水）、出演は望月淳、山下健太（鼻ホームランの森）、殿殿、沼田謙二朗" loading="lazy"></button><figcaption>フライヤー</figcaption></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-023_orig.jpg" data-caption="第19回 歌の千羽鶴プロジェクト　2026年9月9日（水）　看板" aria-label="第19回の看板を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-023_orig.jpg" alt="第19回の看板。ごりごりハウスの店先に置かれた手書きの看板で、2026年9月9日（水）と出演者名が書かれている" loading="lazy"></button><figcaption>看板</figcaption></figure></div>
+          <p class="live-label">ライブ写真 5枚</p>
+          <div class="live-grid"><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-024_orig.jpg" data-caption="第19回 歌の千羽鶴プロジェクト　2026年9月9日（水）　ライブ写真" aria-label="第19回のライブ写真1枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-024_orig.jpg" alt="第19回 歌の千羽鶴のライブ写真（1枚目）" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-025_orig.jpg" data-caption="第19回 歌の千羽鶴プロジェクト　2026年9月9日（水）　ライブ写真" aria-label="第19回のライブ写真2枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-025_orig.jpg" alt="第19回 歌の千羽鶴のライブ写真（2枚目）" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-026_orig.jpg" data-caption="第19回 歌の千羽鶴プロジェクト　2026年9月9日（水）　ライブ写真" aria-label="第19回のライブ写真3枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-026_orig.jpg" alt="第19回 歌の千羽鶴のライブ写真（3枚目）" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-027_orig.jpg" data-caption="第19回 歌の千羽鶴プロジェクト　2026年9月9日（水）　ライブ写真" aria-label="第19回のライブ写真4枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-027_orig.jpg" alt="第19回 歌の千羽鶴のライブ写真（4枚目）" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-028_orig.jpg" data-caption="第19回 歌の千羽鶴プロジェクト　2026年9月9日（水）　ライブ写真" aria-label="第19回のライブ写真5枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-028_orig.jpg" alt="第19回 歌の千羽鶴のライブ写真（5枚目）" loading="lazy"></button></figure></div>
+                  <p class="record-line">投げ銭 42,000円　折り鶴 62羽<span class="record-sub">累計 684,164円・745羽</span></p>
+          <details class="kanso"><summary>感想を読む</summary><div class="kanso-body">
+          <p class="kanso-meta">2026年9月13日　<a href="https://x.com/i/status/2098816061365969032" target="_blank" rel="noopener">X原投稿</a></p>
+          <p>第19回 歌の千羽鶴　9月9日水曜日＠音楽茶屋ごりごりハウス<br>ご来場のみなさま、出演してくれたみなさま、投げ銭を入れてくれたみなさま、ごりごりハウス、ありがとうございました！</p>
+          <p>冒頭。<br>歌の千羽鶴の趣旨の説明のあと、詩を二つ朗読しました。<br>親戚のお葬式の詩と、能登の銭湯屋の詩。<br>どちらもテーマは、「弔い」。</p>
+          <p>望月淳さん。<br>「お葬式って、なんであんなに幸せな感じになるんだろう」。悲しいはずのお葬式に、人が集まって、語って、どこかあたたかいものが残る。いつもながら、望月さんのあたたかい人柄が、そのままにじむライブ。</p>
+          <p>山下健太さん。<br>能登半島地震が起きたとき。富山で。SNSで感じた分断や怖さ、悲しさ、憤り。自分も、似たことを感じていたな、と思い出す。世界。ひだまり。応援歌。ふざける。穏やかで、愛のあるやさしいうた。</p>
+          <p>殿殿。新曲が聴けた！ 東京ペッパーズ「百花繚乱」。hitominさんの歌が、華があって。心のなかでシェケナベイビー。バンドの勢いも拡声器もシェキナベイベー。最高ロックンロール！</p>
+          <p>沼田謙二朗。<br>能登と原発。横で聞いた言葉。外からやってくるおおきなものと、翻弄されるちいさなひと。そのなかで生きるひと。町と家族。ライブハウスでの、弔いのうた。聞いてくれてありがとう。</p>
+          <p>■</p>
+          <p>今回、岩崎健一さん、熊井丈さんからの投げ銭もお預かりしておりました🙇‍<br>合わせまして、<br>投げ銭 42,000円<br>折り鶴 62羽<br>いただきました！</p>
+          <p>19回終えての合計は……<br>投げ銭 684,164円<br>折り鶴 745羽<br>となりました！！！</p>
+          <p>折り鶴は、能登半島地震で亡くなられた方々の人数にあわせて、折りつづけてきました。<br>ひとりに、一羽。<br>災害関連死の認定により、死者数はいまも増えています。<br>いま、758人。<br>次回、第20回で、それをこえることになりそうです。<br>そのとき折り鶴は、生まれてくる未来への祈りになります。</p>
+          <p>弔いと、再生。<br>新しくなにかが生まれること。<br>失ったものを数えるとともに、新しく生まれるものを数える。<br>歌の千羽鶴は、音楽を通じてふるさとにふれなおすプロジェクトです。</p>
+          <p>次回、歌の千羽鶴は10/25日曜日。<br>ついに第20回！<br>歌の千羽鶴を越谷から能登に飛ばそう〜🕊️</p>
+          <p class="kanso-meta">2026年9月13日　<a href="https://x.com/i/status/2099047631230325209" target="_blank" rel="noopener">X原投稿</a></p>
+          <p>山下さん 最高でした！<br>プロジェクトの原点を思い起こすライブでした。<br>ありがとうございます！またぜひごいっしょしましょう🎸️</p>
+          </div></details>
+        </article>
+        <article class="round">
+          <h3 class="m">第18回 <span>2026年8月17日（月）</span></h3>
+          <p class="round-cast">アメノネ-solo-　ふぁにーぴー　まゆかつ　殿殿　沼田謙二朗</p>
+          <div class="round-imgs"><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-006_orig.jpg" data-caption="第18回 歌の千羽鶴プロジェクト　2026年8月17日（月）　フライヤー" aria-label="第18回のフライヤーを大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-006_orig.jpg" alt="第18回 歌の千羽鶴プロジェクトのフライヤー。2026年8月17日（月）、出演はアメノネ-solo-、ふぁにーぴー、まゆかつ、殿殿、沼田謙二朗" loading="lazy"></button><figcaption>フライヤー</figcaption></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-029_orig.jpg" data-caption="第18回 歌の千羽鶴プロジェクト　2026年8月17日（月）　看板" aria-label="第18回の看板を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-029_orig.jpg" alt="第18回の看板。ごりごりハウスの店先に置かれた手書きの看板で、2026年8月17日（月）と出演者名が書かれている" loading="lazy"></button><figcaption>看板</figcaption></figure></div>
+          <p class="live-label">ライブ写真 5枚</p>
+          <div class="live-grid"><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-030_orig.jpg" data-caption="第18回 歌の千羽鶴プロジェクト　2026年8月17日（月）　ライブ写真" aria-label="第18回のライブ写真1枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-030_orig.jpg" alt="第18回 歌の千羽鶴のライブ写真（1枚目）" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-031_orig.jpg" data-caption="第18回 歌の千羽鶴プロジェクト　2026年8月17日（月）　ライブ写真" aria-label="第18回のライブ写真2枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-031_orig.jpg" alt="第18回 歌の千羽鶴のライブ写真（2枚目）" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-032_orig.jpg" data-caption="第18回 歌の千羽鶴プロジェクト　2026年8月17日（月）　ライブ写真" aria-label="第18回のライブ写真3枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-032_orig.jpg" alt="第18回 歌の千羽鶴のライブ写真（3枚目）" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-033_orig.jpg" data-caption="第18回 歌の千羽鶴プロジェクト　2026年8月17日（月）　ライブ写真" aria-label="第18回のライブ写真4枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-033_orig.jpg" alt="第18回 歌の千羽鶴のライブ写真（4枚目）" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-034_orig.jpg" data-caption="第18回 歌の千羽鶴プロジェクト　2026年8月17日（月）　ライブ写真" aria-label="第18回のライブ写真5枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-034_orig.jpg" alt="第18回 歌の千羽鶴のライブ写真（5枚目）" loading="lazy"></button></figure></div>
+                  <p class="record-line">投げ銭 36,250円　折り鶴 23羽<span class="record-sub">累計 642,164円・683羽</span></p>
+          <details class="kanso"><summary>感想を読む</summary><div class="kanso-body">
+          <p class="kanso-meta">2026年8月19日　<a href="https://x.com/i/status/2090022685598466156" target="_blank" rel="noopener">X原投稿</a></p>
+          <p>第18回歌の千羽鶴<br>来ていただいたみなさま、出演してくれたみんな、ごりごりハウス、投げ銭を入れてくれた人、ありがとうございました！！！</p>
+          <p>災害が頻発するこのごろ。<br>終戦の日もあり、<br>「誰かのため？」<br>「みんなのため？」<br>「自分のため？」<br>そんなテーマが浮かんでいました。</p>
+          <p>トップバッターは アメノネ-solo-。ソロ弾き語り。2人のとき以上に、パーソナルな世界観がつたわってきた。「誰かのためは、人のせい」　それが言える人は、関係の限界を知っている人だ。</p>
+          <p>何度も出ていただいている まゆかつさん。しぼんだままサタデー。場をちょうどよく和ませてくれた。見上げてごらん夜の星を。そして、死んだ男の残したものは。過去があって今がある。</p>
+          <p>初出演のふぁにーぴー。同じように、能登半島地震のあとからイベントを重ねているお二人だった。透きとおった声とギターに癒やされる。やさしい世界。また出てほしい。</p>
+          <p>殿殿。この日もよかった。シェケナベイベー。いや、シェキナベイビー、かな。とにかく、Shake it up, babyだった。たぶん今後も言ってくれるはず。叫ぼうみんなで。シェキナベイビー！</p>
+          <p>沼田謙二朗。自分の一人称で、歌をうたう。非常時の時代でも。ほんとはただ、好きな人と暮らしていたいだけなんだ。なにがしたくて、なにがしたくないか。それを言えることが、大事。</p>
+          <p>◽️</p>
+          <p>投げ銭 36,250円<br>折り鶴 23羽<br>いただきました！</p>
+          <p>18回終えての合計は……<br>投げ銭 642,164円<br>折り鶴 683羽<br>となりました！！！</p>
+          <p>来てくれるお客さん。出てくれる出演者。<br>そして音楽茶屋ごりごりハウスのおかげで、このイベントをつづけられています。</p>
+          <p>一人じゃなにもできなかった！<br>ほんとうにありがとうございます。</p>
+          <p>次回歌の千羽鶴は9/9水曜日。<br>歌の千羽鶴を能登に飛ばすぜ！🕊️</p>
+          </div></details>
+        </article>
+        <article class="round">
+          <h3 class="m">第17回 <span>2026年7月13日（月）</span></h3>
+          <p class="round-cast">望月淳　ЯEiKU　ENDO　殿殿　沼田謙二朗</p>
+          <div class="round-imgs"><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-035_orig.jpg" data-caption="第17回 歌の千羽鶴プロジェクト　2026年7月13日（月）　フライヤー" aria-label="第17回のフライヤーを大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-035_orig.jpg" alt="第17回 歌の千羽鶴プロジェクトのフライヤー。2026年7月13日（月）、出演は望月淳、ЯEiKU、ENDO、殿殿、沼田謙二朗" loading="lazy"></button><figcaption>フライヤー</figcaption></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-036_orig.jpg" data-caption="第17回 歌の千羽鶴プロジェクト　2026年7月13日（月）　看板" aria-label="第17回の看板を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-036_orig.jpg" alt="第17回の看板。ごりごりハウスの店先に置かれた手書きの看板で、2026年7月13日（月）と出演者名が書かれている" loading="lazy"></button><figcaption>看板</figcaption></figure></div>
+          <p class="live-label">ライブ写真 6枚</p>
+          <div class="live-grid"><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-037_orig.jpg" data-caption="第17回 歌の千羽鶴プロジェクト　2026年7月13日（月）　ライブ写真" aria-label="第17回のライブ写真1枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-037_orig.jpg" alt="第17回 歌の千羽鶴のライブ写真（1枚目）" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-038_orig.jpg" data-caption="第17回 歌の千羽鶴プロジェクト　2026年7月13日（月）　ライブ写真" aria-label="第17回のライブ写真2枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-038_orig.jpg" alt="第17回 歌の千羽鶴のライブ写真（2枚目）" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-039_orig.jpg" data-caption="第17回 歌の千羽鶴プロジェクト　2026年7月13日（月）　ライブ写真" aria-label="第17回のライブ写真3枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-039_orig.jpg" alt="第17回 歌の千羽鶴のライブ写真（3枚目）" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-040_orig.jpg" data-caption="第17回 歌の千羽鶴プロジェクト　2026年7月13日（月）　ライブ写真" aria-label="第17回のライブ写真4枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-040_orig.jpg" alt="第17回 歌の千羽鶴のライブ写真（4枚目）" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-041_orig.jpg" data-caption="第17回 歌の千羽鶴プロジェクト　2026年7月13日（月）　ライブ写真" aria-label="第17回のライブ写真5枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-041_orig.jpg" alt="第17回 歌の千羽鶴のライブ写真（5枚目）" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-042_orig.jpg" data-caption="第17回 歌の千羽鶴プロジェクト　2026年7月13日（月）　ライブ写真" aria-label="第17回のライブ写真6枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-042_orig.jpg" alt="第17回 歌の千羽鶴のライブ写真（6枚目）" loading="lazy"></button></figure></div>
+                  <p class="record-line">投げ銭 24,000円　折り鶴 30羽</p>
+          <details class="kanso"><summary>感想を読む</summary><div class="kanso-body">
+          <p class="kanso-meta">2026年7月14日　<a href="https://x.com/i/status/2076960326286004307" target="_blank" rel="noopener">X原投稿</a></p>
+          <p>第17回歌の千羽鶴<br>ありがとうございました！！！🙌️</p>
+          <p>ちょい足元の悪い日🌂️<br>今月もやってきた「歌の千羽鶴プロジェクト」<br>群馬から、千葉から、はじめて参加してくれた方々と良き日に⭕️</p>
+          <p>■</p>
+          <p>影の奥に射す光のように。じっくり歌っていただいたENDOさん。</p>
+          <p>生まれは北陸、その後は千葉茂原≒こりん星。元気出た！ЯEiKU。</p>
+          <p>星めぐりの歌からはじまり、あったかい歌を聴かせてくれた望月淳さん。</p>
+          <p>ムーディなガソリンスタンドの亡霊が出ちゃったよ！ガツンとやってくれた殿殿。</p>
+          <p>たぎってる武将？シャツでやりました沼田謙二朗。</p>
+          <p>■</p>
+          <p>投げ銭 24,000円<br>折り鶴 30羽<br>いただきました！！！</p>
+          <p>終演後にじっくり話ができるのもライブならではの楽しみ◎<br>能登、越谷、群馬、東北、千葉……<br>いろんな土地のお話、記憶がまざりあい<br>また新しいものが生まれていきます。</p>
+          <p>このイベントは、<br>音楽をきっかけに、人と土地がつながりあう場所でもあります。</p>
+          <p>■</p>
+          <p>来月は8/17(月)</p>
+          <p>一歩ずつ、<br>ゆっくり、ガンガン、<br>たぎりながらやっていきます！！！！！🕊️</p>
+          </div></details>
+        </article>
+        <article class="round">
+          <h3 class="m">第16回 <span>2026年6月8日（月）</span></h3>
+          <p class="round-cast">アメノネ　殿殿　シュウジゲンノウズ　沼田謙二朗</p>
+          <div class="round-imgs"><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-043_orig.jpg" data-caption="第16回 歌の千羽鶴プロジェクト　2026年6月8日（月）　フライヤー" aria-label="第16回のフライヤーを大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-043_orig.jpg" alt="第16回 歌の千羽鶴プロジェクトのフライヤー。2026年6月8日（月）、出演はアメノネ、殿殿、シュウジゲンノウズ、沼田謙二朗" loading="lazy"></button><figcaption>フライヤー</figcaption></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-044_orig.jpg" data-caption="第16回 歌の千羽鶴プロジェクト　2026年6月8日（月）　看板（手書きはVOL.15）" aria-label="第16回の看板を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-044_orig.jpg" alt="第16回の看板。ごりごりハウスの店先に置かれた手書きの看板で、手書きの回数はVOL.15と間違っているが、2026年6月8日（月）と出演者名が書かれている" loading="lazy"></button><figcaption>看板（手書きはVOL.15）</figcaption></figure></div>
+          <p class="live-label">ライブ写真 4枚</p>
+          <div class="live-grid"><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-046_orig.jpg" data-caption="第16回 歌の千羽鶴プロジェクト　2026年6月8日（月）　ライブ写真" aria-label="第16回のライブ写真2枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-046_orig.jpg" alt="第16回 歌の千羽鶴のライブ写真（2枚目）" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-047_orig.jpg" data-caption="第16回 歌の千羽鶴プロジェクト　2026年6月8日（月）　ライブ写真" aria-label="第16回のライブ写真3枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-047_orig.jpg" alt="第16回 歌の千羽鶴のライブ写真（3枚目）" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-050_orig.jpg" data-caption="第16回 歌の千羽鶴プロジェクト　2026年6月8日（月）　ライブ写真" aria-label="第16回のライブ写真6枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-050_orig.jpg" alt="第16回 歌の千羽鶴のライブ写真（6枚目）" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-052_orig.jpg" data-caption="第16回 歌の千羽鶴プロジェクト　2026年6月8日（月）　ライブ写真" aria-label="第16回のライブ写真8枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-052_orig.jpg" alt="第16回 歌の千羽鶴のライブ写真（8枚目）" loading="lazy"></button></figure></div>
+                  <p class="record-line">投げ銭 29,400円　折り鶴 15羽</p>
+          <details class="kanso"><summary>感想を読む</summary><div class="kanso-body">
+          <p class="kanso-meta">2026年6月10日　<a href="https://x.com/i/status/2064368044747694106" target="_blank" rel="noopener">X原投稿</a></p>
+          <p>昨日は歌の千羽鶴ありがとうございました……！<br>夜散歩で気分転換。<br>後ほどまた感想をしたためます。</p>
+          <p class="kanso-meta">2026年6月12日　<a href="https://x.com/i/status/2065165246944485525" target="_blank" rel="noopener">X原投稿</a></p>
+          <p>第16回歌の千羽鶴<br>来ていただいたお客さま、出演していただいたみなさま、ごりごりハウス、どうもありがとうございました！</p>
+          <p>3組での開催かな？ となったところに、シュウジさんから連絡が来て4組での開催となった今回の歌の千羽鶴。</p>
+          <p>はじめは、またぼくがしゃべった。慣れないトークはいつも緊張する。なので、まずは名乗り歌をうたった。奥能登の新病院に、分娩機能がつかない方針についてふれる。復興ってなんだろう？ 能登の未来にとってとても大事なこと。</p>
+          <p>シュウジゲンノウズ<br>急遽駆けつけてくれた。侠気。図太いギターと声。シュウジさんはいつもMCでの言葉がすごい。言霊になる。「こういうイベントに出てるやつほど売れなくちゃだめだ」「やっぱり最後は魂」と。最後の津軽三味線みたいなギター、すごかった。大感謝。</p>
+          <p>アメノネ<br>エモーショナルなボーカル。文哉さんのきれいなピアノ。自分のなかの、うずうずした部分にとどく。話をしよう。わたしもきみも、おたがい、なんにも知らないから。そんな答え合わせ。仲間が困ってたら助けるだけ。出演の経緯も聞けてよかった。またぜひ出てほしい。</p>
+          <p>殿殿<br>新メンバーhitominさんの鍵盤ハーモニカが響く。さらに紅ひかるさんも。にぎやか豪華メンバー。コーダイさんの拡声器でのMCに笑う。みんなでロック。途中、マイクをもらって俺も歌う。そして親方とメガネを交換。おたがい、まったく見えない。それでよかった。</p>
+          <p>沼田謙二朗<br>歌や音楽で、道路はなおせない。でも変えられるものはある。そう思って歌った。</p>
+          <p>今回、<br>投げ銭 29,400円<br>折り鶴 15羽<br>いただきました！😭</p>
+          <p>草の根でつづけているこのプロジェクト。<br>被災地への寄付を集めるいわゆるチャリティイベントではなく、能登でライブイベントを開きたい。<br>歌や音楽にできることってなんだろうと自問しながらやってきました。<br>やれば育つ。根が太る。<br>みんなに助けられて、ここまで育った。<br>終演後にいろんな話できるのも有意義で楽しい。<br>自分なりの、能登とのつながり方です。</p>
+          <p>0.01の価値が、ちょっとずつちょっとずつ、伸びています。</p>
+          <p>ありがとう！</p>
+          <p>次回は7月13日。<br>歌の折り鶴を増やしましょう🕊️</p>
+          </div></details>
+        </article>
+        <article class="round">
+          <h3 class="m">第15回 <span>2026年5月25日（月）</span></h3>
+          <p class="round-cast">沼田謙二朗　殿殿　望月淳　宇宙軒明星</p>
+          <div class="round-imgs"><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-054_orig.jpg" data-caption="第15回 歌の千羽鶴プロジェクト　2026年5月25日（月）　フライヤー" aria-label="第15回のフライヤーを大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-054_orig.jpg" alt="第15回 歌の千羽鶴プロジェクトのフライヤー。2026年5月25日（月）、出演は沼田謙二朗、殿殿、望月淳、宇宙軒明星、結音-ito-" loading="lazy"></button><figcaption>フライヤー</figcaption></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-055_orig.jpg" data-caption="第15回 歌の千羽鶴プロジェクト　2026年5月25日（月）　看板" aria-label="第15回の看板を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-055_orig.jpg" alt="第15回の看板。ごりごりハウスの店先に置かれた手書きの看板で、2026年5月25日（月）と出演者名が書かれている" loading="lazy"></button><figcaption>看板</figcaption></figure></div>
+          <p class="live-label">ライブ写真 5枚</p>
+          <div class="live-grid"><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-056_orig.jpg" data-caption="第15回 歌の千羽鶴プロジェクト　2026年5月25日（月）　ライブ写真" aria-label="第15回のライブ写真1枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-056_orig.jpg" alt="第15回 歌の千羽鶴のライブ写真（1枚目）" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-057_orig.jpg" data-caption="第15回 歌の千羽鶴プロジェクト　2026年5月25日（月）　ライブ写真" aria-label="第15回のライブ写真2枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-057_orig.jpg" alt="第15回 歌の千羽鶴のライブ写真（2枚目）" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-058_orig.jpg" data-caption="第15回 歌の千羽鶴プロジェクト　2026年5月25日（月）　ライブ写真" aria-label="第15回のライブ写真3枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-058_orig.jpg" alt="第15回 歌の千羽鶴のライブ写真（3枚目）" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-059_orig.jpg" data-caption="第15回 歌の千羽鶴プロジェクト　2026年5月25日（月）　ライブ写真" aria-label="第15回のライブ写真4枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-059_orig.jpg" alt="第15回 歌の千羽鶴のライブ写真（4枚目）" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-060_orig.jpg" data-caption="第15回 歌の千羽鶴プロジェクト　2026年5月25日（月）　ライブ写真" aria-label="第15回のライブ写真5枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-060_orig.jpg" alt="第15回 歌の千羽鶴のライブ写真（5枚目）" loading="lazy"></button></figure></div>
+                  <p class="record-line">投げ銭 26,700円　折り鶴 26羽<span class="record-sub">累計50万円を超えた</span></p>
+          <details class="kanso"><summary>感想を読む</summary><div class="kanso-body">
+          <p class="kanso-meta">2026年5月26日　<a href="https://x.com/i/status/2059248224532393999" target="_blank" rel="noopener">X原投稿</a></p>
+          <p>昨日は歌の千羽鶴ありがとうございました……！！！</p>
+          <p>今日は千葉ANGAきてます。<br>またあとで感想かきます！</p>
+          <p class="kanso-meta">2026年5月29日　<a href="https://x.com/i/status/2060177574471643356" target="_blank" rel="noopener">X原投稿</a></p>
+          <p>遅ればせながら、5月25日 第15回 歌の千羽鶴 ありがとうございました！！</p>
+          <p>オープニングにゴールデンウィークの能登訪問の報告。本願寺金沢別院、中田文化額装店、飯田港のカモメ、ケロンの小さな村、折口信夫の墓地、0.01のできることなど話しました。</p>
+          <p>宇宙軒明星さん。土地の唄。越谷の田植唄も。YouTubeで見た沖縄八重山の「あんぱるぬ みだがーま ゆんだ」を聴けてよかった。ZINE「のとらへん」もすごくかわいくておしゃれ！</p>
+          <p>望月淳さん。「被災地だとかまえずに普通にやればいいんだ」とのMCに勇気づけられる。この日はロックな曲調もあり、いつも以上に歌が響いた。どんなときにも陽は昇り陽は沈む。</p>
+          <p>殿殿。ロック。兄者の背面弾きも見れた。コーダイさんのトークと自己ツッコミに笑う。ジョンさんの歌声。デニス・ホッパー。らぁめんさんが俺に乗っかった。いこうぜライブハウスまで。</p>
+          <p>沼田謙二朗。新曲「日記歌」もやった。ちょっと長くやりすぎてすみません。能登の歌ももっとつくりたい。さらにつたわるように自分をきたえたい。</p>
+          <p>投げ銭 26,700円<br>折り鶴 26羽<br>いただきました😭</p>
+          <p>これまでの投げ銭の累計が50万円を超えました！！<br>集まった資金は能登でのライブイベント開催のための制作費とさせていただきます。<br>みなさまのおかげです、ありがとうありがとうありがとう。</p>
+          <p>次回は6月8日（月）<br>出演者まだ募集してます！<br>進んでいきます💪</p>
+          </div></details>
+        </article>
+        <article class="round">
+          <h3 class="m">第14回 <span>2026年4月29日（水・祝）</span></h3>
+          <p class="round-cast">沼田謙二朗　殿殿　シュウジゲンノウズ　まさよ</p>
+          <div class="round-imgs"><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-061_orig.jpg" data-caption="第14回 歌の千羽鶴プロジェクト　2026年4月29日（水・祝）　フライヤー" aria-label="第14回のフライヤーを大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-061_orig.jpg" alt="第14回 歌の千羽鶴プロジェクトのフライヤー。2026年4月29日（水・祝）、出演は沼田謙二朗、殿殿、シュウジゲンノウズ、まさよ" loading="lazy"></button><figcaption>フライヤー</figcaption></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-062_orig.jpg" data-caption="第14回 歌の千羽鶴プロジェクト　2026年4月29日（水・祝）　看板" aria-label="第14回の看板を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-062_orig.jpg" alt="第14回の看板。ごりごりハウスの店先に置かれた手書きの看板で、2026年4月29日（水・祝）と出演者名が書かれている" loading="lazy"></button><figcaption>看板</figcaption></figure></div>
+          <p class="live-label">ライブ写真 6枚</p>
+          <div class="live-grid"><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-063_orig.jpg" data-caption="第14回 歌の千羽鶴プロジェクト　2026年4月29日（水・祝）　ライブ写真" aria-label="第14回のライブ写真1枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-063_orig.jpg" alt="第14回 歌の千羽鶴のライブ写真（1枚目）" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-064_orig.jpg" data-caption="第14回 歌の千羽鶴プロジェクト　2026年4月29日（水・祝）　ライブ写真" aria-label="第14回のライブ写真2枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-064_orig.jpg" alt="第14回 歌の千羽鶴のライブ写真（2枚目）" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-065_orig.jpg" data-caption="第14回 歌の千羽鶴プロジェクト　2026年4月29日（水・祝）　ライブ写真" aria-label="第14回のライブ写真3枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-065_orig.jpg" alt="第14回 歌の千羽鶴のライブ写真（3枚目）" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-066_orig.jpg" data-caption="第14回 歌の千羽鶴プロジェクト　2026年4月29日（水・祝）　ライブ写真" aria-label="第14回のライブ写真4枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-066_orig.jpg" alt="第14回 歌の千羽鶴のライブ写真（4枚目）" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-067_orig.jpg" data-caption="第14回 歌の千羽鶴プロジェクト　2026年4月29日（水・祝）　ライブ写真" aria-label="第14回のライブ写真5枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-067_orig.jpg" alt="第14回 歌の千羽鶴のライブ写真（5枚目）" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-068_orig.jpg" data-caption="第14回 歌の千羽鶴プロジェクト　2026年4月29日（水・祝）　ライブ写真" aria-label="第14回のライブ写真6枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-068_orig.jpg" alt="第14回 歌の千羽鶴のライブ写真（6枚目）" loading="lazy"></button></figure></div>
+                  <p class="record-line">投げ銭 32,000円　折り鶴 57羽</p>
+          <details class="kanso"><summary>感想を読む</summary><div class="kanso-body">
+          <p class="kanso-meta">2026年4月30日　<a href="https://x.com/i/status/2049854888683921536" target="_blank" rel="noopener">X原投稿</a></p>
+          <p>第14回 歌の千羽鶴 ありがとうございました！</p>
+          <p>越谷ごりごりハウス。雨がぱらぱら降ってた夜。</p>
+          <p>まさよさん。「歌おう」と思って来てくれた。内がわで絶えない火のようなもの感じた。最後、歌が沁みた。「楽しいことを 楽しいと 思えればそれでいいんだよ」　歌うことがその人を表してくれる。こうありたい、と願って歩く姿が見える気がした。</p>
+          <p>シュウジゲンノウズさん。「能登の震災のあと、チャリティのイベントも色々出たけど、つづけてるのはすごいな」　言ってもらえてうれしかった。心にまっすぐ歌がくる。「俺の直感がそういってんだ」「あいつを守れ」　俺は誰か守っているかな……って考えさせられた。</p>
+          <p>殿殿。いつもいつも出てくれている。コーダイさんのサウンドチェックのフィルからすでにロック。安定のじょんさん。兄者の歌はいつも以上にソウルフル。らぁめんさんベースぶんぶんしてた。みんなスピードスター。愛をもらった。愛を返したい。</p>
+          <p>あと自分。いろいろ考えてつたえたいこともふえるけど、もっと歌を信じていいんだな、と思えた夜。言いたいことは歌が運んでくれる。叫びと沈黙。ソウルからハートへ。千葉に住んで、能登に行って、また越谷で歌う。</p>
+          <p>もう14回！<br>ごりごりハウスと、来てくれるお客さんと、出演してくれるミュージシャンあっての継続です。</p>
+          <p>今回、<br>折り鶴57羽<br>投げ銭32,000円<br>いただきました！</p>
+          <p>次回は<br>5/25（月）<br>6/8（月）<br>です。<br>まだ出演者募集しています！</p>
+          <p>GWはまた能登に行きます。</p>
+          <p>すすみます！！</p>
+          <p>#歌の千羽鶴</p>
+          </div></details>
+        </article>
+        <article class="round">
+          <h3 class="m">第13回 <span>2026年3月30日（月）</span></h3>
+          <p class="round-cast">沼田謙二朗　殿殿　斉藤めい　深谷エリ　望月淳</p>
+          <div class="round-imgs"><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-069_orig.jpg" data-caption="第13回 歌の千羽鶴プロジェクト　2026年3月30日（月）　フライヤー" aria-label="第13回のフライヤーを大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-069_orig.jpg" alt="第13回 歌の千羽鶴プロジェクトのフライヤー。2026年3月30日（月）、出演は沼田謙二朗、殿殿、斉藤めい、深谷エリ、望月淳" loading="lazy"></button><figcaption>フライヤー</figcaption></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-070_orig.jpg" data-caption="第13回 歌の千羽鶴プロジェクト　2026年3月30日（月）　看板" aria-label="第13回の看板を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-070_orig.jpg" alt="第13回の看板。ごりごりハウスの店先に置かれた手書きの看板で、2026年3月30日（月）と出演者名が書かれている" loading="lazy"></button><figcaption>看板</figcaption></figure></div>
+                  <p class="record-line">投げ銭 45,100円　折り鶴 47羽</p><p class="live-label">ライブ写真 4枚</p><div class="live-grid"><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/x15_orig.jpg" data-caption="第13回 ライブ写真" aria-label="第13回のライブ写真を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/x15_orig.jpg" alt="第13回のライブ写真" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/x16_orig.jpg" data-caption="第13回 ライブ写真" aria-label="第13回のライブ写真を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/x16_orig.jpg" alt="第13回のライブ写真" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/x17_orig.jpg" data-caption="第13回 ライブ写真" aria-label="第13回のライブ写真を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/x17_orig.jpg" alt="第13回のライブ写真" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/x18_orig.jpg" data-caption="第13回 ライブ写真" aria-label="第13回のライブ写真を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/x18_orig.jpg" alt="第13回のライブ写真" loading="lazy"></button></figure></div>
+          <details class="kanso"><summary>感想を読む</summary><div class="kanso-body">
+          <p class="kanso-meta">2026年3月31日　<a href="https://x.com/i/status/2038866071344787573" target="_blank" rel="noopener">X原投稿</a></p>
+          <p>第13回 歌の千羽鶴<br>ありがとうございました！</p>
+          <p>望月淳<br>斉藤めい<br>深谷エリ<br>殿殿</p>
+          <p>いい歌、いい演奏、いい言葉、いい人たちの<br>歌の折り鶴がはなたれました🕊</p>
+          <p>さらに<br>折り鶴47羽<br>投げ銭45,100円<br>いただきました！！😭</p>
+          <p>次回は<br>4/18（土）アサイラム越谷<br>4/29（祝水）ごりごりハウス</p>
+          <p>進みます！！！</p>
+          </div></details>
+        </article>
+        <article class="round">
+          <h3 class="m">第12回 <span>2025年12月19日（金）</span></h3>
+          <p class="round-cast">沼田謙二朗×殿殿「ソウルの問題」</p>
+          <p><a href="#bunsho-soul" data-route="bunsho-soul">「歌の千羽鶴12 ソウルの問題」全文を読む →</a></p>
+          <div class="round-imgs"><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-071_orig.jpg" data-caption="第12回 歌の千羽鶴プロジェクト　2025年12月19日（金）　フライヤー" aria-label="第12回のフライヤーを大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-071_orig.jpg" alt="第12回 歌の千羽鶴プロジェクトのフライヤー。2025年12月19日（金）、出演は沼田謙二朗×殿殿「ソウルの問題」" loading="lazy"></button><figcaption>フライヤー</figcaption></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-072_orig.jpg" data-caption="第12回 歌の千羽鶴プロジェクト　2025年12月19日（金）　フライヤー" aria-label="第12回のフライヤーを大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-072_orig.jpg" alt="第12回 歌の千羽鶴プロジェクトのフライヤー。2025年12月19日（金）、出演は沼田謙二朗×殿殿「ソウルの問題」" loading="lazy"></button><figcaption>フライヤー</figcaption></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-073_orig.jpg" data-caption="第12回 歌の千羽鶴プロジェクト　2025年12月19日（金）　看板" aria-label="第12回の看板を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-073_orig.jpg" alt="第12回の看板。ごりごりハウスの店先に置かれた手書きの看板で、2025年12月19日（金）と出演者名が書かれている" loading="lazy"></button><figcaption>看板</figcaption></figure></div>
+                  <p class="record-line">投げ銭 37,000円　折り鶴 31羽</p><p class="live-label">ライブ写真 2枚</p><div class="live-grid"><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/x13_orig.jpg" data-caption="第12回 ライブ写真" aria-label="第12回のライブ写真を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/x13_orig.jpg" alt="第12回のライブ写真" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/x14_orig.jpg" data-caption="第12回 ライブ写真" aria-label="第12回のライブ写真を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/x14_orig.jpg" alt="第12回のライブ写真" loading="lazy"></button></figure></div>
+          <details class="kanso"><summary>感想を読む</summary><div class="kanso-body">
+          <p class="kanso-meta">2025年12月20日　<a href="https://x.com/i/status/2002359004220305470" target="_blank" rel="noopener">X原投稿</a></p>
+          <p>歌の千羽鶴12<br>ソウルの問題<br>沼田謙二朗×殿殿<br>ありがとうございました❗❗</p>
+          <p>ほんとに「歌を折る」ような声になっちゃいましたが！<br>この日がくるまでぐるぐる1周しながら、いまの自分のソウルを置いてこれました。<br>殿殿もセッションも最高に楽しかった🎸<br>️よかったよかった◎</p>
+          <p>来ていただけるみんなのおかげでつづいてきた！<br>来年もやるよ！3月30日から！</p>
+          <p>ソウルの問題もはなにか？<br>について語りそびれた！ので、またnoteかなにかに書きます✏️</p>
+          <p>39才になれた本当にありがとーーー！！！</p>
+          </div></details>
+        </article>
+        <article class="round">
+          <h3 class="m">第11回 <span>2025年11月17日（月）</span></h3>
+          <p class="round-cast">沼田謙二朗　いろはにほへ党　殿殿　今西太一　チャイル</p>
+          <div class="round-imgs"><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-074_orig.jpg" data-caption="第11回 歌の千羽鶴プロジェクト　2025年11月17日（月）　フライヤー" aria-label="第11回のフライヤーを大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-074_orig.jpg" alt="第11回 歌の千羽鶴プロジェクトのフライヤー。2025年11月17日（月）、出演は八木淳成（お話）、沼田謙二朗、いろはにほへ党、殿殿、今西太一、チャイル" loading="lazy"></button><figcaption>フライヤー</figcaption></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-075_orig.jpg" data-caption="第11回 歌の千羽鶴プロジェクト　2025年11月17日（月）　看板" aria-label="第11回の看板を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-075_orig.jpg" alt="第11回の看板。ごりごりハウスの店先に置かれた手書きの看板で、2025年11月17日（月）と出演者名が書かれている" loading="lazy"></button><figcaption>看板</figcaption></figure></div>
+                  <p class="record-line">投げ銭 40,800円　折り鶴 73羽</p><p class="live-label">ライブ写真 7枚</p><div class="live-grid"><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/x9_orig.jpg" data-caption="第11回 ライブ写真" aria-label="第11回のライブ写真を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/x9_orig.jpg" alt="第11回のライブ写真" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/x10_orig.jpg" data-caption="第11回 ライブ写真" aria-label="第11回のライブ写真を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/x10_orig.jpg" alt="第11回のライブ写真" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/x11_orig.jpg" data-caption="第11回 ライブ写真" aria-label="第11回のライブ写真を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/x11_orig.jpg" alt="第11回のライブ写真" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/x12_orig.jpg" data-caption="第11回 ライブ写真" aria-label="第11回のライブ写真を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/x12_orig.jpg" alt="第11回のライブ写真" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/x23_orig.jpg" data-caption="第11回 ライブ写真" aria-label="第11回のライブ写真を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/x23_orig.jpg" alt="第11回のライブ写真" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/x24_orig.jpg" data-caption="第11回 ライブ写真" aria-label="第11回のライブ写真を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/x24_orig.jpg" alt="第11回のライブ写真" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/x25_orig.jpg" data-caption="第11回 ライブ写真" aria-label="第11回のライブ写真を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/x25_orig.jpg" alt="第11回のライブ写真" loading="lazy"></button></figure></div>
+          <details class="kanso"><summary>感想を読む</summary><div class="kanso-body">
+          <p class="kanso-meta">2025年11月18日　<a href="https://x.com/i/status/1990662468830630315" target="_blank" rel="noopener">X原投稿</a></p>
+          <p>昨日は「第11回 歌の千羽鶴」でした！</p>
+          <p>能登 珠洲市飯田町からお越しの八木さんはじめ、来てくださったみなさま<br>チャイルさん、今西太一さん、いろはにほへ党、殿殿</p>
+          <p>11回目にして能登とつながった一歩となりました。みなさまのおかげです✨<br>本当にありがとうございました❗️❗️</p>
+          <p class="kanso-meta">2025年11月18日　<a href="https://x.com/i/status/1990662471322059166" target="_blank" rel="noopener">X原投稿</a></p>
+          <p>能登との地理的距離は変わらないけど、心の距離は近づける。<br>これまで「自分に何ができるかわからないけど参加したい」と出演してくれた人たち。<br>越谷でイベントを重ね、能登への恋心をつよくしていくような一年。<br>折り鶴を折って想う。歌が恋をつくる。自分たちも変える。だんだん愛が育っていく。</p>
+          <p class="kanso-meta">2025年11月18日　<a href="https://x.com/i/status/1990662473025012090" target="_blank" rel="noopener">X原投稿</a></p>
+          <p>被災地としての能登だけじゃなく、奥能登国際芸術祭の場所でもあり、観光地としての能登、原発計画のあった能登、自然や風習、食の豊かな能登。</p>
+          <p>いろんな能登があって、そこに行って道を歩いたり、食べ物をたべたり、人に話を聞いたりすると、逆に自分たちの住んでる土地への見え方、感じ方が変わる。</p>
+          <p class="kanso-meta">2025年11月18日　<a href="https://x.com/i/status/1990662476271423725" target="_blank" rel="noopener">X原投稿</a></p>
+          <p>そんな自分たちの姿でもって交流することで、少しでも能登の人たちに刺激や楽しみを与えられたら、そのとき小さくても意味あることができる。</p>
+          <p>そんな試みを支えてくれるのはみなさまのご支援です！</p>
+          <p>今回<br>投げ銭　40,800円<br>折り鶴　73羽</p>
+          <p>いただきました！😭<br>この愛を世界に還元していきます！🔥🦍</p>
+          <p class="kanso-meta">2025年11月19日　<a href="https://x.com/i/status/1991037414459257016" target="_blank" rel="noopener">X原投稿</a></p>
+          <p>ありがとうございました❗<br>おかげさまでライブも盛り上がり、能登が身近になりました✨️<br>珠洲市飯田町いろは書店 また伺います！🗾️</p>
+          </div></details>
+        </article>
+        <article class="round">
+          <h3 class="m">第10回 <span>2025年10月13日（月・祝）</span></h3>
+          <p class="round-cast">沼田謙二朗　殿殿　さとうひろし　リーノ　near and far</p>
+          <div class="round-imgs"><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-076_orig.jpg" data-caption="第10回 歌の千羽鶴プロジェクト　2025年10月13日（月・祝）　フライヤー" aria-label="第10回のフライヤーを大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-076_orig.jpg" alt="第10回 歌の千羽鶴プロジェクトのフライヤー。2025年10月13日（月・祝）、出演は沼田謙二朗、殿殿、さとうひろし、リーノ、near and far" loading="lazy"></button><figcaption>フライヤー</figcaption></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-077_orig.jpg" data-caption="第10回 歌の千羽鶴プロジェクト　2025年10月13日（月・祝）　看板" aria-label="第10回の看板を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-077_orig.jpg" alt="第10回の看板。ごりごりハウスの店先に置かれた手書きの看板で、2025年10月13日（月・祝）と出演者名が書かれている" loading="lazy"></button><figcaption>看板</figcaption></figure></div>
+                  <p class="record-line">投げ銭 37,200円　折り鶴 108羽</p><p class="live-label">ライブ写真 4枚</p><div class="live-grid"><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/x5_orig.jpg" data-caption="第10回 ライブ写真" aria-label="第10回のライブ写真を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/x5_orig.jpg" alt="第10回のライブ写真" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/x6_orig.jpg" data-caption="第10回 ライブ写真" aria-label="第10回のライブ写真を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/x6_orig.jpg" alt="第10回のライブ写真" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/x7_orig.jpg" data-caption="第10回 ライブ写真" aria-label="第10回のライブ写真を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/x7_orig.jpg" alt="第10回のライブ写真" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/x8_orig.jpg" data-caption="第10回 ライブ写真" aria-label="第10回のライブ写真を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/x8_orig.jpg" alt="第10回のライブ写真" loading="lazy"></button></figure></div>
+          <details class="kanso"><summary>感想を読む</summary><div class="kanso-body">
+          <p class="kanso-meta">2025年10月14日　<a href="https://x.com/i/status/1978048911811248600" target="_blank" rel="noopener">X原投稿</a></p>
+          <p>第10回 歌の千羽鶴<br>みなさまありがとうございました！<br>このイベントもおかげさまで1周年…感謝😭️</p>
+          <p>投げ銭 37,200円<br>折り鶴 108羽<br>いただきました！！😭️</p>
+          <p>次回11/17奥能登 珠洲市飯田町のいろは書店から八木淳成さんがいらしてお話していただきます❗<br>貴重な機会ですのでぜひ聞きに来てください❗❗</p>
+          <p class="kanso-meta">2025年10月14日　<a href="https://x.com/i/status/1978084176235471170" target="_blank" rel="noopener">X原投稿</a></p>
+          <p>near and far<br>さとうひろし<br>リーノ<br>殿殿</p>
+          <p>バリエーション豊かな各々の表現が心地よかった！<br>みんなやりたいことやってる！<br>ありがとうございました🎸️🎵️</p>
+          </div></details>
+        </article>
+        <article class="round">
+          <h3 class="m">第9回 <span>2025年9月8日（月）</span></h3>
+          <p class="round-cast">沼田謙二朗　殿殿　まゆかつ　望月淳　染谷芽依</p>
+          <div class="round-imgs"><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-078_orig.jpg" data-caption="第9回 歌の千羽鶴プロジェクト　2025年9月8日（月）　フライヤー" aria-label="第9回のフライヤーを大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-078_orig.jpg" alt="第9回 歌の千羽鶴プロジェクトのフライヤー。2025年9月8日（月）、出演は沼田謙二朗、殿殿、まゆかつ、望月淳、染谷芽依" loading="lazy"></button><figcaption>フライヤー</figcaption></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-079_orig.jpg" data-caption="第9回 歌の千羽鶴プロジェクト　2025年9月8日（月）　看板" aria-label="第9回の看板を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-079_orig.jpg" alt="第9回の看板。ごりごりハウスの店先に置かれた手書きの看板で、2025年9月8日（月）と出演者名が書かれている" loading="lazy"></button><figcaption>看板</figcaption></figure></div>
+                  <p class="record-line">投げ銭 30,000円　折り鶴 110羽</p><p class="live-label">ライブ写真 4枚</p><div class="live-grid"><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/x1_orig.jpg" data-caption="第9回 ライブ写真" aria-label="第9回のライブ写真を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/x1_orig.jpg" alt="第9回のライブ写真" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/x2_orig.jpg" data-caption="第9回 ライブ写真" aria-label="第9回のライブ写真を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/x2_orig.jpg" alt="第9回のライブ写真" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/x3_orig.jpg" data-caption="第9回 ライブ写真" aria-label="第9回のライブ写真を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/x3_orig.jpg" alt="第9回のライブ写真" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/x4_orig.jpg" data-caption="第9回 ライブ写真" aria-label="第9回のライブ写真を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/x4_orig.jpg" alt="第9回のライブ写真" loading="lazy"></button></figure></div>
+          <details class="kanso"><summary>感想を読む</summary><div class="kanso-body">
+          <p class="kanso-meta">2025年9月9日　<a href="https://x.com/i/status/1965074901167177961" target="_blank" rel="noopener">X原投稿</a></p>
+          <p>第9回 歌の千羽鶴 無事終わりました！<br>お越しいただいたみなさまありがとうございました！！！</p>
+          <p>望月淳さん、まゆかつさん、染谷芽依さん、殿殿<br>ありがとうございました！</p>
+          <p>投げ銭 30,000円<br>折り鶴 110羽<br>いただきました😭️</p>
+          <p>次回は10/13にやります🔥️<br>想像力の羽をのばして越谷から能登へ歌います🕊️</p>
+          </div></details>
+        </article>
+        <article class="round">
+          <h3 class="m">第8回 <span>2025年8月11日（月・祝）</span></h3>
+          <p class="round-cast">沼田謙二朗　殿殿　シュウジゲンノウズ　中尾と草場　結音-ito-</p>
+          <div class="round-imgs"><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-080_orig.jpg" data-caption="第8回 歌の千羽鶴プロジェクト　2025年8月11日（月・祝）　フライヤー" aria-label="第8回のフライヤーを大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-080_orig.jpg" alt="第8回 歌の千羽鶴プロジェクトのフライヤー。2025年8月11日（月・祝）、出演は沼田謙二朗、殿殿、シュウジゲンノウズ、中尾と草場、結音-ito-" loading="lazy"></button><figcaption>フライヤー</figcaption></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-081_orig.jpg" data-caption="第8回 歌の千羽鶴プロジェクト　2025年8月11日（月・祝）　看板" aria-label="第8回の看板を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-081_orig.jpg" alt="第8回の看板。ごりごりハウスの店先に置かれた手書きの看板で、2025年8月11日（月・祝）と出演者名が書かれている" loading="lazy"></button><figcaption>看板</figcaption></figure></div>
+          <p class="live-label">ライブ写真 5枚</p>
+          <div class="live-grid"><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live8-1_orig.jpg" data-caption="第8回 歌の千羽鶴プロジェクト　ライブ写真" aria-label="第8回のライブ写真1枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live8-1_orig.jpg" alt="第8回 歌の千羽鶴のライブ写真（1枚目）" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live8-2_orig.jpg" data-caption="第8回 歌の千羽鶴プロジェクト　ライブ写真" aria-label="第8回のライブ写真2枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live8-2_orig.jpg" alt="第8回 歌の千羽鶴のライブ写真（2枚目）" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live8-3_orig.jpg" data-caption="第8回 歌の千羽鶴プロジェクト　ライブ写真" aria-label="第8回のライブ写真3枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live8-3_orig.jpg" alt="第8回 歌の千羽鶴のライブ写真（3枚目）" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live8-4_orig.jpg" data-caption="第8回 歌の千羽鶴プロジェクト　ライブ写真" aria-label="第8回のライブ写真4枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live8-4_orig.jpg" alt="第8回 歌の千羽鶴のライブ写真（4枚目）" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live8-5_orig.jpg" data-caption="第8回 歌の千羽鶴プロジェクト　ライブ写真" aria-label="第8回のライブ写真5枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live8-5_orig.jpg" alt="第8回 歌の千羽鶴のライブ写真（5枚目）" loading="lazy"></button></figure></div>
+                  <p class="record-line">投げ銭 61,900円　折り鶴 33羽</p>
+          <details class="kanso"><summary>感想を読む</summary><div class="kanso-body">
+          <p class="kanso-meta">2025年8月12日　<a href="https://x.com/i/status/1954949477216948692" target="_blank" rel="noopener">X原投稿</a></p>
+          <p>第8回歌の千羽鶴<br>みなさまありがとうございました！！</p>
+          <p>シュウジゲンノウズ、結音-ito-、中尾と草場、殿殿<br>最高でした！！！</p>
+          <p>投げ銭 ￥61,900<br>折り鶴 33羽<br>いただきました😭️</p>
+          <p>次回は9月8日にやります！🔥️<br>能登をめざしてやってくぞー！🦍️</p>
+          </div></details>
+        </article>
+        <article class="round">
+          <h3 class="m">第7回 <span>2025年7月14日（月）</span></h3>
+          <p class="round-cast">沼田謙二朗　兄とゴリとイイダとじよんとハナ　aro　深谷エリ　山下健太（鼻ホームランの森）</p>
+          <div class="round-imgs"><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-082_orig.jpg" data-caption="第7回 歌の千羽鶴プロジェクト　2025年7月14日（月）　フライヤー" aria-label="第7回のフライヤーを大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-082_orig.jpg" alt="第7回 歌の千羽鶴プロジェクトのフライヤー。2025年7月14日（月）、出演は沼田謙二朗、兄とゴリとイイダとじよんとハナ、aro、深谷エリ、山下健太（鼻ホームランの森）" loading="lazy"></button><figcaption>フライヤー</figcaption></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-083_orig.jpg" data-caption="第7回 歌の千羽鶴プロジェクト　2025年7月14日（月）　看板" aria-label="第7回の看板を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-083_orig.jpg" alt="第7回の看板。ごりごりハウスの店先に置かれた手書きの看板で、2025年7月14日（月）と出演者名が書かれている" loading="lazy"></button><figcaption>看板</figcaption></figure></div>
+          <p class="live-label">ライブ写真 5枚</p>
+          <div class="live-grid"><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live7-1_orig.jpg" data-caption="第7回 歌の千羽鶴プロジェクト　ライブ写真" aria-label="第7回のライブ写真1枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live7-1_orig.jpg" alt="第7回 歌の千羽鶴のライブ写真（1枚目）" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live7-2_orig.jpg" data-caption="第7回 歌の千羽鶴プロジェクト　ライブ写真" aria-label="第7回のライブ写真2枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live7-2_orig.jpg" alt="第7回 歌の千羽鶴のライブ写真（2枚目）" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live7-3_orig.jpg" data-caption="第7回 歌の千羽鶴プロジェクト　ライブ写真" aria-label="第7回のライブ写真3枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live7-3_orig.jpg" alt="第7回 歌の千羽鶴のライブ写真（3枚目）" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live7-5_orig.jpg" data-caption="第7回 歌の千羽鶴プロジェクト　ライブ写真" aria-label="第7回のライブ写真5枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live7-5_orig.jpg" alt="第7回 歌の千羽鶴のライブ写真（5枚目）" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live7-6_orig.jpg" data-caption="第7回 歌の千羽鶴プロジェクト　ライブ写真" aria-label="第7回のライブ写真6枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live7-6_orig.jpg" alt="第7回 歌の千羽鶴のライブ写真（6枚目）" loading="lazy"></button></figure></div>
+                  <p class="record-line">投げ銭 42,000円　折り鶴 65羽</p>
+          <details class="kanso"><summary>感想を読む</summary><div class="kanso-body">
+          <p class="kanso-meta">2025年7月15日　<a href="https://x.com/i/status/1945011501992956317" target="_blank" rel="noopener">X原投稿</a></p>
+          <p>能登でイベント開催に向けた<br>「第7回 歌の千羽鶴プロジェクト」<br>みなさまありがとうございました！！！</p>
+          <p>昨夜も濃かった。音楽の力、言葉の力。普段なかなか言えないことを、共有できる場。歌って鳴らして突き抜ける！</p>
+          <p>折り鶴 65羽<br>投げ銭 42,000円<br>いただきました🕊️😭️</p>
+          <p>次回は8/11月祝（山の日）！</p>
+          </div></details>
+        </article>
+        <article class="round">
+          <h3 class="m">第6回 <span>2025年6月9日（月）</span></h3>
+          <p class="round-cast">沼田謙二朗　兄とゴリとイイダとじよんとハナ　ひーぽっぽおじさん　スズキエリ　横田惟一郎</p>
+          <div class="round-imgs"><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-084_orig.jpg" data-caption="第6回 歌の千羽鶴プロジェクト　2025年6月9日（月）　フライヤー" aria-label="第6回のフライヤーを大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-084_orig.jpg" alt="第6回 歌の千羽鶴プロジェクトのフライヤー。2025年6月9日（月）、出演は沼田謙二朗、兄とゴリとイイダとじよんとハナ、ひーぽっぽおじさん、スズキエリ、横田惟一郎" loading="lazy"></button><figcaption>フライヤー</figcaption></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-085_orig.jpg" data-caption="第6回 歌の千羽鶴プロジェクト　2025年6月9日（月）　看板" aria-label="第6回の看板を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-085_orig.jpg" alt="第6回の看板。ごりごりハウスの店先に置かれた手書きの看板で、2025年6月9日（月）と出演者名が書かれている" loading="lazy"></button><figcaption>看板</figcaption></figure></div>
+          <p class="live-label">ライブ写真 5枚</p>
+          <div class="live-grid"><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live6-1_orig.jpg" data-caption="第6回 歌の千羽鶴プロジェクト　ライブ写真" aria-label="第6回のライブ写真1枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live6-1_orig.jpg" alt="第6回 歌の千羽鶴のライブ写真（1枚目）" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live6-2_orig.jpg" data-caption="第6回 歌の千羽鶴プロジェクト　ライブ写真" aria-label="第6回のライブ写真2枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live6-2_orig.jpg" alt="第6回 歌の千羽鶴のライブ写真（2枚目）" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live6-3_orig.jpg" data-caption="第6回 歌の千羽鶴プロジェクト　ライブ写真" aria-label="第6回のライブ写真3枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live6-3_orig.jpg" alt="第6回 歌の千羽鶴のライブ写真（3枚目）" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live6-4_orig.jpg" data-caption="第6回 歌の千羽鶴プロジェクト　ライブ写真" aria-label="第6回のライブ写真4枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live6-4_orig.jpg" alt="第6回 歌の千羽鶴のライブ写真（4枚目）" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live6-5_orig.jpg" data-caption="第6回 歌の千羽鶴プロジェクト　ライブ写真" aria-label="第6回のライブ写真5枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live6-5_orig.jpg" alt="第6回 歌の千羽鶴のライブ写真（5枚目）" loading="lazy"></button></figure></div>
+                  <p class="record-line">投げ銭 34,550円　折り鶴 65羽</p>
+          <details class="kanso"><summary>感想を読む</summary><div class="kanso-body">
+          <p class="kanso-meta">2025年6月10日　<a href="https://x.com/i/status/1932112875876941863" target="_blank" rel="noopener">X原投稿</a></p>
+          <p>歌の千羽鶴プロジェクト6<br>能登につうじる想像力の道をつくりたい</p>
+          <p>お越しいただいたみなさま<br>スズキエリ ひーぽっぽおじさん 横田惟一郎 兄とゴリとイイダとじょんとハナ<br>ごりごりハウス<br>ありがとうございました！</p>
+          <p>投げ銭 34550円<br>頂きました！！</p>
+          <p>そして折り鶴 65羽<br>生まれました！！</p>
+          <p class="kanso-meta">2025年6月10日　<a href="https://x.com/i/status/1932112893346205931" target="_blank" rel="noopener">X原投稿</a></p>
+          <p>エリねえは久々会えてそれだけで心強かった。曲「呼吸」よかったなあ。<br>ひーぽっぽおじさんは金沢の話をしてくれた。石川の人の視点で色々しゃべってくれてほんとありがたかった。横田くんは出てくれてうれしい。まさかのライクアローリングストーン最高だ。兄ゴリは今日も炸裂。サックスエロい。</p>
+          <p class="kanso-meta">2025年6月10日　<a href="https://x.com/i/status/1932112903676813747" target="_blank" rel="noopener">X原投稿</a></p>
+          <p>沼田もがんばった。「歌の千羽鶴プロジェクト・ノート」の作成で煮詰まってた脳みそがみんなと会えてライブ聞いて演って解放された。冊子はしかし右綴じと左綴じをまちがえた。フッターも変だ。ごちゃごちゃして妙だが自分の信念をもって進むぞという文章。前進してます。今後もおつきあいください！</p>
+          </div></details>
+        </article>
+        <article class="round">
+          <h3 class="m">第5回 <span>2025年5月12日（月）</span></h3>
+          <p class="round-cast">沼田謙二朗　兄とゴリとイイダとじよん　深谷エリ　染谷芽依　アマリリス</p>
+          <div class="round-imgs"><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-086_orig.jpg" data-caption="第5回 歌の千羽鶴プロジェクト　2025年5月12日（月）　フライヤー" aria-label="第5回のフライヤーを大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-086_orig.jpg" alt="第5回 歌の千羽鶴プロジェクトのフライヤー。2025年5月12日（月）、出演は沼田謙二朗、兄とゴリとイイダとじよん、深谷エリ、染谷芽依、アマリリス" loading="lazy"></button><figcaption>フライヤー</figcaption></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-087_orig.jpg" data-caption="第5回 歌の千羽鶴プロジェクト　2025年5月12日（月）　看板" aria-label="第5回の看板を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-087_orig.jpg" alt="第5回の看板。ごりごりハウスの店先に置かれた手書きの看板で、2025年5月12日（月）と出演者名が書かれている" loading="lazy"></button><figcaption>看板</figcaption></figure></div>
+          <p class="live-label">ライブ写真 6枚</p>
+          <div class="live-grid"><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live5-1_orig.jpg" data-caption="第5回 歌の千羽鶴プロジェクト　ライブ写真" aria-label="第5回のライブ写真1枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live5-1_orig.jpg" alt="第5回 歌の千羽鶴のライブ写真（1枚目）" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live5-2_orig.jpg" data-caption="第5回 歌の千羽鶴プロジェクト　ライブ写真" aria-label="第5回のライブ写真2枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live5-2_orig.jpg" alt="第5回 歌の千羽鶴のライブ写真（2枚目）" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live5-3_orig.jpg" data-caption="第5回 歌の千羽鶴プロジェクト　ライブ写真" aria-label="第5回のライブ写真3枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live5-3_orig.jpg" alt="第5回 歌の千羽鶴のライブ写真（3枚目）" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live5-4_orig.jpg" data-caption="第5回 歌の千羽鶴プロジェクト　ライブ写真" aria-label="第5回のライブ写真4枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live5-4_orig.jpg" alt="第5回 歌の千羽鶴のライブ写真（4枚目）" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live5-5_orig.jpg" data-caption="第5回 歌の千羽鶴プロジェクト　ライブ写真" aria-label="第5回のライブ写真5枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live5-5_orig.jpg" alt="第5回 歌の千羽鶴のライブ写真（5枚目）" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live5-6_orig.jpg" data-caption="第5回 歌の千羽鶴プロジェクト　ライブ写真" aria-label="第5回のライブ写真6枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live5-6_orig.jpg" alt="第5回 歌の千羽鶴のライブ写真（6枚目）" loading="lazy"></button></figure></div>
+                  <p class="record-line">投げ銭 40,900円</p>
+          <details class="kanso"><summary>感想を読む</summary><div class="kanso-body">
+          <p class="kanso-meta">2025年5月15日　<a href="https://x.com/i/status/1922943716139942032" target="_blank" rel="noopener">X原投稿</a></p>
+          <p>翌日から体調崩し遅ればせながら……<br>「歌の千羽鶴5」<br>無事終わりました！</p>
+          <p>来てくれたみなさま<br>アマリリス<br>染谷芽依<br>深谷エリ<br>兄とゴリとイイダとじょんとハナ<br>ごりごりハウス<br>ありがとうございました！</p>
+          <p>投げ銭￥40,900<br>頂戴しました😭️<br>👹️イベントへのイメージも進化しております<br>次回は6/9だ！</p>
+          </div></details>
+        </article>
+        <article class="round">
+          <h3 class="m">第4回 <span>2025年4月14日（月）</span></h3>
+          <p class="round-cast">沼田謙二朗　兄とゴリとイイダとじよんとハナ　→（Yajirushi）　まゆかつ</p>
+          <div class="round-imgs"><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-088_orig.jpg" data-caption="第4回 歌の千羽鶴プロジェクト　2025年4月14日（月）　フライヤー" aria-label="第4回のフライヤーを大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-088_orig.jpg" alt="第4回 歌の千羽鶴プロジェクトのフライヤー。2025年4月14日（月）、出演は沼田謙二朗、兄とゴリとイイダとじよんとハナ、→（Yajirushi）、まゆかつ" loading="lazy"></button><figcaption>フライヤー</figcaption></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-089_orig.jpg" data-caption="第4回 歌の千羽鶴プロジェクト　2025年4月14日（月）　看板" aria-label="第4回の看板を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-089_orig.jpg" alt="第4回の看板。ごりごりハウスの店先に置かれた手書きの看板で、2025年4月14日（月）と出演者名が書かれている" loading="lazy"></button><figcaption>看板</figcaption></figure></div>
+          <p class="live-label">ライブ写真 4枚</p>
+          <div class="live-grid"><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live4-1_orig.jpg" data-caption="第4回 歌の千羽鶴プロジェクト　ライブ写真" aria-label="第4回のライブ写真1枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live4-1_orig.jpg" alt="第4回 歌の千羽鶴のライブ写真（1枚目）" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live4-2_orig.jpg" data-caption="第4回 歌の千羽鶴プロジェクト　ライブ写真" aria-label="第4回のライブ写真2枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live4-2_orig.jpg" alt="第4回 歌の千羽鶴のライブ写真（2枚目）" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live4-3_orig.jpg" data-caption="第4回 歌の千羽鶴プロジェクト　ライブ写真" aria-label="第4回のライブ写真3枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live4-3_orig.jpg" alt="第4回 歌の千羽鶴のライブ写真（3枚目）" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live4-4_orig.jpg" data-caption="第4回 歌の千羽鶴プロジェクト　ライブ写真" aria-label="第4回のライブ写真4枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live4-4_orig.jpg" alt="第4回 歌の千羽鶴のライブ写真（4枚目）" loading="lazy"></button></figure></div>
+                  <p class="record-line">投げ銭 29,054円</p>
+          <details class="kanso"><summary>感想を読む</summary><div class="kanso-body">
+          <p class="kanso-meta">2025年4月15日　<a href="https://x.com/i/status/1911862958814298533" target="_blank" rel="noopener">X原投稿</a></p>
+          <p>能登でライブしたい<br>歌の千羽鶴4<br>ありがとうございました！</p>
+          <p>まゆかつさんのあったかい歌とフォークの魂<br>→ (Yajirushi)のロック魂とつながる楽しさ<br>兄とゴリとイイダとじょんとハナの爽快グルーヴと色気サックス</p>
+          <p>世界に歌は必要だと感じた夜💫</p>
+          <p>投げ銭 ￥29,054<br>頂きました🔥️<br>次回は5/12<br>やるぞ！</p>
+          <p class="kanso-meta">2025年4月15日　<a href="https://x.com/i/status/1911878017904988404" target="_blank" rel="noopener">X原投稿</a></p>
+          <p>次回5/12は5組でまたやります！<br>ゴールデンウィークにまた能登にいっていろいろ見てくる予定です。</p>
+          <p>写真も撮ってくるし、人にも会いたい。このイベントをちゃんと能登につなげていきたいぞ！</p>
+          <p>歌の力みなぎらせるメンツ<br>あらたな能登報告も兼ねてやります🗾️</p>
+          </div></details>
+        </article>
+        <article class="round">
+          <h3 class="m">第3回 <span>2025年3月10日（月）</span></h3>
+          <p class="round-cast">沼田謙二朗　兄とゴリとイイダとじよん　深谷エリ　ジョー長岡</p>
+          <div class="round-imgs"><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-090_orig.jpg" data-caption="第3回 歌の千羽鶴プロジェクト　2025年3月10日（月）　フライヤー" aria-label="第3回のフライヤーを大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-090_orig.jpg" alt="第3回 歌の千羽鶴プロジェクトのフライヤー。2025年3月10日（月）、出演は沼田謙二朗、兄とゴリとイイダとじよん、深谷エリ、ジョー長岡" loading="lazy"></button><figcaption>フライヤー</figcaption></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-091_orig.jpg" data-caption="第3回 歌の千羽鶴プロジェクト　2025年3月10日（月）　看板" aria-label="第3回の看板を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-091_orig.jpg" alt="第3回の看板。ごりごりハウスの店先に置かれた手書きの看板で、2025年3月10日（月）と出演者名が書かれている" loading="lazy"></button><figcaption>看板</figcaption></figure></div>
+          <p class="live-label">ライブ写真 4枚</p>
+          <div class="live-grid"><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live3-1_orig.jpg" data-caption="第3回 歌の千羽鶴プロジェクト　ライブ写真" aria-label="第3回のライブ写真1枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live3-1_orig.jpg" alt="第3回 歌の千羽鶴のライブ写真（1枚目）" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live3-2_orig.jpg" data-caption="第3回 歌の千羽鶴プロジェクト　ライブ写真" aria-label="第3回のライブ写真2枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live3-2_orig.jpg" alt="第3回 歌の千羽鶴のライブ写真（2枚目）" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live3-3_orig.jpg" data-caption="第3回 歌の千羽鶴プロジェクト　ライブ写真" aria-label="第3回のライブ写真3枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live3-3_orig.jpg" alt="第3回 歌の千羽鶴のライブ写真（3枚目）" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live3-4_orig.jpg" data-caption="第3回 歌の千羽鶴プロジェクト　ライブ写真" aria-label="第3回のライブ写真4枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live3-4_orig.jpg" alt="第3回 歌の千羽鶴のライブ写真（4枚目）" loading="lazy"></button></figure></div>
+                  <p class="record-line">投げ銭 41,910円</p>
+          <details class="kanso"><summary>感想を読む</summary><div class="kanso-body">
+          <p class="kanso-meta">2025年3月11日　<a href="https://x.com/i/status/1899356715105263702" target="_blank" rel="noopener">X原投稿</a></p>
+          <p>昨夜はごりごりハウスにて<br>第三回 歌の千羽鶴<br>でした！</p>
+          <p>ジョーさん、深谷さん、兄さん達…<br>神戸や東日本の震災の話も交えつつ、それぞれの記憶にふれるようなじんわりした日になりました。</p>
+          <p>みなさんありがとうございました！！</p>
+          <p>投げ銭<br>¥41,910<br>頂きました🔥️</p>
+          <p>能登でライブするぞ<br>次回は4/14！🕊️</p>
+          <p class="kanso-meta">2025年3月12日　<a href="https://x.com/i/status/1899827680624996370" target="_blank" rel="noopener">X原投稿</a></p>
+          <p>3月10日の能登イベントのレポートを書きました。ぜひ読んでください！</p>
+          <p>note、今後も更新していきたいと思います。<br>よろしく！！</p>
+          <p>第三回歌の千羽鶴ありがとうございましたの巻｜沼田謙二朗 #note</p>
+          </div></details>
+        </article>
+        <article class="round">
+          <h3 class="m">第2回 <span>2025年2月10日（月）</span></h3>
+          <p class="round-cast">沼田謙二朗　兄とゴリとイイダ　深谷エリ　まゆかつ　はりや</p>
+          <div class="round-imgs"><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-092_orig.jpg" data-caption="第2回 歌の千羽鶴プロジェクト　2025年2月10日（月）　フライヤー" aria-label="第2回のフライヤーを大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-092_orig.jpg" alt="第2回 歌の千羽鶴プロジェクトのフライヤー。2025年2月10日（月）、出演は沼田謙二朗、兄とゴリとイイダ、深谷エリ、まゆかつ、はりや" loading="lazy"></button><figcaption>フライヤー</figcaption></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-093_orig.jpg" data-caption="第2回 歌の千羽鶴プロジェクト　2025年2月10日（月）　看板" aria-label="第2回の看板を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-093_orig.jpg" alt="第2回の看板。ごりごりハウスの店先に置かれた手書きの看板で、2025年2月10日（月）と出演者名が書かれている" loading="lazy"></button><figcaption>看板</figcaption></figure></div>
+          <p class="live-label">ライブ写真 4枚</p>
+          <div class="live-grid"><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live2-1_orig.jpg" data-caption="第2回 歌の千羽鶴プロジェクト　ライブ写真" aria-label="第2回のライブ写真1枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live2-1_orig.jpg" alt="第2回 歌の千羽鶴のライブ写真（1枚目）" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live2-2_orig.jpg" data-caption="第2回 歌の千羽鶴プロジェクト　ライブ写真" aria-label="第2回のライブ写真2枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live2-2_orig.jpg" alt="第2回 歌の千羽鶴のライブ写真（2枚目）" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live2-3_orig.jpg" data-caption="第2回 歌の千羽鶴プロジェクト　ライブ写真" aria-label="第2回のライブ写真3枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live2-3_orig.jpg" alt="第2回 歌の千羽鶴のライブ写真（3枚目）" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live2-4_orig.jpg" data-caption="第2回 歌の千羽鶴プロジェクト　ライブ写真" aria-label="第2回のライブ写真4枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live2-4_orig.jpg" alt="第2回 歌の千羽鶴のライブ写真（4枚目）" loading="lazy"></button></figure></div>
+                  <p class="record-line">投げ銭 49,000円</p>
+          <details class="kanso"><summary>感想を読む</summary><div class="kanso-body">
+          <p class="kanso-meta">2025年2月11日　<a href="https://x.com/i/status/1888989982888734815" target="_blank" rel="noopener">X原投稿</a></p>
+          <p>「能登でライブしたい 第二回歌の千羽鶴」<br>無事終わりました！</p>
+          <p>聞いてくださったお客様、出演してくださった4組、ごりごりハウス<br>ありがとうございました！！</p>
+          <p>たくさんの投げ銭もありがとうございました😭️</p>
+          <p>49,000円のお金をいただきました🔥️<br>次回は3月10日<br>ますますがんばっていきます👹️🎪️</p>
+          </div></details>
+        </article>
+        <article class="round">
+          <h3 class="m">第1回 <span>2024年10月15日（火）</span></h3>
+          <p class="round-cast">沼田謙二朗　森田遊人　まゆかつ　はりや　兄とゴリとイイダ</p>
+          <div class="round-imgs"><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-011_orig.jpg" data-caption="第1回 歌の千羽鶴プロジェクト　2024年10月15日（火）　フライヤー" aria-label="第1回のフライヤーを大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-011_orig.jpg" alt="第1回 歌の千羽鶴プロジェクトのフライヤー。2024年10月15日（火）、出演は沼田謙二朗、森田遊人、まゆかつ、はりや、兄とゴリとイイダ" loading="lazy"></button><figcaption>フライヤー</figcaption></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-094_orig.jpg" data-caption="第1回 歌の千羽鶴プロジェクト　2024年10月15日（火）　看板" aria-label="第1回の看板を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-094_orig.jpg" alt="第1回の看板。ごりごりハウスの店先に置かれた手書きの看板で、2024年10月15日（火）と出演者名が書かれている" loading="lazy"></button><figcaption>看板</figcaption></figure></div>
+          <p class="live-label">ライブ写真 5枚</p>
+          <div class="live-grid"><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live1-1_orig.jpg" data-caption="第1回 歌の千羽鶴プロジェクト　ライブ写真" aria-label="第1回のライブ写真1枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live1-1_orig.jpg" alt="第1回 歌の千羽鶴のライブ写真（1枚目）" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live1-2_orig.jpg" data-caption="第1回 歌の千羽鶴プロジェクト　ライブ写真" aria-label="第1回のライブ写真2枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live1-2_orig.jpg" alt="第1回 歌の千羽鶴のライブ写真（2枚目）" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live1-3_orig.jpg" data-caption="第1回 歌の千羽鶴プロジェクト　ライブ写真" aria-label="第1回のライブ写真3枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live1-3_orig.jpg" alt="第1回 歌の千羽鶴のライブ写真（3枚目）" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live1-4_orig.jpg" data-caption="第1回 歌の千羽鶴プロジェクト　ライブ写真" aria-label="第1回のライブ写真4枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live1-4_orig.jpg" alt="第1回 歌の千羽鶴のライブ写真（4枚目）" loading="lazy"></button></figure><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live1-5_orig.jpg" data-caption="第1回 歌の千羽鶴プロジェクト　ライブ写真" aria-label="第1回のライブ写真5枚目を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/live1-5_orig.jpg" alt="第1回 歌の千羽鶴のライブ写真（5枚目）" loading="lazy"></button></figure></div>
+                  <p class="record-line">投げ銭 36,000円</p>
+          <details class="kanso"><summary>感想を読む</summary><div class="kanso-body">
+          <p class="kanso-meta">2024年10月16日　<a href="https://x.com/i/status/1846226532253290506" target="_blank" rel="noopener">X原投稿</a></p>
+          <p>みなさんありがとうございました！！！</p>
+          <p>能登でライブしたい<br>歌の千羽鶴プロジェクトの第一回</p>
+          <p>みなさまの投げ銭<br>36,000円<br>いただきました</p>
+          <p>終演後もアイデア、考えを話し合い<br>実現に向けて動きます</p>
+          <p class="kanso-meta">2024年10月16日　<a href="https://x.com/i/status/1846226540214079570" target="_blank" rel="noopener">X原投稿</a></p>
+          <p>いろいろ思案しながら、手探りのプロジェクトですが、まゆかつさん、はりやさん、森田くん、兄とゴリとイイダ、参加ありがとうございました！みんなアツかった！</p>
+          </div></details>
+        </article>
+      </div>
+      <div class="page-nav">
+        <a href="#top" data-route="top">← トップへ戻る</a>
+        <a href="#next" data-route="next">次の回を見る →</a>
+      </div>
+    </section>
+  </main>
+
+  <main id="page-bunsho">
+    <div class="page-head plain">
+      <div>
+        <h2 class="m" tabindex="-1" id="bunsho-title">文章</h2>
+        <p class="lead m">能登へ通いながら書いたもの。</p>
+        <p>新しいものが上です。題名を押すと、その文章だけのページが開きます。</p>
+      </div>
+    </div>
+    <section class="sec last">
+      <ul class="bunsho-list">
+        <li><a href="#bunsho-dai20kai" data-route="bunsho-dai20kai">
+          <span class="when">2026年10月31日</span>
+          <span><span class="ttl m">歌の千羽鶴 第20回をむかえて</span>
+          <span class="note">第1回から丸2年。プロジェクトの経緯と、20回目のライブの感想。</span></span>
+        </a></li>
+        <li><a href="#bunsho-kosigaya" data-route="bunsho-kosigaya">
+          <span class="when">2026年4月18日</span>
+          <span><span class="ttl m">コシガヤアサイラム2026にて</span>
+          <span class="note">当日に配布したペーパーの転載。はじめての能登から、能登に恋するまで。</span></span>
+        </a></li>
+        <li><a href="#bunsho-soul" data-route="bunsho-soul">
+          <span class="when">2025年12月19日</span>
+          <span><span class="ttl m">歌の千羽鶴12 ソウルの問題</span>
+          <span class="note">第12回、殿殿とのツーマンライブに寄せた長いポスト。</span></span>
+        </a></li>
+        <li><a href="#bunsho-project" data-route="bunsho-project">
+          <span class="when">2025年8月13日</span>
+          <span><span class="ttl m">歌の千羽鶴プロジェクトとは？</span>
+          <span class="note">プロジェクトの説明文。なぜ能登へ行くのか、なぜ越谷で歌うのか。</span></span>
+        </a></li>
+      </ul>
+      <div class="page-nav">
+        <a href="#top" data-route="top">← トップへ戻る</a>
+        <a href="#noto" data-route="noto">能登への道を読む →</a>
+      </div>
+    </section>
+  </main>
+
+  <main id="page-bunsho-dai20kai">
+    <section class="sec last" id="doc-dai20kai">
+      <p class="doc-back"><a href="#bunsho" data-route="bunsho">← 文章一覧</a></p>
+      <h2 class="m" tabindex="-1" id="doc-dai20kai-title">歌の千羽鶴 第20回をむかえて</h2>
+      <p class="doc-meta">2026年10月31日　<a href="https://x.com/numata_kenjirou/status/2116249568316977496" target="_blank" rel="noopener">X原投稿</a></p>
+      <div class="doc-text">
+        <p>2026年10月25日、<br>「歌の千羽鶴プロジェクト」は第20回をむかえました。<br>2024年10月の第1回目から丸2年。<br>人と出会い、助けられながら、20回のイベントになりました。<br>一人ではできなかったことです。ほんとうに、みんなのおかげです。</p>
+        <p>当日の冒頭、少し話しました。<br>ここでも、あらためて経緯を説明します。</p>
+        <p>このプロジェクトのはじまりには、2023年11月、奥能登国際芸術祭を訪ねたことがありました。<br>その年の5月に起きた震度6強の地震で会期が延期されたことで行くことができた、はじめての能登。<br>金沢駅まで深夜バスで向かい、そこからレンタカーで奥能登は珠洲市へ。<br>山のなかを歩きながら絵と文章をめぐる展示や、廃校や廃保育園を使った展示。<br>かつてあった文化のモチーフ。奥能登の天然自然の壮大さ。<br>ふらっと入ったショッピングプラザ・シーサイドでは、時代を感じさせる内装と、高齢の方々が元気に働く姿を目にしました。<br>夜中、開いてるお店がなく、立ち寄ったスナックでは、気っ風が良いママがもてなしてくれました。<br>はじめて知ること、味わう感覚がそこにはありました。</p>
+        <p class="photo-cap">弓指寛治「プレイス・ビヨンド」木ノ浦自然歩道（2023年11月6日）</p>
+        <p class="photo-cap">弓指寛治「物語るテーブルランナーin珠洲2」飯田町旧時計店（2023年11月7日）</p>
+        <p class="photo-cap">山本基「記憶への回廊」旧小泊保育所（2023年11月6日）</p>
+        <p class="photo-cap">珠洲市飯田町ドルフィン（2023年11月6日）</p>
+        <p class="photo-cap">珠洲市飯田町 スナック（2023年11月6日）</p>
+        <p>そうして2024年1月1日、能登半島地震が起きました。<br>つい2ヶ月前に歩いた町がめちゃくちゃになっている光景を見て、深くショックでした。<br>SNSではその後、渋滞を理由にした「能登には来ないで」の県知事からの発信もあり、被害そのもの以上に、迷惑ボランティア論や被災地に行くことの是非論が盛り上がっていました。</p>
+        <p>能登に再訪問したのはその年の5月のゴールデンウィーク。<br>輪島の朝市通りも行きました。一帯が焼けてしまって、焼けただれた建物だけが残っているような姿でした。<br>珠洲市の飯田町では、シーサイドが津波の被害を受け、半分宙に浮いた車が放置されていました。<br>穴水町には大仏がある。天災が起きたからこそ、行ってみようと立ち寄ると、立入禁止で入れない状況になっていました。</p>
+        <p class="photo-cap">輪島市朝市通りの永井豪記念館（2024年5月4日）</p>
+        <p class="photo-cap">珠洲市飯田町 ショッピングプラザ・シーサイド（2024年5月4日）</p>
+        <p class="photo-cap">珠洲市飯田町ドルフィン（2024年5月4日）</p>
+        <p>それから千葉に戻り、越谷ごりごりハウスに出演した際に店主のらぁめんさんに能登の感想を話すと、<br>「じゃあなんか能登でイベントやろう！」<br>となり、はじまったのがこの歌の千羽鶴プロジェクトです。</p>
+        <p>およそ月に一回のペースで越谷ごりごりハウスでライブをやり、そこで集めた投げ銭を資金にして、能登で音楽イベントをやる、というプロジェクトです。<br>能登にはその後も、年に二回のペースで通っています。<br>2025年11月には、能登でつながりが出来た珠洲市飯田町・いろは書店の八木さんのバンド「いろはにほへ党」にも出演していただきました。<br>第6回目からはイベント中に折り鶴を折り、能登半島地震で亡くなった人の人数分を目指して折りつづけてきました。<br>昨今、「送ったら迷惑だ」と言われる千羽鶴。<br>しかしそのときに人がいだく想いや祈りは、否定できない大切なものだと思います。<br>折り鶴を折る人の手には、人間らしさが宿る。<br>「歌の千羽鶴」というタイトルには、そんな思いがあります。</p>
+        <p class="photo-cap">第11回歌の千羽鶴の出演者。いろはにほへ党とともに（2025年11月17日）</p>
+        <p>20回目のライブの感想に戻ります。<br>染谷芽依。<br>人生ツケ払い界隈の仲間。もう古いつきあい。歌う人間として、おなじ温度でしゃべれるひと。20回目に、出てほしかった。<br>生きる速度と、歌う速度。それを、合わせたい、と思うから、むやみやたらに歌えないときもある。<br>「沼田さんは変態紳士、頭のなかが宇宙」という言葉もいただいた（いつも言われる）。<br>ありがとう！<br>パキラ。<br>やはり、古いつきあい。そういえば、芽依ちゃんもパキラも、2019年に沖縄のSakurazakaASYLUMで共演した仲間だった。<br>ベースほっしーが入ってこの3人になって、ちかごろ絶好調だ。<br>ドラム、ベース、ギター、ボーカル。ロックと叙情がパキパキ前にきてます。<br>興奮のライブ。かっこいい。<br>楽しかった！</p>
+        <p>深谷エリ。<br>歌の千羽鶴には何度も出演していただいて、助けてもらった。<br>セブンティーンアイス。かたっぽの靴。まっすぐ上のほうへ突き抜けていくような歌。<br>甘くて苦い、人生の一場面を歌にする。昔の自分と今の自分が、一つの歌のなかにいるんだなあとかんじる。<br>「沼田さんの頭のなかは宇宙」と、やはり言ってもらえた（この日2度目）。ありがとうございます！</p>
+        <p>殿殿。<br>今回はらぁめんさんと兄者が欠席し、3人での出演。<br>じょんさん、いいださん、ひとみんさん。いつも以上に、熱と力と思いがとどいた。<br>100%、いや101%、いや102%……いいや、103%だった。<br>いつもいつも、ありがたや。百花繚乱、シェゲナベイビー！</p>
+        <p>沼田謙二朗。<br>町の家。能登と原発。横で聞いた言葉。小さな歌。アンコールでセツルメントボーイブルース。<br>精一杯やりました。大きな話と小さな話。人は小さい。だから歌う。自分の声で。それが、力になっていく。0.01の力。そんなふうに信じる。<br>今回、<br>25羽の折り鶴と<br>40,000円の投げ銭をいただきました！<br>投げ銭の合計は、<br>725,864円<br>となりました！<br>そして、折り鶴の合計は<br>770羽<br>となり、能登半島地震で亡くなった方々の数、災害関連死を含めた2026年9月17日時点での人数758人を超えました。<br>「亡くなった人数分の折り鶴を折ろう」<br>いままで、弔いの意味を込めて、集まってくれたみんなでイベント中に折り鶴を折りつづけてきました。<br>「弔い鶴」にくわえて、新しい出会いや生まれるものとしての「新生鶴」を、今後も折ろうと思います。<br>一羽一羽、手を動かして折ってくれたみんなの折り鶴を、大事にしたいです。</p>
+        <p>長いプロジェクトになってきました。<br>その間に、能登での豪雨、熊本での震災や千葉での大雨など、災害が相次いでいます。<br>ほんとうにいろんなことがある時代ですが、こんなときだからこそ、人間にとっての「原点」を見つめ直すようなプロジェクトをつくりたいです。</p>
+        <p>能登では、新しい場所ができたり、生まれ変わっている場所があります。<br>珠洲市飯田町には、2025年に地域の記憶や記録を集めるスズレコードセンターができました。なかには、昔の町の写真やアルバムがあり、レコード（記録）された過去にふれることができます。<br>今年の5月に行った中田文化額装店は、若者のたまり場のようになっていて、学生に勉強を教えていたり、夜はお酒と食べ物を出すお店になっていたりととてもユニークな場所でした。<br>芸術祭のときにも宿泊させていただいた乗光寺。訪ねるたびに、昔の町の話を伺っています。珠洲に原発の建設計画があったころの話も、その一つです。<br>いろは書店も、震災前にあった場所に戻るために進んでいます。毎回、行くたびに心がほっとする場所です。</p>
+        <p class="photo-cap">珠洲市飯田町 スズレコードセンター（2026年5月5日）</p>
+        <p class="photo-cap">珠洲市飯田町 中田文化額装店（2026年5月6日）</p>
+        <p class="photo-cap">珠洲市飯田町 乗光寺（2023年11月6日）</p>
+        <p class="photo-cap">珠洲市飯田町 いろは書店（2026年1月3日）</p>
+        <p>歌の千羽鶴プロジェクトを継続していき、能登でのイベント開催につなげます。<br>越谷でやってきた一回一回のイベントが、ぜんぶ物語になっています。</p>
+        <p>一人だったら、頭の中にあるだけでした。<br>「沼田さんは、人と生きたいんだな」とミノに言ってもらえた。<br>たしかに、そのとおりです。<br>みんながいてくれたから、この回数ができて、つづけてこれました。<br>音楽茶屋ごりごりハウス、出演してくれたみなさん、足を運んでくれたみなさん、ありがとうございます。</p>
+        <p>来年に向けて、しっかりやっていきます。<br>来月は、11月23日(祝月)、越谷ごりごりハウスにて。<br>出演者もまだ募集中です。</p>
+        <p>さて、この文章もだいぶ長くなりました。<br>お読みいただきありがとうございます。<br>これからも、歌の千羽鶴プロジェクトをよろしくお願いします🕊️</p>
+        <p>プロジェクトHP<br><a href="https://utanosenbazuru.weebly.com/" target="_blank" rel="noopener">https://utanosenbazuru.weebly.com/</a><br>出演者応募フォーム<br><a href="https://forms.gle/Hn495u1ZSx6KxizV7" target="_blank" rel="noopener">https://forms.gle/Hn495u1ZSx6KxizV7</a></p>
+      </div>
+      <div class="page-nav">
+        <a href="#bunsho" data-route="bunsho">← 文章一覧へ戻る</a>
+        <a href="#bunsho-kosigaya" data-route="bunsho-kosigaya">コシガヤアサイラム2026にて →</a>
+      </div>
+    </section>
+  </main>
+
+  <main id="page-bunsho-kosigaya">
+    <section class="sec last" id="doc-kosigaya">
+      <p class="doc-back"><a href="#bunsho" data-route="bunsho">← 文章一覧</a></p>
+      <h2 class="m" tabindex="-1" id="doc-kosigaya-title">コシガヤアサイラム2026にて</h2>
+      <p class="doc-meta">2026年4月18日</p>
+      <div class="doc-text">
+        <p> 「アサイラム ASYLUM」は、英語で避難所、聖域などを意味する言葉です。</p>
+        <p>　沖縄から始まり、福島でも開催されてきたライブイベント「ASYLUM」の流れを受けて、越谷の駅前の複数会場を使ったサーキットフェス「koshigaya ASYLUM」が行われていました。</p>
+        <p>　2026年に「コシガヤアサイラム2026」として復活し、沼田謙二朗も「歌の千羽鶴」として参加しました。</p>
+        <p>　当日に配布したペーパーを一部加筆・修正しここに転載します。</p>
+        <p>　コシガヤアサイラム2026にようこそ。「歌の千羽鶴」主催者の沼田謙二朗です。</p>
+        <p>　このプロジェクトの経緯と背景をご紹介します。</p>
+        <h3 class="m">1 はじめての能登</h3>
+        <p>　はじめて能登を訪れたのは、2023年11月。「奥能登国際芸術祭」というアートフェスを見に行ったのが最初でした。それまで石川県に行ったこともなく、奥能登には鉄道が通ってない、ということもはじめて知りました。関東千葉県で暮らしてきたぼくには、それだけでカルチャーショックで、自分は日本のことをほとんど知らずに生きてきたんだなあと思いました。</p>
+        <p>　奥能登珠洲市のほうぼうをレンタカーでまわり、美しい能登の風景を味わい、芸術祭を満喫しました。けれど、いちばん記憶に残ったのは作品ではなく、夜中に立ち寄ったスナックのママの言葉でした。</p>
+        <p> 「アートなんてやるより、復興に金つかえ。」</p>
+        <p>　じつは奥能登は、2024年元日の震災の前から、群発地震の被害を受けていました。スナックのママは、不要不急の芸術祭より先にやるべき復旧や復興があるだろう、と言っていた。お気楽な観光客としてその場にいたぼくは、群発地震があった事実すら知りませんでした。「おっしゃるとおりです」と、うなづいて聞くしかなかった。</p>
+        <h3 class="m">2 震災発生</h3>
+        <p>　その2ヶ月後、2024年1月1日に、能登半島地震が起きました。ついこないだ自分が歩いた町が、画面の向こうでめちゃくちゃになっている。ショックを受けました。</p>
+        <p>　道路が壊滅し、渋滞が発生したことで、SNS上ではボランティアが行くべきかどうかの論争になっていました。知事からの「不要不急の移動はやめてください」という呼びかけもあった。それと同時に、火葬場も被災したことで、亡くなった人を金沢まで運ばないといけなくなっている、という報道もありました。でも後者は注目されなかった。</p>
+        <p>　SNSは「迷惑ボランティア論争」の場のようになっていました。あのときぼくは、なんとも言えないもやもやした違和感があった。「なにが正しいか」という議論ばかりに夢中になって、現場で起きていることもよくわからない。さらに、そこに「悼みがない」ことにひっかかっていました。東日本大震災のときにはまだあったような、死者への弔いや鎮魂の言葉が、SNSや報道の前面に出てこなくなったように感じたのです。</p>
+        <h3 class="m">3 能登再訪</h3>
+        <p>　それから4か月経ち、ゴールデンウィーク。地元、千葉市鎌取のサンマルクカフェでコーヒーをすすっていると、ふと、「いま能登に行かなければ後悔するのではないか？」という思いがふつふつと湧いてきました。いきおい、その日に深夜バスを予約し、能登に向かいました。翌日、金沢駅からレンタカーを借り、のと里山海道を走っていく。</p>
+        <p>　まだ、「能登に行くのは不謹慎」のような空気が残っていました。びくびくしながら運転したことを覚えています。いま思うとおかしいのですが、もし仮に悪路でパンクでもして現地の負担になれば、大失態で許されないだろう、という不安がありました。そんな炎上もじっさいにあったからです。</p>
+        <p>　あのスナックをまた見に行きました。「芸術祭の客がまた来たよ」と言えればよかったのですが、お店の看板は落ちていて、とても営業できそうな状態ではなかった。ママが無事かどうかもわかりませんでした。</p>
+        <p>　たびたび報道されていた、輪島の朝市通りも行きました。芸術祭では立ち寄らなかったので、はじめての輪島でした。歩きながら、「まるで焼け野原のようだ」と思いました。戦争の歴史映像で見るような光景でした。黒い廃墟になったビル。焼け焦げた自動車。ねじ曲がった自転車。Googleマップで、同じ場所の震災前の写真を見ると、変わり果てた姿に愕然としました。</p>
+        <h3 class="m">4 歌の千羽鶴へ</h3>
+        <p>　地元に戻り、ごりごりハウスのらぁめんさんに能登の話をしました。なにかできることはないか、二人で話し合い、「能登でイベントをやろう！」ということでスタートしたのが「歌の千羽鶴」です。毎月ごりごりハウスでライブをしながら、投げ銭でイベント資金を募り、じっさいにみんなで折り鶴もつくってきました。</p>
+        <p> 「千羽鶴」とタイトルにつけたのは、「被災地に千羽鶴は迷惑だ」と言われていたことから。かさばるだけで役に立たない千羽鶴はいらない、自己満足だ。そうした意見も、ごもっとも、と思います。それでもあえて名前にしたのは、音楽も折り鶴もおなじようなものだ、と思うからです。</p>
+        <p>　離れた場所に想いや関心を寄せ、時間を使い、手を動かして鶴を折る。それは無駄と言えば無駄ですが、そのことによって、見えない変化があると思うのです。折り鶴を折れば、折ったその人のなかに、必ずなにかの変化があります。被災地への関心も、そうした変化があって持続する面があったのではないでしょうか。</p>
+        <p>　歌をつくってきたぼくはそう思います。東日本大震災の後に、「震災の後で」という曲を書きました。その歌を歌うたび、あのときの東北の被災地を思い出します。歌には、それをつくったときの自分や、その時間が封じこまれます。千羽鶴は、もしかすると、ほかの表現手段をもたない人の「歌」のようなものだったのかもしれません。それを全否定することは、ぼくにはできませんでした。</p>
+        <h3 class="m">5 アサイラムを思いながら</h3>
+        <p>　そうした手作業の千羽鶴や歌のようなものたちが、離れた人と人をつなげる媒介の役割を果たしてきた、とも言えるのではないでしょうか。</p>
+        <p>　アサイラムでの経験がありました。沖縄ではじまったアサイラムは、東日本大震災後に福島でも開催されるようになり、越谷でも2016年から2019年まで行われました。</p>
+        <p>　ぼくも、「隊長会」というボランティアスタッフとして参加しながら、沖縄、福島のアサイラムも見て、離れた土地と土地、人と人をつなげてリレーするようなフェスのあり方に感銘を受けました。</p>
+        <p>　草の根でつながった土地や人は、その後も関心の対象になります。いまも、沖縄や福島でなにか報道があると「あの人はどう感じてるのかな」と顔を思い浮かべて想像したりします。音楽やアートは、医療や土木の代わりにはなりませんが、べつの役割があるのだと思いました。それは、心と心をつなげること、と言ってもいいかもしれません。</p>
+        <h3 class="m">6 ぼくが能登に行く理由</h3>
+        <p>　歌の千羽鶴の回数を重ねながら、能登にも毎年（GWと年末年始）通いました。</p>
+        <p>　そうしたなか、昨年の年末、実家の墓参りに行きました。「沼田家」と刻まれた墓石は、なんだかつるつるしたプラスチックのように見えました。</p>
+        <p>　そもそも一人で墓参りしたのも、そのときがはじめてでした。墓の場所もうろ覚えでした。家族で来たのも、もうずいぶん昔のことになっていました。</p>
+        <p> 「自分の家には弔いがなかったんだなあ」と、そのときあらためて思いました。</p>
+        <p>　祖父が死に、祖母が死に、その都度お葬式はありました。けれどその後、家族で故人の思い出話をすることも、命日にお参りすることもなく、家族の死というのは、たんに「その人がいなくなる」「家族が消える」だけのような感覚でした。</p>
+        <p>　自分の家族なのに、もう関係のない人のようになっている。「死者や先祖とのつきあい」のようなものがなく、祖父も祖母も、偲ぶことのない家でした。</p>
+        <p>　そのとき、その「さみしさ」や「空白」のようなものこそが、ぼくが能登に行く理由なんじゃないかと気づいたのです。自分が能登に惹かれるのは、そこに「古いもの」「ふるさとのようなもの」「土地と死者がつながる感覚」を見たからじゃないか。そう考えると、つじつまが合うようでした。</p>
+        <h3 class="m">7 土地とふるさと</h3>
+        <p>　能登は、天然自然が豊かです。「過疎地」と呼ばれますが、ひっくり返せば、東京よりもよほど自然は豊かであって、比較して少ないのは都会のような人工物で、海や山や土地の時間がずっと濃く残っている場所でもあります。</p>
+        <p>　天然自然というのは、時間のスケールが長い。海や山は、人間の世代をまたいで、ずっとそこにあります。</p>
+        <p>　中能登にある羽咋市に、民俗学者の折口信夫の墓があります。その墓の奥の道を行ってみると、そこはとても古い土葬墓地でした。その場所に入った瞬間、なにか非常に独特の雰囲気に、身体がこわばりました。</p>
+        <p>　よくよく考えてみれば、土葬は遺体が土に溶けますから、土そのものが死者の一部のようなものです。それまで考えたこともなかったですが、「自分はいま死者の土の上に立っている」と思うと、そら恐ろしい感覚がしました。「罰当たりはできないな」と思いました。</p>
+        <p>　震災後に、限界集落のインフラコストを軽減する意味もあり、人口を集約して「コンパクトシティ」にすべきだ、という議論がありました。しかし、土葬墓地で身体的に感じたのは「これは引っ越せないな」ということでした。人は引っ越せるけど土地は引っ越せない。そして、土地というのは「先祖の霊」のことでもあって、それが「ふるさと」という感覚の核なんだと思ったのです。</p>
+        <p>　合理主義だけでは割り切れないものがある。そんなことを感じました。祖父母や親の世代が見たのとおなじ風景が、子の世代にもある。都会ではなかなかない環境が、能登にはありました。</p>
+        <h3 class="m">8 能登に学ぶ</h3>
+        <p> 「東京とニューヨークより、東京と能登のほうが違いが大きい」冗談交じりにそんなことを言ったことがあります。芸術祭で「夜中にスナックに行った」のも、飲食店がなかったからでした。コンビニは24時間じゃないし、マックもなければショッピングモールもない。</p>
+        <p>　でも、珠洲市飯田町で出会った人は、「金沢のほうが不便」と言っていました。以前、祭りで使う足袋を買おうとしたら、どこにも売ってなくて苦労したそうです。地元の飯田町なら、すぐに買えるのに、と。能登から見れば、東京こそが異質な場所かもしれません。</p>
+        <p>　また別のある人は、「震災が起きて、もう町はアトラクションだと思ってました」と言って笑いました。家々が崩れた町を、そうやって笑いも交えて前向きにとらえる。いっけん「不謹慎」ですが、そんなブラックユーモアもまじえてたくましく生きる。</p>
+        <p>　出会った能登の人々の、なんとも言えないエネルギー、タフネス、反悲観主義のようなものが、聞いていてとてもひらけた感じがしました。</p>
+        <p>　すこし込み入った話をします。</p>
+        <p>　奥能登の珠洲市は、かつて原発の建設計画があったところでした。反対運動もあり計画は白紙となりましたが、もし震災時に原発があれば、地震が直撃するところでした。</p>
+        <p>　当時の反対運動をリードしていた人に、話を聞かせてもらいました。住民同士の対立、選挙のいざこざ、生々しい話がいくつもありました。</p>
+        <p>　中能登の志賀町には、志賀原発があります。こちらは東日本大震災から停止中です。</p>
+        <p>　その原発からも近いカフェに行き、また話を聞きました。じっさいに原発が建った志賀町でも、賛成と反対のあいだで、複雑な感情があることがつたわりました。</p>
+        <p> 「原発」と言うと、政治的なアレルギーを起こす人もおおいのかもしれません。しかしぼくが知りたいのは、右左や賛否の主張やイデオロギーではなく、町や人の歴史でした。</p>
+        <p>　反対運動の現場にも、賛成側にも、それぞれの人生があり、葛藤があり、家族があった。そうした生身の人たちの話を聞きたい。</p>
+        <p>　それまで保たれていた町の連帯に、外部から大きな計画が入り込むことで、対立や断絶が生まれたこと。そうしたことを、原発のない「首都圏」の人間がもっと知ったほうがいいとも思ったのです。</p>
+        <p>　能登に行って、自分の地元や東京の見え方が変わることがあります。</p>
+        <h3 class="m">9 能登に恋する</h3>
+        <p>　ほかにも、能登の食べ物はおいしいですし、観光地としても魅力的です。縄文の遺跡（真脇遺跡）もあるしイカキングもいるし、のとじま水族館には能登半島近海の魚を中心にした展示や、イルカ・アシカショーもあります。</p>
+        <p> 「モーゼの墓」という謎スポットもあるし、羽咋市のコスモアイルには実際に宇宙から帰還したヴォストーク型の本物のカプセルがあります。</p>
+        <p>　能登は、被災地でもあるけれど、観光地でもあるし、学びのある場所でもある。そんな能登のおもしろさに恋しながら、歌の千羽鶴をつづけています。</p>
+        <p>　場を与えてくれたごりごりハウス、殿殿をはじめ出演してくれたみなさん、折り鶴を折ってくれた人、足を運んでくれた人、支えてくれた人たちのおかげで、歌の千羽鶴はここまで続いてきました。本当にありがとうございます。能登での開催まで、もうしばらくお待ちください。</p>
+      </div>
+      <div class="page-nav">
+        <a href="#bunsho" data-route="bunsho">← 文章一覧へ戻る</a>
+        <a href="#bunsho-soul" data-route="bunsho-soul">歌の千羽鶴12 ソウルの問題 →</a>
+      </div>
+    </section>
+  </main>
+
+  <main id="page-bunsho-soul">
+    <section class="sec last" id="doc-soul">
+      <p class="doc-back"><a href="#bunsho" data-route="bunsho">← 文章一覧</a></p>
+      <h2 class="m" tabindex="-1" id="doc-soul-title">歌の千羽鶴12 ソウルの問題</h2>
+      <p class="doc-meta">2025年12月19日　第12回に寄せて</p>
+      <div class="doc-text">
+        <p>『歌の千羽鶴12 ソウルの問題』<br>12月19日（俺の39才の誕生日）に、<br>越谷 音楽茶屋ごりごりハウスでツーマンライブをやります！</p>
+        <p>「ソウルの問題」っていうのは、<br>コロナ禍以降「不要不急」とされてきた音楽やライブハウスのことでもあります。</p>
+        <p>役に立たないこと、いっけん無駄に見えること。<br>でも、それが抜け落ちれば、じわじわと「ソウル」そのものが痩せてなくなってしまうもの。</p>
+        <p>そのソウルを、一番近くで耕すものが、歌や音楽だと思います。</p>
+        <p>そんな話でもあります。<br>長文をつけます。<br>ツーマン相手の「殿殿（でんでん）」は最高にごきげんなロックをやってくれるし、<br>難しいことを考えなくてもただ楽しい日になります。<br>もっとながーーい「深いところの種」を置いておきます。</p>
+        <p>読んでくれたらうれしいです。</p>
+        <p>▼HPにまとめたもの（こっちのほうが読みやすいです）<br><a href="https://numaken.weebly.com/soul-no-mondai.html" target="_blank" rel="noopener">https://numaken.weebly.com/soul-no-mondai.html</a><br>————————————————</p>
+        <p>「ソウルの問題に寄せる長いポスト」</p>
+        <p>2024年1月1日、能登半島地震。<br>いろんな想いがあって、このプロジェクトをつづけてきました。<br>「能登でライブイベントをやりたい」<br>その目標をかかげて、企画を重ね、つぎで第12回。<br>集まった投げ銭は40万円を超えました。</p>
+        <p>途中からつくりはじめた折り鶴。<br>みんなで手を動かして、いま454羽ができあがりました。<br>一羽一羽が、亡くなった人への鎮魂です。</p>
+        <h3 class="m">■  ぼくたちのやってきたこと、能登でみたもの</h3>
+        <p>ソウルの問題。<br>それは、価値の決められないこと。<br>人によって価値のちがうもの。<br>お金や数におきかえられない、あらゆるもの。</p>
+        <p>ぼくたちは、ソウルの問題にとりくんできました。<br>能登ではなく、越谷で企画を重ねてきました。<br>折り鶴をつくりました。<br>歌をうたいました。<br>スライドで写真をたくさん見ました。<br>能登の話をしました。<br>能登から来た八木さんがバンドのライブをしました。<br>投げ銭で資金を集めました。<br>たくさんの人が出演してくれました。</p>
+        <p>能登には、のとじま水族館がありました。<br>イカキングがいました。<br>九十九湾は見とれるほどきれいでした。<br>青の洞窟もきれいでした。<br>折口信夫の墓は妖しかった。<br>いろは書店で八木さんと出会いました。<br>乗光寺で落合さんの話を聞きました。<br>志賀町でも話を聞きました。<br>アリス館志賀と能登原子力センターにもいきました。<br>羽咋市にある宇宙博物館コスモアイルにはヴォストークがありました。<br>見附島は震災後にすこし痩せていました。<br>輪島の朝市は焼け果てていて、今年の5月にいった際はほとんど更地になっていました。<br>隆起した海岸の上を通した国道249号を車で走ると、この世と思えぬ絶景でした。<br>飲み屋で隣に座った人が土葬の話をしてくれました。<br>能登町の若者があばれ祭りのすごさを教えてくれました。<br>真脇遺跡には縄文人の埋葬された骨が展示してありました。<br>飯田町のスナックで「アートより復興に金使え」という言葉を聞きました。<br>穴水町の大仏は立入禁止で入ることができませんでした。<br>飯田小の途中の坂道で、狐につままれるような夜を感じました。</p>
+        <p>能登には、東京にはない価値がある。<br>被災地としての能登だけではなく、能登そのものがおもしろい。<br>越谷で企画を重ねた意味は、それを能登の外の人に伝えたいからでした。</p>
+        <h3 class="m">■  能登にまなぶ</h3>
+        <p>11回もやると、自分たちの側でだんだんと変化するものがあります。<br>能登へハートを向けるとともに、自分たちのソウルがじくじく色づいてきました。</p>
+        <p>「ぼくたちは無力です」と言うのは簡単です。<br>でも、千羽鶴は力を超えて、どこまでも自由に飛ぶものでした。</p>
+        <p>ソウルは魂であり、命です。<br>「何が正しいか」の前に、亡くなった人を悼むほうが先だと気づきました。</p>
+        <p>みんなで気軽に遊びにいくように、能登にいきたい。<br>そこには、人から、時代から、社会から押しつけられない自由がある。<br>何が大事か、何が好きか、<br>自分で感じて歩く自由がある。</p>
+        <p>能登の自然のなかにいると、何からも強制されずせかされない、<br>ただのフラットな存在に戻っていきます。<br>ぼくが出会った能登の人は、中央におもねらず、こびず、<br>自分たちの生き方を自分たちで決めていました。</p>
+        <p>だから「能登を救う」「能登をたすける」なんて大それたことよりも、<br>「能登にまなぶ」イベントでもあります。<br>じっさい、ぼくがそうだったからです。</p>
+        <h3 class="m">■  東京と能登のあいだで</h3>
+        <p>2023年11月、奥能登国際芸術祭。<br>最初に珠洲市飯田町にいったとき、ギャップを感じました。<br>電車もない。コンビニもひとつだけ。夜に食べにいくところもない。<br>でもそれから二度、三度と能登にかよううち、<br>今度は東京のほうに違和感を感じるようになりました。</p>
+        <p>あふれるほどの人の数、<br>人のつくった人のための人に向けたものに埋めつくされ、<br>余白やすきまがなく、つねに感情を刺激され、誘惑され、<br>そしてそこには優劣がある。</p>
+        <p>能登には、べつの価値観があるように思いました。<br>もちろん、能登の人に聞けば百とおりの答えがある。<br>でも、ぼくはそう感じたのです。</p>
+        <p>道端の雑草。夜空の星。白い波しぶきの海。<br>それらは、人間のためだけにあるものではなく、<br>蟻や石や風や魚や猫やアオサギともつきあいのあるものです。</p>
+        <p>意味がひとつではなく、たくさんある。<br>それが「自由」を感じさせる秘密かもしれません。<br>一番伝えたいことが、そのあたりにある。<br>そしてそれこそが、ソウルの問題でした。</p>
+        <h3 class="m">■  立入禁止を超えて</h3>
+        <p>立入禁止の穴水の大仏の、目を伏せたその奥にあるもの。<br>珠洲のスナックのママの、言葉を出した内蔵にあるもの。<br>崩れた見附島。隆起して白く露出した海岸線。<br>ぼくらが生まれる前からそこにあって、死んだ後もそこにのこるもの。</p>
+        <p>ソウルの居場所は、東京より能登のほうにおおく残っていました。<br>いや、正確に言えば、<br>ソウルに気づき、見つけ、出会うための透明な環境が<br>ぼくにとっての能登でした。</p>
+        <p>「復興がおそい」「心がないのか」<br>そういう批判がよくあります。<br>けれど、インフラの復興の前に、生活の復興の前に、<br>ハートの復興の前に、<br>ソウルの復興がなければ、<br>ぼくたちがいったいどこから来て、どこへかえっていけばいいのか<br>何もさだまらない気がぼくはしたのです。</p>
+        <p>傲慢で、やたら迂遠で風変わりな、ぼくなりの「復興」かもしれません。<br>その「復興」にかかっているのは、能登のみならず、ぼくたちの側です。</p>
+        <p>発災直後の渋滞論争や迷惑ボランティア論、<br>千羽鶴不要論などへの違和感からはじまったこのプロジェクト。<br>ぼくたちのソウルをふるわせ、立入禁止を超えた音楽が鳴りひびく。<br>それが「歌の千羽鶴」です。</p>
+        <h3 class="m">■</h3>
+        <p>12月19日。越谷・音楽茶屋ごりごりハウス。<br>ソウルを大事にできる空間で、<br>店主のらぁめんさん率いる殿殿（でんでん）とのツーマンライブ。</p>
+        <p>『歌の千羽鶴12　ソウルの問題』</p>
+        <p>いっしょに、ソウルの折り鶴をつくりましょう。<br>おまちしております。</p>
+        <p>————————————————</p>
+        <p>12月19日(金)越谷 音楽茶屋ごりごりハウス<br>沼田謙二朗 主催<br>歌の千羽鶴プロジェクト12<br>「ソウルの問題」</p>
+        <p>沼田謙二朗 / 殿殿</p>
+        <p>開場19:30 開演20:00<br>入場無料 投げ銭(要オーダー)</p>
+      </div>
+      <div class="page-nav">
+        <a href="#bunsho" data-route="bunsho">← 文章一覧へ戻る</a>
+        <a href="#bunsho-project" data-route="bunsho-project">歌の千羽鶴プロジェクトとは？ →</a>
+      </div>
+    </section>
+  </main>
+
+  <main id="page-bunsho-project">
+    <section class="sec last" id="doc-2025-02">
+      <p class="doc-back"><a href="#bunsho" data-route="bunsho">← 文章一覧</a></p>
+      <h2 class="m" tabindex="-1" id="doc-project-title">歌の千羽鶴プロジェクトとは？</h2>
+      <p class="doc-meta">2025年8月13日　プロジェクトの説明文</p>
+      <p>なぜ能登へ行くのか、なぜ越谷で歌うのかを書いたもの。</p>
+      <div class="doc-text">
+        <p><b class="m">Q.歌の千羽鶴プロジェクトとは？</b><br>埼玉県越谷 音楽茶屋ごりごりハウスで毎月第2月曜におこなうイベント。<br>能登半島地震をうけ、能登でライブを開催することを目標に、投げ銭で開催資金を募りつつ、沼田が現地取材してきた報告も兼ね、気運を高める。</p>
+        <p>2025年も早いものでもう2月。昨年は元日の能登半島地震、そして9月の豪雨災害と、石川県能登半島では災害がつづきました。ぼく（沼田謙二朗）は2023年の奥能登国際芸術祭ではじめて能登をおとずれ、その魅力に強く惹かれました。</p>
+        <p>芸術祭では能登の文化や歴史をモチーフに世界中のアーティストが作品を展示していました。地震のあとには「迷惑ボランティア」論がまん延し、はたして能登に行ってもいいのかどうかすらわからない空気がありました。</p>
+        <p>2度目の能登訪問は5月のゴールデンウィークでした。芸術祭で歩いた町がめちゃくちゃになっている光景がショックでした。ゴールデンウィークだというのにひとけのない町並み。立入禁止で入ることもできない大仏。いろいろな矛盾や不条理を感じました。</p>
+        <p>年末年始にまた能登にいきました。震災から1年の日に能登にいたいと思いました。5月の訪問時よりも解体や片付けの進んだ様子も見ることができました。そして現地の人と話をして、彼らの前向きさ、明るさにふれました。つながりも徐々にできて、ライブをする目標にも近づけました。</p>
+        <p>なぜ、能登にいくのか。ぼくの地元千葉や、東京を中心とした関東圏では感じること、気づくことのできないものにふれることができる。能登は、「なにもない」のではない。ぼくは、自分たちが忘れたもの、失ったもの、簡単に捨ててしまったものが、能登では大事にされてとってある、そんなふうに感じました。それは、ひとことでいえば「ふるさと」という言葉に似ています。</p>
+        <p>ぼくは、能登がおもしろいと思う。だから、復興や被災地支援という意味もあるけれど、それより以前に「能登という場所でライブがしたい」と思っています。能登と関東をつなげたい。能登でなにかを発見する。能登からなにかを受け取る。そんなものがある場所だと思っています。</p>
+        <p>「被災地に千羽鶴を送るなんて迷惑だ」といわれる時代にあって、歌の千羽鶴プロジェクトは想像力の道を開拓していきたい。どなたでも、気軽にご参加ください。</p>
+      </div>
+      <div class="doc-grid single"><figure><button type="button" class="img-btn" data-large="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-095_orig.jpg" data-caption="歌の千羽鶴プロジェクトとは？（2025年8月13日）　原文の画像" aria-label="歌の千羽鶴プロジェクトとは？（2025年8月13日）の原文の画像を大きく開く"><img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-095_orig.jpg" alt="「歌の千羽鶴プロジェクトとは？」2025年8月13日の説明文のページ" loading="lazy"></button><figcaption>原文の画像　歌の千羽鶴プロジェクトとは？（2025年8月13日）</figcaption></figure></div>
+      <div class="page-nav">
+        <a href="#bunsho" data-route="bunsho">← 文章一覧へ戻る</a>
+        <a href="#noto" data-route="noto">能登への道を読む →</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="organizer">
+      <figure>
+        <img src="https://utanosenbazuru.weebly.com/uploads/2/5/1/2/25125902/senba-096_orig.jpg" alt="アコースティックギターを持ち、マイクの前で笑いながら歌う沼田謙二朗" loading="lazy">
+        <figcaption>Photo by MIKAGE</figcaption>
+      </figure>
+      <div>
+        <b class="m">【主催・歌う人】</b><br>
+        <b class="m">沼田謙二朗</b><br>
+        1986年生まれ。千葉市出身・在住。父の車屋で整備士として働きながら、音楽活動を続けている。<br>
+        HP　<a href="https://numaken.weebly.com/" target="_blank" rel="noopener">ヌマケン（沼田謙二朗のホームページ）</a><br>
+        X　<a href="https://x.com/numata_kenjirou" target="_blank" rel="noopener">@numata_kenjirou</a><br>
+        Instagram　<a href="https://www.instagram.com/numata_kenjirou/" target="_blank" rel="noopener">@numata_kenjirou</a>
+        <div class="venue">
+          会場　越谷 <a href="https://ongakujaya-gorigorihouse.com/" target="_blank" rel="noopener">音楽茶屋ごりごりハウス</a><br>
+          〒343-0813 埼玉県越谷市越ヶ谷1丁目12-19 柴田ビルⅡ 1F<br>
+          HP　<a href="https://ongakujaya-gorigorihouse.com/" target="_blank" rel="noopener">https://ongakujaya-gorigorihouse.com/</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<dialog class="lightbox" id="lightbox" aria-label="写真の拡大表示">
+  <figure>
+    <img id="lightboxLarge" alt="">
+    <figcaption><span id="lightboxCaption"></span><small>もう一度押すと閉じます</small></figcaption>
+  </figure>
+  <button type="button" class="close" aria-label="閉じる">×</button>
+</dialog>
+<script>
+(function () {
+  var pages = {
+    top: document.getElementById('page-top'),
+    noto: document.getElementById('page-noto'),
+    'past-all': document.getElementById('page-past'),
+    bunsho: document.getElementById('page-bunsho'),
+    'bunsho-dai20kai': document.getElementById('page-bunsho-dai20kai'),
+    'bunsho-kosigaya': document.getElementById('page-bunsho-kosigaya'),
+    'bunsho-soul': document.getElementById('page-bunsho-soul'),
+    'bunsho-project': document.getElementById('page-bunsho-project')
+  };
+  var navLinks = document.querySelectorAll('nav.menu a[data-route]');
+  var titles = {
+    top: '歌の千羽鶴プロジェクト',
+    noto: '能登への道｜歌の千羽鶴プロジェクト',
+    'past-all': 'これまでの回｜歌の千羽鶴プロジェクト',
+    bunsho: '文章｜歌の千羽鶴プロジェクト',
+    'bunsho-dai20kai': '歌の千羽鶴 第20回をむかえて｜歌の千羽鶴プロジェクト',
+    'bunsho-kosigaya': 'コシガヤアサイラム2026にて｜歌の千羽鶴プロジェクト',
+    'bunsho-soul': '歌の千羽鶴12 ソウルの問題｜歌の千羽鶴プロジェクト',
+    'bunsho-project': '歌の千羽鶴プロジェクトとは？｜歌の千羽鶴プロジェクト'
+  };
+  var headings = {
+    noto: 'noto-title', 'past-all': 'past-title', bunsho: 'bunsho-title',
+    'bunsho-dai20kai': 'doc-dai20kai-title', 'bunsho-kosigaya': 'doc-kosigaya-title',
+    'bunsho-soul': 'doc-soul-title', 'bunsho-project': 'doc-project-title'
+  };
+
+  function show(route, moveFocus) {
+    var page = pages[route] ? route : 'top';
+    Object.keys(pages).forEach(function (key) { pages[key].hidden = key !== page; });
+    document.title = titles[page];
+    var navPage = page.indexOf('bunsho-') === 0 ? 'bunsho' : page;
+    Array.prototype.forEach.call(navLinks, function (link) {
+      if (link.getAttribute('data-route') === navPage && navPage !== 'top') {
+        link.setAttribute('aria-current', 'page');
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    });
+    if (page !== 'top' || route === 'top' || route === 'about') {
+      window.scrollTo(0, 0);
+      if (moveFocus && headings[page]) {
+        document.getElementById(headings[page]).focus({ preventScroll: true });
+      }
+    } else {
+      var target = document.getElementById(route);
+      if (target) { target.scrollIntoView(); }
+    }
+  }
+
+  function routeFromHash() {
+    var hash = window.location.hash.replace('#', '');
+    if (pages[hash]) { return hash; }
+    if (hash === 'next' || hash === 'past' || hash === 'text') { return hash; }
+    return 'top';
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-route]'), function (link) {
+    link.addEventListener('click', function (event) {
+      var route = link.getAttribute('data-route');
+      event.preventDefault();
+      if (window.history && window.history.pushState) {
+        window.history.pushState(null, '', '#' + route);
+      }
+      show(route, true);
+    });
+  });
+  window.addEventListener('hashchange', function () { show(routeFromHash(), false); });
+  window.addEventListener('popstate', function () { show(routeFromHash(), false); });
+  show(routeFromHash(), false);
+
+  var dialog = document.getElementById('lightbox');
+  var large = document.getElementById('lightboxLarge');
+  var caption = document.getElementById('lightboxCaption');
+  Array.prototype.forEach.call(document.querySelectorAll('[data-large]'), function (btn) {
+    btn.addEventListener('click', function () {
+      var img = btn.querySelector('img');
+      large.src = btn.getAttribute('data-large');
+      large.alt = img ? img.alt : '';
+      caption.textContent = btn.getAttribute('data-caption') || '';
+      if (typeof dialog.showModal === 'function') { dialog.showModal(); }
+      else { dialog.setAttribute('open', ''); }
+    });
+  });
+  dialog.addEventListener('click', function () { dialog.close(); });
+})();
+</script>
+</div>
