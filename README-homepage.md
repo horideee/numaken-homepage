@@ -47,9 +47,6 @@ words（words.html）:
 
 ## 能登・越谷・千葉（中間ページ）
 
-`noto-koshigaya-chiba/` に置いてある。千羽鶴のメニューとヌマケンの「読みもの」から入る、独立したページ。URLは https://horideee.github.io/numaken-homepage/noto-koshigaya-chiba/ 。
+原本は https://github.com/field-folk/field-folk.github.io 。URLは https://field-folk.github.io/ 。千羽鶴のメニューとヌマケンの「読みもの」から入る。直し方はそちらの README.md を見る。
 
-- `noto-koshigaya-chiba/index.html`: 入口・能登・越谷・千葉・沼田謙二朗の五つを、ハッシュ（`#chiba` など）で切り替える。文章はここを直す。年表の一項目は `<div class="ev">` 一つ。
-- 写真は `<figure>` を書くだけで、押すと大きく開き、矢印キーとスワイプで送れる。
-- `noto-koshigaya-chiba/photos/`: 写真。長辺1000pxまで、Exif（撮影場所など）は消してから置く。顔、表札、ナンバー、よその家が写っていないか見る。
-- 能登の六回の写真は `senbazuru/photos/` のものを使っている。旅が増えたら一覧に一つ足す。
+ここの `noto-koshigaya-chiba/index.html` は、前のアドレスから新しいほうへ飛ばすだけのもの。消さない。
