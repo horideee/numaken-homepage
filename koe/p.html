@@ -12,7 +12,9 @@ html,body{margin:0;background:#fff;color:#222;font:15px/1.4 -apple-system,"Hirag
 .main{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-evenly}
 #kao{flex:none;height:100%;aspect-ratio:3/4;position:relative;background:none}
 #kao img{position:absolute;inset:0;width:100%;height:100%}
-#kao img+img,#kao.a img{visibility:hidden}#kao.a img+img{visibility:visible}
+#kao img{visibility:hidden}#kao:not(.a):not(.b) img:nth-child(1),#kao.a img:nth-child(2),#kao.b img:nth-child(3){visibility:visible}
+.uta #kao{aspect-ratio:8/7}
+.uta .row{flex-wrap:wrap;row-gap:2px}.uta #time{flex:1 0 100%}
 h1{margin:0;font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row{display:flex;align-items:center;gap:10px}
 button{font:inherit;color:inherit;cursor:pointer;border:0;padding:0}
@@ -45,6 +47,8 @@ button:focus-visible,input:focus-visible{outline:2px solid #2f6fe0;outline-offse
 {
   const $ = i => document.getElementById(i), q = new URLSearchParams(location.search), k = q.get('k') || '', a = new Audio();
   const f = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  // 歌のときは、ギターを持ったヌマケン
+  if (q.get('s')) { document.body.className = 'uta'; $('kao').innerHTML = [1, 2, 3].map(i => `<img src="uta${i}.png" alt="">`).join(''); }
   const title = (q.get('t') || '').trim(); if (title) { $('t').textContent = title; $('t').title = title; $('t').hidden = false; document.title = title; }
   let drag = false, tries = 0;
   const show = () => { const d = a.duration; if (!isFinite(d)) return; if (!drag) $('bar').value = a.currentTime / d * 1000; $('time').textContent = `${f(a.currentTime)} / ${f(d)}`; };
@@ -70,13 +74,14 @@ button:focus-visible,input:focus-visible{outline:2px solid #2f6fe0;outline-offse
       for (let i = 0; i + n <= d.length; i += n) { let x = 0; for (let j = i; j < i + n; j++) x += d[j] * d[j]; v.push(Math.sqrt(x / n)); }
       const loud = [...v].sort((x, y) => x - y)[Math.floor(v.length * .9)] || 1;
       // まわり0.5秒の平均より大きいとき開く。黙っている所では閉じる
-      mouth = v.map((x, i) => { const w = v.slice(Math.max(0, i - 6), i + 7); return x > loud * .12 && x > w.reduce((p, q) => p + q) / w.length * .78; });
+      mouth = q.get('s') ? v.map((_, i) => { // 歌はゆっくり。大きく歌うと口も大きくなる
+        const w = v.slice(Math.max(0, i - 2), i + 3), x = w.reduce((p, q) => p + q) / w.length; return x > loud * .8 ? 'b' : x > loud * .4 ? 'a' : ''; }) : v.map((x, i) => { const w = v.slice(Math.max(0, i - 6), i + 7); return x > loud * .12 && x > w.reduce((p, q) => p + q) / w.length * .78 ? 'a' : ''; });
     } catch (e) { asked = false; }
   };
   let last = 0;
   const talk = t => {
     if (a.paused) { $('kao').className = ''; return; }
-    const o = mouth && mouth[Math.floor(a.currentTime * 25)] ? 'a' : '';
+    const o = mouth && mouth[Math.floor(a.currentTime * 25)] || '';
     if (o !== $('kao').className && t - last > 170) { $('kao').className = o; last = t; }
     requestAnimationFrame(talk);
   };

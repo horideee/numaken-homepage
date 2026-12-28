@@ -94,13 +94,13 @@ function player(w, file) {
   const f = document.createElement('iframe'), t = (w.dataset.title || '').trim(), song = w.dataset.song;
   f.setAttribute('src', `${KOE}p.html?k=${file}${t ? '&t=' + encodeURIComponent(t) : ''}${song ? '&s=1' : ''}`);
   f.setAttribute('title', t || '声');
-  f.setAttribute('style', `display:block;width:100%;max-width:480px;height:${70 + (t ? 28 : 0) + (song ? 0 : 40)}px;border:0;margin:8px 0`);
+  f.setAttribute('style', `display:block;width:100%;max-width:480px;height:${song ? 130 : 110 + (t ? 28 : 0)}px;border:0;margin:8px 0`);
   return f;
 }
 ed.addEventListener('click', async e => {
   const b = e.target.closest('.del');
   if (!b || rec || busy || moving) return;
-  if (await ask('この声を消しますか。', { yes: '消す' })) { b.closest('.koe').remove(); save(); }
+  if (await ask('この声を消しますか。', { yes: '消す' })) { b.closest('.koe').remove(); gaps(); save(); }
 });
 
 /* 移動：「移動」を押してから、置きたい行を押す。その行の下に入る。題名を押すと一番上 */
@@ -129,7 +129,7 @@ function moved(to) {
   }
   // 声だけの行だったら、抜けたあとの空の行を残さない
   if (from !== line && empty(from)) { const u = from.parentNode; from.remove(); if (u !== ed && !u.children.length) u.remove(); }
-  caret = null; w.scrollIntoView({ block: 'nearest' }); save();
+  caret = null; gaps(); w.scrollIntoView({ block: 'nearest' }); save();
 }
 document.addEventListener('click', e => {
   const m = !moving && e.target.closest('.mv');
@@ -160,12 +160,13 @@ async function show(html) {
   }
   for (const a of t.querySelectorAll('audio[src]')) if (!a.closest('.koe')) a.replaceWith(widget({ html: a.outerHTML, src: a.getAttribute('src') }));
   ed.replaceChildren(...t.childNodes);
-  caret = null;
+  caret = null; gaps();
 }
 const empty = n => !n.textContent.trim() && !n.querySelector('img,audio,iframe,video,.koe,hr,embed,object');
 /* はてなへ送る形にする。urls は {録音のid: 公開アドレス} */
 function output(urls) {
   const c = ed.cloneNode(true);
+  for (const p of c.querySelectorAll('[data-gap]')) if (empty(p)) p.remove(); else p.removeAttribute('data-gap');
   for (const w of c.querySelectorAll('.koe')) {
     const t = document.createElement('template');
     if (w.dataset.koe) t.content.append(player(w, urls[w.dataset.koe].split('/').pop()));
@@ -321,8 +322,27 @@ function paste(w) {
     for (let n = w.nextSibling; n;) { const x = n.nextSibling; if (n.nodeName === 'BR' || !n.textContent) n.remove(); n = x; }
     if (!box.nextElementSibling) { const n = document.createElement(li ? 'li' : 'p'); n.append(document.createElement('br')); box.after(n); setCaret(n); }
   }
-  w.scrollIntoView({ block: 'center' });
+  gaps(); w.scrollIntoView({ block: 'center' });
 }
+/* 声の下と、声と声のあいだと、先頭の声の上に、書くための空の行を置く。何も書かなければ、はてなには送らない */
+function gaps() {
+  for (const p of ed.querySelectorAll('[data-gap]')) if (!empty(p)) p.removeAttribute('data-gap'); else if (!caret || !p.contains(caret.endContainer)) p.remove();
+  const gap = () => { const p = document.createElement('p'); p.dataset.gap = '1'; p.append(document.createElement('br')); return p; };
+  const only = b => { const c = b.cloneNode(true), k = c.querySelectorAll('.koe'); k.forEach(x => x.remove()); return k.length && empty(c); };
+  for (const w of ed.querySelectorAll('.koe')) {
+    const b = block(w), n = b.nextElementSibling;
+    if (textAfter(w, b)) continue;
+    if ((!n || only(n)) && !(b.lastElementChild && b.lastElementChild.tagName === 'LI' && empty(b.lastElementChild))) b.after(gap());
+  }
+  const f = ed.firstElementChild; if (f && only(f)) f.before(gap());
+}
+ed.addEventListener('input', () => { for (const p of ed.querySelectorAll('[data-gap]')) if (!empty(p)) p.removeAttribute('data-gap'); });
+// 本文より下の余白を押したら、最後の行へ
+document.querySelector('main').addEventListener('click', e => {
+  if (moving || rec || busy || (e.target !== ed && e.target !== e.currentTarget)) return;
+  const l = ed.lastElementChild; if (!l || e.clientY <= l.getBoundingClientRect().bottom) return;
+  ed.focus(); setCaret(/^[UO]L$/.test(l.tagName) && l.lastElementChild || l, true);
+});
 function textAfter(w, box) { const r = document.createRange(); r.selectNodeContents(box); r.setStartAfter(w); return r.toString().trim(); }
 
 /* 音の高さごとの手当て。type: hp 低い音を切る、lp 高い音を切る、ls 低い側を増減、hs 高い側を増減 */
@@ -413,6 +433,8 @@ async function fresh() {
   await show('<p><br></p>'); // 白紙から。▼時刻も中黒も、押したときだけ
   buttons();
 }
+const today = () => new Date().toDateString();
+async function open(e) { doc = { id: newId(), edit: e.edit, base: e.base, draft: e.draft, day: today() }; titleEl.value = e.title; await show(e.html); buttons(); }
 $('b-list').addEventListener('click', async () => {
   if (busy || rec) return; busy = true;
   try {
@@ -429,7 +451,7 @@ $('b-list').addEventListener('click', async () => {
     if (pick !== 'new' && pick.html == null) { await ask('この日記は「見たまま」ではないので、ここでは開けません。', { no: '' }); return; }
     if (doc.touched && !await ask('いま書いているものは、まだ送っていません。捨てて開きますか。', { yes: '捨てて開く' })) return;
     if (pick === 'new') await fresh();
-    else { doc = { id: newId(), edit: pick.edit, base: pick.base, draft: pick.draft }; titleEl.value = pick.title; await show(pick.html); buttons(); }
+    else await open(pick);
     await store('koe', 'readwrite', o => o.clear());
     await save(false);
   } catch (e) { state(''); await ask(e.message, { no: '' }); }
@@ -458,9 +480,12 @@ async function send(draft) {
     }
     state('日記を送っています');
     const r = await call('save', { id: doc.id, edit: doc.edit, base: doc.base, title: titleEl.value, html: output(urls), draft });
+    // 送った日記を、そのまま開いておく。読み直せなければ白紙へ（送るのは済んでいる）
+    const was = doc.edit, now = await call('list', {}).then(l => l.entries.find(e => was ? e.edit === was : e.url === r.url)).catch(() => null);
     state('');
     const a = document.createElement('a'); a.href = r.url; a.textContent = draft ? '' : '日記を見る'; a.target = '_blank'; a.rel = 'noopener';
-    await fresh(); await save(false); await store('koe', 'readwrite', o => o.clear());
+    if (now && now.html != null) await open(now); else await fresh();
+    await save(false); await store('koe', 'readwrite', o => o.clear());
     await ask((draft ? '下書きに入れました。はてなアプリの下書きで見られます。' : live ? '更新しました。' : '公開しました。') + (ks.length ? '\n声が鳴るまで、1、2分かかります。' : ''), { no: '', body: draft ? [] : [a] });
   } catch (e) { state(''); await ask(e.message, { no: '' }); }
   finally { busy = false; lock(false); ed.contentEditable = 'true'; }
@@ -480,7 +505,8 @@ if (vv) { // キーボードの上に道具を出す
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   headHtml = await get('kv', 'head');
   const d = await get('kv', 'doc');
-  if (d && (d.touched || d.edit)) { doc = d; titleEl.value = d.title; await show(d.html); buttons(); }
+  // 前の日に開いたまま、直していない日記なら、新しい日記から
+  if (d && (d.touched || (d.edit && (!d.day || d.day === today())))) { doc = d; titleEl.value = d.title; await show(d.html); buttons(); }
   else await fresh();
   document.body.dataset.ready = '1';
 })().catch(() => ask('このブラウザでは書きかけを残せません。Safariのふつうの画面で開いてください。', { no: '' }));
