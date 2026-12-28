@@ -8,23 +8,30 @@
 <style>
 *{box-sizing:border-box}[hidden]{display:none!important}
 html,body{margin:0;background:#fff;color:#222;font:15px/1.4 -apple-system,"Hiragino Sans","Yu Gothic",sans-serif}
-.card{height:100vh;border:1px solid #ccc;border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;justify-content:space-between}
+.card{height:100vh;border:1px solid #ccc;border-radius:12px;padding:6px 12px 6px 8px;display:flex;gap:10px;overflow:hidden}
+.main{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-evenly}
+#kao{flex:none;height:100%;aspect-ratio:3/4;position:relative;background:none}
+#kao img{position:absolute;inset:0;width:100%;height:100%}
+#kao img+img,#kao.a img{visibility:hidden}#kao.a img+img{visibility:visible}
 h1{margin:0;font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row{display:flex;align-items:center;gap:12px}
+.row{display:flex;align-items:center;gap:10px}
 button{font:inherit;color:inherit;cursor:pointer;border:0;padding:0}
 button:focus-visible,input:focus-visible{outline:2px solid #2f6fe0;outline-offset:2px}
-#play{flex:none;width:46px;height:46px;border-radius:50%;background:#222;color:#fff;display:grid;place-items:center}
-#play svg{width:20px;height:20px;fill:currentColor}
+#play{flex:none;width:40px;height:40px;border-radius:50%;background:#222;color:#fff;display:grid;place-items:center}
+#play svg{width:18px;height:18px;fill:currentColor}
 #bar{flex:1;min-width:0;height:28px;margin:0;accent-color:#222}
 #time{flex:none;font-size:13px;font-variant-numeric:tabular-nums;color:#555}
-#sp{gap:6px;font-size:13px}
+#sp{gap:5px;font-size:13px}
 #sp button{flex:1;max-width:64px;height:32px;border-radius:16px;background:#f0f0f0;font-size:13px}
 #sp button[aria-pressed=true]{background:#222;color:#fff}
 #sp span{color:#555;flex:none}
+@media(max-width:419px){#sp span{display:none}#sp{gap:4px}#sp button{font-size:11px}#time{font-size:12px}.row{gap:8px}.card{gap:6px}}
 </style>
 </head>
 <body>
 <div class="card">
+  <button id="kao" type="button" tabindex="-1" aria-hidden="true"><img src="kao1.png" alt=""><img src="kao2.png" alt=""></button>
+  <div class="main">
   <h1 id="t" hidden></h1>
   <div class="row">
     <button id="play" type="button" aria-label="再生"><svg viewBox="0 0 20 20" aria-hidden="true"><path id="ic" d="M5 2l13 8-13 8z"/></svg></button>
@@ -32,6 +39,7 @@ button:focus-visible,input:focus-visible{outline:2px solid #2f6fe0;outline-offse
     <span id="time">0:00</span>
   </div>
   <div class="row" id="sp" role="group" aria-label="再生の速さ"><span>速さ</span></div>
+  </div>
 </div>
 <script>
 {
@@ -49,6 +57,30 @@ button:focus-visible,input:focus-visible{outline:2px solid #2f6fe0;outline-offse
   const ch = 'BroadcastChannel' in window ? new BroadcastChannel('koe') : null, me = Math.random();
   if (ch) ch.onmessage = e => { if (e.data !== me) a.pause(); };
   $('play').onclick = () => { if (a.paused) { if (ch) ch.postMessage(me); a.play().catch(() => {}); } else a.pause(); };
+  $('kao').onclick = () => $('play').click();
+  // 口：声の大きさを先に測っておき、いま鳴っている所を見て動かす（音の出口には触らない）
+  let mouth = null, asked = false;
+  const measure = async () => {
+    if (asked) return; asked = true;
+    try {
+      const buf = await (await fetch(a.currentSrc || a.src)).arrayBuffer(), O = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+      let c; for (const r of [8000, 22050, 44100]) try { c = new O(1, 1, r); break; } catch (e) { /* 次の細かさで */ }
+      const b = await new Promise((ok, ng) => { const p = c.decodeAudioData(buf, ok, ng); if (p && p.catch) p.catch(ng); });
+      const d = b.getChannelData(0), n = Math.round(b.sampleRate / 25), v = [];
+      for (let i = 0; i + n <= d.length; i += n) { let x = 0; for (let j = i; j < i + n; j++) x += d[j] * d[j]; v.push(Math.sqrt(x / n)); }
+      const loud = [...v].sort((x, y) => x - y)[Math.floor(v.length * .9)] || 1;
+      // まわり0.5秒の平均より大きいとき開く。黙っている所では閉じる
+      mouth = v.map((x, i) => { const w = v.slice(Math.max(0, i - 6), i + 7); return x > loud * .12 && x > w.reduce((p, q) => p + q) / w.length * .78; });
+    } catch (e) { asked = false; }
+  };
+  let last = 0;
+  const talk = t => {
+    if (a.paused) { $('kao').className = ''; return; }
+    const o = mouth && mouth[Math.floor(a.currentTime * 25)] ? 'a' : '';
+    if (o !== $('kao').className && t - last > 170) { $('kao').className = o; last = t; }
+    requestAnimationFrame(talk);
+  };
+  a.addEventListener('playing', () => { measure(); requestAnimationFrame(talk); });
   $('bar').oninput = () => { drag = true; if (isFinite(a.duration)) $('time').textContent = `${f($('bar').value / 1000 * a.duration)} / ${f(a.duration)}`; };
   $('bar').onchange = () => { drag = false; if (isFinite(a.duration)) a.currentTime = $('bar').value / 1000 * a.duration; };
   const speed = v => { a.defaultPlaybackRate = a.playbackRate = v; for (const b of $('sp').querySelectorAll('button')) b.setAttribute('aria-pressed', +b.dataset.v === v); };
