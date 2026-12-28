@@ -1,6 +1,6 @@
 // 覗き穴。日本時間の日付で、その日に見える一節が決まる（人の手も、AIも使わない）。
 // 1. 何年か前の同じ月日の日記があれば、それ。
-// 2. なければ、別の日の日記か、歌詞の一節。
+// 2. なければ、別の日の日記。
 window.NumakenNozoki=(function(){
  function dayNo(d){return Math.floor(Date.parse(d+"T00:00:00Z")/864e5);}
  function today(){return new Date(Date.now()+9*36e5).toISOString().slice(0,10);}
@@ -8,7 +8,6 @@ window.NumakenNozoki=(function(){
   var y=+d.slice(0,4),n=dayNo(d);
   var same=data.nikki.filter(function(i){return i.d.slice(5)===d.slice(5)&&+i.d.slice(0,4)<y;});
   if(same.length){var s=same[y%same.length];return{i:s,ago:y-+s.d.slice(0,4)};}
-  if(n%3===0)return{i:data.kashi[(n/3)%data.kashi.length],uta:true};
   // まだ来ていない日付のものは使わない
   var old=data.nikki.filter(function(i){return i.d<d;});
   return{i:old[(n*97)%old.length]};
@@ -66,8 +65,8 @@ window.NumakenNozoki=(function(){
    fit();
    f.textContent="";
    var a=document.createElement("a");a.target="_blank";a.rel="noopener";a.href=link(i.u,i.t);
-   if(c.uta)a.textContent="「"+i.title+"」の歌詞を読む";
-   else{if(c.ago)f.appendChild(document.createTextNode(c.ago+"年前の今日"));if(c.ago)f.appendChild(document.createElement("br"));a.textContent=ymd(i.d)+"の日記を読む";}
+   if(c.ago){f.appendChild(document.createTextNode(c.ago+"年前の今日"));f.appendChild(document.createElement("br"));}
+   a.textContent=ymd(i.d)+"の日記を読む";
    f.appendChild(a);
   }
   function fit(){ // ひらいたあとの幅に合わせて高さを決める
