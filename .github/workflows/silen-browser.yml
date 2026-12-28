@@ -1,0 +1,50 @@
+name: Check SILEN in Chrome
+on:
+  push:
+    branches: [silen-local-assets]
+    paths: [.github/workflows/silen-browser.yml]
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 -m pip install playwright -q
+          python3 -m http.server 8181 --bind 127.0.0.1 >/tmp/http.log 2>&1 &
+          python3 - <<'PY'
+          from playwright.sync_api import sync_playwright
+          from pathlib import Path
+          import requests
+          css=Path('silen/files/main_style.css')
+          for domain in ['silen-ce.weebly.com','silensilensilen.weebly.com']:
+              try:
+                  r=requests.get('https://'+domain+'/files/theme/images/default-bg.jpg',timeout=6)
+                  if r.ok and r.content.startswith(b'\xff\xd8'):
+                      Path('silen/files/theme/images/default-bg.jpg').write_bytes(r.content)
+                      css.write_text(css.read_text().replace('url(data:,)','url(theme/images/default-bg.jpg)'))
+                      break
+              except Exception:pass
+          errors=set()
+          with sync_playwright() as pw:
+              br=pw.chromium.launch(channel='chrome',args=['--no-sandbox'])
+              page=br.new_page()
+              page.route('**/*',lambda route:route.continue_() if route.request.url.startswith('http://127.0.0.1:8181/') else route.abort())
+              page.on('response',lambda r:errors.add(str(r.status)+' '+r.url) if r.status>=400 else None)
+              page.on('pageerror',lambda e:errors.add(str(e)[:140]))
+              page.on('console',lambda m:errors.add(m.text[:160]) if m.type=='error' else None)
+              pages=list(Path('silen').glob('*.html'))
+              for f in pages:
+                  page.goto('http://127.0.0.1:8181/'+str(f),wait_until='load')
+                  page.wait_for_timeout(110)
+                  if page.locator('body').inner_text().strip()=='':errors.add('empty '+str(f))
+                  for img in page.evaluate('Array.from(document.images).filter(i=>!i.naturalWidth).map(i=>i.src)'):errors.add('missing '+img[:120])
+              br.close()
+          Path('browser.txt').write_text(str(len(pages))+' pages\n'+'\n'.join(sorted(errors)))
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add silen browser.txt
+          git commit -m "Record offline Chrome checks on staging only"
+          git push
