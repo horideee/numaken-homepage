@@ -51,6 +51,24 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 @media(prefers-reduced-motion:no-preference){.dot{animation:b 1.2s infinite}@keyframes b{50%{opacity:.2}}}
 #dlg-body #mj-g{background:#fff3a6;text-align:center}
 #dlg-body a{color:#1a5fd0}
-#b-koe{align-self:flex-end;flex:none;margin:-52px 12px 8px;position:relative;z-index:1;background:#111;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+#pen{align-self:flex-end;flex:none;display:flex;gap:8px;margin:-52px 12px 8px;position:relative;z-index:1}
+#pen button{background:#111;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+#pen #b-ai{background:#fff;color:#111;border:1px solid #111}
+#pen button:disabled{opacity:1;color:#888}
 main{scroll-padding-bottom:60px}
-.moving #b-koe{display:none}
+.moving #pen{display:none}
+/* 相談。キーボードが出ても、書く欄が見える高さにおさめる */
+dialog.sodan[open]{display:flex;flex-direction:column;width:min(96vw,560px);max-height:none;height:min(calc(var(--vh,100vh) - 24px),720px);margin:calc(var(--vt,0px) + 12px) auto auto;padding:14px;overflow:hidden}
+.sodan #dlg-msg{font-weight:700;margin:0 0 8px}
+.sodan #dlg-body{flex:1;min-height:0;grid-template-rows:1fr auto auto}
+.sodan>.row{position:absolute;top:0;right:8px;margin:6px 0}
+.log{overflow-y:auto;border-top:1px solid #ddd;padding-top:8px}
+.log>div{margin:0 0 12px;white-space:pre-line;line-height:1.7;overflow-wrap:anywhere;font-size:16px}
+.log .me{margin-left:15%;text-align:right}
+.log .me>div{display:inline-block;text-align:left;background:#e8effc;border-radius:12px;padding:6px 12px}
+.log .wait{color:#666}
+#dlg-body .in{display:block;margin:2px 0 0 auto;padding:4px 10px;min-height:36px;font-size:13px;background:none;color:#1a5fd0}
+#ai-t{width:100%;font:inherit;font-size:16px;line-height:1.5;padding:8px;border:1px solid #999;border-radius:8px;resize:none}
+.say{display:flex;gap:8px}
+.say .main{margin-left:auto}
+#dlg-body .say .main{background:#2f6fe0;color:#fff}
