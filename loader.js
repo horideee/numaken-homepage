@@ -38,14 +38,14 @@
  // ライブ録音（music/）。読めなくても、ほかの表示には影響しない
  function music(){
   var box=el.querySelector("#nkPlayer");if(!box)return;
-  var js=new Promise(function(ok,ng){var s=document.createElement("script");s.src=base+"music/player.js?v=1";s.onload=ok;s.onerror=ng;document.head.appendChild(s);});
+  var js=new Promise(function(ok,ng){var s=document.createElement("script");s.src=base+"music/player.js?v=2";s.onload=ok;s.onerror=ng;document.head.appendChild(s);});
   Promise.all([
-   fetch(base+"music/player.css?v=1").then(function(r){if(!r.ok)throw new Error(r.status);return r.text();}),
+   fetch(base+"music/player.css?v=2").then(function(r){if(!r.ok)throw new Error(r.status);return r.text();}),
    fetch(base+"music/music.json?v="+Date.now()).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}),
    js
   ]).then(function(a){
    var st=document.createElement("style");st.textContent=a[0];document.head.appendChild(st);
-   window.NumakenPlayer.mount(box,a[1],{base:base,few:5,button:el.querySelector("#nkListen")});
+   window.NumakenPlayer.mount(box,a[1],{base:base,few:5,label:"ワンマン「仮埋葬」のライブ録音を聴く",button:el.querySelector("#nkListen")});
   }).catch(function(e){console.error(e);});
  }
  Promise.all([

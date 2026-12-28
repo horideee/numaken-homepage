@@ -27,17 +27,20 @@ window.NumakenPlayer=(function(){
    more.addEventListener("click",function(){rows.forEach(function(r){r.hidden=false;});more.remove();});foot.appendChild(more);
   }
   var full=el("a","","曲のあいだの話も入った録音");full.href=dir;full.target="_blank";full.rel="noopener";foot.appendChild(full);box.appendChild(foot);
-  var top=null;
   if(opt.button){
-   top=el("button","mplTop");top.type="button";opt.button.appendChild(top);
-   top.addEventListener("click",function(){if(a.paused)play();else a.pause();});
+   // 押すと鳴りはじめて、下のプレーヤーまで画面がすべる
+   var top=el("button","mplTop",opt.label);top.type="button";opt.button.appendChild(top);
+   top.addEventListener("click",function(){
+    if(a.paused)play();
+    var still=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
+    box.scrollIntoView({behavior:still?"auto":"smooth",block:"start"});
+   });
   }
   function len(){return isFinite(a.duration)&&a.duration?a.duration:S[cur].d;}
   function draw(){
    var on=!a.paused;
    big.textContent=on?"とめる":"聴く";
    big.setAttribute("aria-label",(on?"とめる　":"聴く　")+S[cur].t);
-   if(top){top.textContent="";top.appendChild(el("b","",on?"とめる":"この日のライブ録音を聴く"));if(on)top.appendChild(el("span","",S[cur].t));}
    name.textContent=S[cur].t;
    if(!drag){seek.max=Math.round(len());seek.value=Math.round(a.currentTime||0);}
    seek.setAttribute("aria-valuetext",mmss(+seek.value));
