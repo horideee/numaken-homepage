@@ -300,13 +300,31 @@ function paste(w) {
 }
 function textAfter(w, box) { const r = document.createRange(); r.selectNodeContents(box); r.setStartAfter(w); return r.toString().trim(); }
 
+/* 端末がちがっても、声の大きさをそろえる。黙っているところは測らず、全体を同じだけ持ち上げ、割れる山だけおさえる */
+function even(f, rate) {
+  const B = Math.round(rate * .4), db = x => 10 * Math.log10(x + 1e-12), pow = [];
+  for (let i = 0; i + B <= f.length; i += B) { let p = 0; for (let j = i; j < i + B; j++) p += f[j] * f[j]; pow.push(p / B); }
+  const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+  let v = pow.filter(p => db(p) > -60); if (!v.length) return; // 無音
+  const m = db(mean(v)); v = v.filter(p => db(p) > m - 10);
+  const g = 10 ** (Math.max(-6, Math.min(24, -15.5 - db(mean(v)))) / 20), top = .89; // 上げるのは24dBまで
+  const H = Math.round(rate * .005), n = Math.ceil(f.length / H), lim = new Float32Array(n + 1).fill(1);
+  for (let k = 0; k < n; k++) { let p = 0; for (let j = k * H, e = Math.min(f.length, j + H); j < e; j++) p = Math.max(p, Math.abs(f[j])); if (p * g > top) lim[k] = top / (p * g); }
+  const low = lim.map((_, k) => Math.min(lim[Math.max(0, k - 1)], lim[k], lim[Math.min(n, k + 1)]));
+  const up = 1 - Math.exp(-5 / 120); // ゆっくり戻す
+  for (let k = 1; k <= n; k++) low[k] = Math.min(low[k], low[k - 1] + (1 - low[k - 1]) * up);
+  for (let k = n - 1; k >= 0; k--) low[k] = Math.min(low[k], low[k + 1] * 1.12); // 山の少し手前から下げる
+  for (let i = 0; i < f.length; i++) { const k = Math.floor(i / H), t = i / H - k; f[i] *= g * (low[k] + (low[k + 1] - low[k]) * t); }
+}
+
 /* どの端末でも鳴り、長さも正しく出るよう、MP3にする */
 async function toMp3(blob) {
   const AC = window.AudioContext || window.webkitAudioContext, ac = new AC();
   let buf; try { buf = await ac.decodeAudioData(await blob.arrayBuffer()); } finally { ac.close(); }
   const rate = [44100, 48000, 32000].includes(buf.sampleRate) ? buf.sampleRate : 0;
   if (!rate) return null;
-  const f = buf.getChannelData(0), enc = new lamejs.Mp3Encoder(1, rate, 96), out = [], N = 1152, s = new Int16Array(N);
+  const f = buf.getChannelData(0); even(f, rate);
+  const enc = new lamejs.Mp3Encoder(1, rate, 96), out = [], N = 1152, s = new Int16Array(N);
   for (let i = 0; i < f.length; i += N) {
     const n = Math.min(N, f.length - i);
     for (let j = 0; j < n; j++) s[j] = Math.max(-1, Math.min(1, f[i + j])) * 32767;
