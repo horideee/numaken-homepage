@@ -124,30 +124,41 @@ ed.addEventListener('click', async e => {
   };
   const lines = text => text.split(/\n{2,}/).map(p => p.match(/.+\n?/g) || [p]), len = () => w.querySelector('audio').duration || 3600;
   try {
-    let old = w.dataset.z ? await unpack(w.dataset.z) : [], text = plain(old), ps = null;
+    let old = w.dataset.z ? await unpack(w.dataset.z) : [], text = plain(old), ps = null, note = '';
+    const mk = (t, id) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; if (id) b.id = id; return b; };
+    // 渡す音は先に用意しておく。押してから読みに行くと、iPhoneでは共有の画面が開かない
+    let file = null; const ready = sound().then(([buf, type]) => { file = new File([buf], (w.dataset.title.replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 40) || '声') + (/mp4|m4a/.test(type) ? '.m4a' : /webm/.test(type) ? '.webm' : '.mp3'), { type: /mp4|m4a/.test(type) ? 'audio/mp4' : /webm/.test(type) ? 'audio/webm' : 'audio/mpeg' }); });
     for (;;) {
-      const t = document.createElement('textarea'); t.id = 'mj-t'; t.rows = 12; t.placeholder = song ? 'ここに詩を貼る' : 'ここに文字を貼る'; t.setAttribute('aria-label', '声の文字'); t.value = text;
-      const g = document.createElement('button'), k = document.createElement('button'), o = document.createElement('button'); g.type = k.type = o.type = 'button'; g.id = 'mj-g'; o.id = 'mj-w'; o.textContent = 'よく使う言葉'; o.onclick = () => $('dlg').pick('words');
-      k.textContent = '「僕」「俺」をひらがなにする'; k.onclick = () => { t.value = kana(t.value); see(); };
-      const see = () => { const none = !t.value.trim(); g.hidden = !none && !song; g.textContent = none ? 'Geminiで文字にする' : 'Geminiで歌と合わせる'; o.hidden = !none; k.hidden = kana(t.value) === t.value; };
-      t.oninput = see; see(); g.onclick = () => $('dlg').pick('gem');
-      const v = await ask(song ? '歌の詩。空にして保存すると、消えます。' : '声の文字。空にして保存すると、消えます。', { yes: '保存', body: [g, t, k, o] });
+      const t = document.createElement('textarea'); t.id = 'mj-t'; t.rows = 10; t.placeholder = 'Geminiから返ってきた文を、ここに貼る'; t.setAttribute('aria-label', '声の文字'); t.value = text;
+      const g = mk('音をいつものGeminiへ渡す', 'mj-g'), k = mk('「僕」「俺」をひらがなにする'), o = mk('よく使う言葉', 'mj-w'), c = mk('頼み文だけ、もう一度コピー', 'mj-c'), tip = document.createElement('div'); tip.id = 'mj-n'; tip.textContent = note; tip.hidden = c.hidden = !note;
+      const see = () => { const none = !t.value.trim(); g.hidden = !none && !song; o.hidden = !none; k.hidden = kana(t.value) === t.value; };
+      const tell = x => { tip.textContent = note = x; tip.hidden = c.hidden = false; };
+      const h = await hint(), order = () => song ? orderSong(t.value.trim(), h) : orderTalk(h);
+      const copy = () => navigator.clipboard.writeText(order()).then(() => true, () => false);
+      k.onclick = () => { t.value = kana(t.value); see(); }; o.onclick = () => $('dlg').pick('words'); t.oninput = see; see();
+      c.onclick = async () => { c.textContent = await copy() ? 'コピーしました' : 'コピーできませんでした'; };
+      g.disabled = !file; ready.then(() => { g.disabled = false; }, () => tell('音を読めませんでした。電波のあるところで、開きなおしてください。'));
+      g.onclick = async () => {
+        const phone = matchMedia('(pointer:coarse)').matches && navigator.canShare && navigator.canShare({ files: [file] }), copied = copy();
+        if (phone) {
+          const sent = await navigator.share({ files: [file] }).then(() => true, e => e.name !== 'AbortError' && null);
+          if (sent === false) return; if (sent) { await copied; tell('頼み文はコピーしてあります。Geminiに音をつけて、頼み文を貼って送ってください。返ってきた文を、下に貼ります。'); return; }
+        }
+        const a = document.createElement('a'), u = URL.createObjectURL(file); a.href = u; a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 60000);
+        const b = document.createElement('a'); b.href = 'https://gemini.google.com/app'; b.target = '_blank'; b.rel = 'noopener'; b.click();
+        await copied; tell(`Geminiを開きました。ダウンロードに入った「${file.name}」をGeminiに入れ、コピーずみの頼み文を貼って送ってください。返ってきた文を、下に貼ります。`);
+      };
+      const v = await ask(song ? '歌の詩。空にして保存すると、消えます。' : '声の文字。空にして保存すると、消えます。', { yes: '保存', body: [g, tip, c, t, k, o] });
       if (!v) return;
       text = t.value.replace(/\r/g, '').trim();
-      if (v === 'words') { await editWords(); continue; }
-      if (v !== 'gem') break;
-      try {
-        if (text) { const x = carry(old, lines(text)); if (await timeSong(x, ...await sound(), len())) { old = x; break; } }
-        else { const x = song ? await hearSong(...await sound(), len()) : await hear(...await sound()); if (x) { old = x; text = plain(x); } }
-      } catch (e) { if (!e.told) throw e; if (!e.halted) await ask(e.message, { no: '' }); }
-      state('');
+      if (v !== 'words') break;
+      await editWords();
     }
+    text = text.replace(/^```\w*\n|\n?```$/g, '').trim();
     if (!text) setMoji(w, '');
     else if (song) {
-      ps = carry(old, lines(text)); setMoji(w, await pack(ps)); await save(); // 途中でだめでも、詩は残る
-      if (ps.flat().some(x => x[0] == null) && !old.flat().some(x => x[0] != null) && await get('kv', 'gemini')) {
-        try { if (await timeSong(ps, ...await sound(), len())) setMoji(w, await pack(ps)); } catch (e) { if (!e.told) throw e; if (!e.halted) await ask(e.message, { no: '' }); }
-      }
+      const got = timed(text, len()); // [00:12] のついた詩なら、時間に直してはずす
+      setMoji(w, await pack(got || carry(old, lines(text))));
     } else {
       state('声と文字を合わせています');
       if (!w.dataset.song) ps = await fit(text, (await sound())[0]).catch(() => null); // まわりの音には時間をつけない
@@ -157,6 +168,28 @@ ed.addEventListener('click', async e => {
   } catch { await ask('文字をつけられませんでした。電波のあるところで、もう一度ためしてください。', { no: '' }); }
   finally { busy = false; lock(false); state(''); }
 });
+/* いつものGeminiへの頼み文 */
+const orderTalk = h => `つけた音は、日本語の話し声です。話した言葉を、そのまま文字に起こしてください。
+・要約しない。言いかえない。きれいな書き言葉に直さない。「まあ」「なんか」「うーん」や言いなおしも、口調として残す。
+・句読点をつける。人の言葉や会話は「」でくくる。
+・話が変わるところで段落を分け、あいだを一行あける。
+・聞きとれないところは、想像で埋めずに（聞きとれず）と書く。
+・${RULE}${h}
+返事は、起こした文字だけにしてください。前置きや説明はいりません。`;
+const orderSong = (poem, h) => `つけた音は、日本語の弾き語りの歌です。${poem ? '下に、その詩があります。詩は一字も、改行も変えずに、' : '歌っている詩を文字に起こし、'}行の頭に、その行を歌いはじめる時刻を [00:12.5] の形でつけてください。
+・前奏や間奏では、歌いだすまで待つ。くり返しの行は、歌われる順番どおりに合わせる。
+${poem ? '・一行あけてあるところは、そのままあける。' : `・歌の息つぎで行を分ける。詩のまとまりの変わり目は、一行あける。行の終わりに句読点はつけない。
+・聞きとれないところは、想像で埋めずに（聞きとれず）と書く。
+・${RULE}${h}`}
+返事は、時刻のついた詩だけにしてください。前置きや説明はいりません。${poem ? `\n\n${poem}` : ''}`;
+/* 時刻のついた詩を読む。半分より多くの行に時刻がなければ、ふつうの詩とみなす */
+function timed(text, len) {
+  const T = /^\s*(?:[\[［(（]\s*([\d:：.]+)\s*[\]］)）]|(\d{1,2}[:：]\d{2}(?:\.\d+)?)(?=\s))\s*/;
+  const ps = text.split(/\n{2,}/).map(p => p.split('\n').filter(x => x.trim()).map(l => { const m = l.match(T), t = m && sec((m[1] || m[2]).replace(/：/g, ':')); return t == null ? [null, l.trim()] : [t, l.replace(T, '').trim()]; }).filter(x => x[1])).filter(p => p.length);
+  const rows = ps.flat(); if (rows.filter(x => x[0] != null).length * 2 <= rows.length) return null;
+  ps.forEach(p => p.forEach((x, i) => { if (i < p.length - 1) x[1] += '\n'; }));
+  sane(rows, len); return ps;
+}
 /* 詩を直しても、変わっていない行の時間は残す。くり返しの行があるので、順番ごと見くらべる */
 function carry(old, ps) {
   const a = old.flat(), b = ps.flat(), same = (i, j) => a[i][1].trim() === b[j].trim();
@@ -179,11 +212,11 @@ async function gemKey() {
   k = i.value.trim(); if (!k) return null;
   await put('kv', 'gemini', k); return k;
 }
-async function gemini(buf, type, prompt, schema, deep) {
+async function gemini(buf, type, prompt, schema) {
   if (buf.byteLength > 14e6) throw oops('この音は長すぎて、Geminiに送れません。');
   const key = await gemKey(); if (!key) return null;
   const data = await new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result.split(',')[1]); f.onerror = no; f.readAsDataURL(new Blob([buf])); });
-  return JSON.parse(await post(key, { contents: [{ parts: [{ inlineData: { mimeType: /webm|mp4|m4a/.exec(type || '') ? type.split(';')[0] : 'audio/mp3', data } }, { text: prompt }] }], generationConfig: { responseMimeType: 'application/json', responseSchema: schema, ...(!deep && QUICK) } }, s => { JSON.parse(s); }, { say: 'Geminiが聞いています', slow: (deep ? 30 : 12) + buf.byteLength / 1e5, limit: 180 }));
+  return JSON.parse(await post(key, { contents: [{ parts: [{ inlineData: { mimeType: /webm|mp4|m4a/.exec(type || '') ? type.split(';')[0] : 'audio/mp3', data } }, { text: prompt }] }], generationConfig: { responseMimeType: 'application/json', responseSchema: schema, ...QUICK } }, s => { JSON.parse(s); }, { say: 'Geminiが聞いています', slow: 12 + buf.byteLength / 1e5, limit: 120, models: MODELS.slice(0, 2) }));
 }
 const QUICK = { thinkingConfig: { thinkingLevel: 'low' } }; // 長く考えこませない
 let halt = null; // 待っているあいだだけ、やめるための関数が入る
@@ -205,8 +238,8 @@ async function flow(r, show) {
 /* Geminiに頼んで、返ってきた文を返す。check は、使える返事かを見る。
    show があれば、できた字から順に渡す。
    slow 秒たっても返事がなければ、ほかの型にも同時に頼み、先に返ってきたほうを使う。limit 秒であきらめる */
-function post(key, what, check, { say, slow, limit, show }) {
-  const body = JSON.stringify(what), order = [...MODELS, WAIT[0], ...MODELS, WAIT[1], ...MODELS], skip = new Set(), live = new Map(), timers = new Set();
+function post(key, what, check, { say, slow, limit, show, models = MODELS }) {
+  const body = JSON.stringify(what), order = [...models, WAIT[0], ...models, WAIT[1], ...models], skip = new Set(), live = new Map(), timers = new Set();
   return new Promise((ok, no) => {
     let i = 0, over = false, last = 'busy', rest = false, first = null; const t0 = Date.now();
     const later = (f, s) => { const t = setTimeout(() => { timers.delete(t); if (!over) f(); }, s * 1000); timers.add(t); };
@@ -217,7 +250,7 @@ function post(key, what, check, { say, slow, limit, show }) {
     const lost = () => fail(last === 'none' ? 'Geminiから文字が返ってきませんでした。もう一度ためしてください。' : last === 'spent' ? 'Geminiの無料で使える分を使いきったようです。時間をおいてためしてください。' : 'Geminiが混んでいて、返事がありませんでした。鍵は合っています。しばらくしてから、もう一度押してください。');
     later(lost, limit);
     const next = () => {
-      if (skip.size === MODELS.length) { if (!over) lost(); return; } // どれも、もう頼めない
+      if (skip.size === models.length) { if (!over) lost(); return; } // どれも、もう頼めない
       while (!over && !rest && i < order.length) {
         const m = order[i];
         if (typeof m === 'number') { if (live.size) return; i++; rest = true; later(() => { rest = false; next(); }, m); return; }
@@ -259,18 +292,6 @@ async function editWords() {
 const hint = async () => { const w = (await words()).split('\n').map(x => x.trim()).filter(Boolean); return w.length ? `
 ・つぎの言葉がよく出てくる。（ ）の中は読み。音が近く、話の流れに合うときは、この字で書く。読みは書かない。言っていないのに入れない。
 ${w.join('、')}` : ''; };
-/* しゃべり：段落の並び */
-async function hear(buf, type) {
-  const r = await gemini(buf, type, `日本語の話し声です。話した言葉を、そのまま文字にしてください。
-・要約しない。言いかえない。きれいな書き言葉に直さない。「まあ」「なんか」「うーん」や言いなおしも、口調として残す。
-・句読点をつける。人の言葉や会話は「」でくくる。
-・話が変わるところで段落を分ける。
-・聞きとれないところは、想像で埋めずに（聞きとれず）と書く。
-・${RULE}${await hint()}`, S('OBJECT', { properties: { paragraphs: list(STR) }, required: ['paragraphs'] }));
-  if (!r) return null;
-  const p = (r.paragraphs || []).map(x => kana(String(x)).trim()).filter(Boolean); if (!p.length) throw oops('しゃべっている声が見つかりませんでした。');
-  return p.map(x => [[null, x]]);
-}
 /* 声で書く：日記の本文にする。口ぐせの音と言いなおしだけ取って、言葉は変えない */
 async function dictate(buf, type) {
   const r = await gemini(buf, type, `日記の本文を、声で口述したものです。話したとおりの言葉で、文字にしてください。
@@ -358,34 +379,7 @@ function putAi(ps) {
   let n = q.nextElementSibling; if (!n || !empty(n)) { n = document.createElement('p'); n.append(document.createElement('br')); q.after(n); n.dataset.gap = '1'; } // 続きを書く行。書かなければ送らない
   ed.focus({ preventScroll: true }); setCaret(n); gaps(); q.scrollIntoView({ block: 'center' });
 }
-/* 歌：詩を起こす */
 const sec = t => { const m = String(t ?? '').match(/^(?:(\d+):)?(\d+):(\d+(?:\.\d+)?)$/); return m ? (+m[1] || 0) * 3600 + m[2] * 60 + +m[3] : null; };
-async function hearSong(buf, type, len) {
-  const r = await gemini(buf, type, `日本語の弾き語りの歌です。歌っている詩を文字にしてください。
-・歌の息つぎで行を分ける。伴奏だけのところや、詩のまとまりの変わり目で連を分ける。
-・行の終わりに句読点はつけない。くり返しも、歌ったとおりに書く。
-・time には、その行を歌いはじめる時刻を MM:SS.s の形で書く。
-・聞きとれないところは、想像で埋めずに（聞きとれず）と書く。
-・${RULE}${await hint()}`, S('OBJECT', { properties: { stanzas: list(S('OBJECT', { properties: { lines: list(S('OBJECT', { properties: { time: STR, text: STR }, required: ['time', 'text'] })) }, required: ['lines'] })) }, required: ['stanzas'] }), true);
-  if (!r) return null;
-  const ps = (r.stanzas || []).map(p => (p.lines || []).filter(x => String(x.text || '').trim()).map((x, i, a) => [sec(x.time), kana(String(x.text)).trim() + (i < a.length - 1 ? '\n' : '')])).filter(p => p.length);
-  if (!ps.length) throw oops('歌っている声が見つかりませんでした。');
-  sane(ps.flat(), len); return ps;
-}
-/* 歌：できている詩に、歌いはじめる時間だけをつける。詩は一字も変えない */
-async function timeSong(ps, buf, type, len) {
-  const rows = ps.flat();
-  const r = await gemini(buf, type, `日本語の弾き語りの歌と、その詩です。詩の行ごとに、歌いはじめる時刻を聞いて MM:SS.s の形で答えてください。n は行の番号です。
-・前奏や間奏では、歌いだすまで待つ。くり返しの行は、歌われる順番どおりに合わせる。
-・歌われていない行は、答えに入れない。
-${rows.map((x, i) => `${i + 1}: ${x[1].trim()}`).join('\n')}`, S('OBJECT', { properties: { lines: list(S('OBJECT', { properties: { n: S('INTEGER'), time: STR }, required: ['n', 'time'] })) }, required: ['lines'] }), true);
-  if (!r) return false;
-  rows.forEach(x => { x[0] = null; });
-  for (const x of r.lines || []) if (rows[x.n - 1]) rows[x.n - 1][0] = sec(x.time);
-  sane(rows, len);
-  if (!rows.some(x => x[0] != null)) throw oops('歌と詩を、うまく合わせられませんでした。詩だけつけておきます。');
-  return true;
-}
 /* 順番が前後した時間と、歌より長い時間は捨てる。いちばん多く残る並びをえらぶ */
 function sane(rows, len) {
   const c = rows.filter(x => { if (x[0] == null || x[0] >= len) x[0] = null; return x[0] != null; }), best = c.map(() => 1), from = c.map(() => -1);
