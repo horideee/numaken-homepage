@@ -11,7 +11,7 @@
  function nozoki(){
   var box=el.querySelector("#nkNozoki");if(!box)return;
   function j(u){return fetch(u).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();});}
-  var js=new Promise(function(ok,ng){var s=document.createElement("script");s.src=base+"nozoki/nozoki.js?v=1";s.onload=ok;s.onerror=ng;document.head.appendChild(s);});
+  var js=new Promise(function(ok,ng){var s=document.createElement("script");s.src=base+"nozoki/nozoki.js?v=2";s.onload=ok;s.onerror=ng;document.head.appendChild(s);});
   Promise.all([
    fetch(base+"nozoki/nozoki.css?v=1").then(function(r){if(!r.ok)throw new Error(r.status);return r.text();}),
    j(base+"nozoki/nozoki.json?v="+Date.now()),
