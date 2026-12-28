@@ -22,6 +22,19 @@
    a[1].ima=a[2];window.NumakenNozoki.mount(box,a[1]);
   }).catch(function(e){console.error(e);});
  }
+ // 歌詞（kashi/）。読めなくても、ほかの表示には影響しない
+ function kashi(){
+  var box=el.querySelector("#nkKashi");if(!box)return;
+  var js=new Promise(function(ok,ng){var s=document.createElement("script");s.src=base+"kashi/kashi.js?v=1";s.onload=ok;s.onerror=ng;document.head.appendChild(s);});
+  Promise.all([
+   fetch(base+"kashi/kashi.css?v=1").then(function(r){if(!r.ok)throw new Error(r.status);return r.text();}),
+   fetch(base+"kashi/kashi.json?v="+Date.now()).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}),
+   js
+  ]).then(function(a){
+   var st=document.createElement("style");st.textContent=a[0];document.head.appendChild(st);
+   window.NumakenKashi.mount(box,a[1]);
+  }).catch(function(e){console.error(e);});
+ }
  Promise.all([
   fetch(base+"top.css?v="+Date.now()).then(function(r){if(!r.ok)throw new Error(r.status);return r.text();}),
   fetch(base+"top-content.html?v="+Date.now()).then(function(r){if(!r.ok)throw new Error(r.status);return r.text();}),
@@ -37,6 +50,7 @@
    return '<div class="row"><div class="date"><span class="md">'+esc(l.md)+'</span><small>'+esc(l.yearWeekday)+'</small></div><div class="what">'+esc(l.title)+'<span>'+lines+'</span><a class="nkReserve" href="'+esc(reserveUrl(l))+'" target="_blank" rel="noopener" aria-label="'+esc(l.md+" "+l.title)+'を予約する">予約する</a></div>'+flyer+'</div>';
   }).join("");
   nozoki();
+  kashi();
   // 写真の切り替え
   var imgs=el.querySelectorAll("#nkStage img"),num=el.querySelector("#nkNum"),i=0;
   function go(d){imgs[i].className="";i=(i+d+imgs.length)%imgs.length;imgs[i].className="on";num.textContent="0"+(i+1)+" / 0"+imgs.length;}
