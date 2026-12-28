@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>声</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;background:#fff;color:#222;font:15px/1.4 -apple-system,"Hiragino Sans","Yu Gothic",sans-serif}
+.card{height:100vh;border:1px solid #ccc;border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;justify-content:space-between}
+h1{margin:0;font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row{display:flex;align-items:center;gap:12px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;padding:0}
+button:focus-visible,input:focus-visible{outline:2px solid #2f6fe0;outline-offset:2px}
+#play{flex:none;width:46px;height:46px;border-radius:50%;background:#222;color:#fff;display:grid;place-items:center}
+#play svg{width:20px;height:20px;fill:currentColor}
+#bar{flex:1;min-width:0;height:28px;margin:0;accent-color:#222}
+#time{flex:none;font-size:13px;font-variant-numeric:tabular-nums;color:#555}
+#sp{gap:6px;font-size:13px}
+#sp button{flex:1;max-width:64px;height:32px;border-radius:16px;background:#f0f0f0;font-size:13px}
+#sp button[aria-pressed=true]{background:#222;color:#fff}
+#sp span{color:#555;flex:none}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1 id="t" hidden></h1>
+  <div class="row">
+    <button id="play" type="button" aria-label="再生"><svg viewBox="0 0 20 20" aria-hidden="true"><path id="ic" d="M5 2l13 8-13 8z"/></svg></button>
+    <input id="bar" type="range" min="0" max="1000" value="0" aria-label="再生の位置">
+    <span id="time">0:00</span>
+  </div>
+  <div class="row" id="sp" role="group" aria-label="再生の速さ"><span>速さ</span></div>
+</div>
+<script>
+{
+  const $ = i => document.getElementById(i), q = new URLSearchParams(location.search), k = q.get('k') || '', a = new Audio();
+  const f = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  const title = (q.get('t') || '').trim(); if (title) { $('t').textContent = title; $('t').title = title; $('t').hidden = false; document.title = title; }
+  let drag = false, tries = 0;
+  const show = () => { const d = a.duration; if (!isFinite(d)) return; if (!drag) $('bar').value = a.currentTime / d * 1000; $('time').textContent = `${f(a.currentTime)} / ${f(d)}`; };
+  const icon = () => { $('ic').setAttribute('d', a.paused ? 'M5 2l13 8-13 8z' : 'M4 2h4v16H4zM12 2h4v16h-4z'); $('play').setAttribute('aria-label', a.paused ? '再生' : '止める'); };
+  for (const e of ['timeupdate', 'loadedmetadata', 'durationchange', 'seeked']) a.addEventListener(e, show);
+  for (const e of ['play', 'pause', 'ended']) a.addEventListener(e, icon);
+  // 送ったばかりの声は、置かれるまで1、2分かかる
+  a.addEventListener('error', () => { if (tries++ < 12) { $('time').textContent = '準備中'; setTimeout(() => { a.src = `${k}?${tries}`; }, 15000); } else $('time').textContent = '鳴りません'; });
+  // ほかの声を鳴らしたら、こちらは止まる
+  const ch = 'BroadcastChannel' in window ? new BroadcastChannel('koe') : null, me = Math.random();
+  if (ch) ch.onmessage = e => { if (e.data !== me) a.pause(); };
+  $('play').onclick = () => { if (a.paused) { if (ch) ch.postMessage(me); a.play().catch(() => {}); } else a.pause(); };
+  $('bar').oninput = () => { drag = true; if (isFinite(a.duration)) $('time').textContent = `${f($('bar').value / 1000 * a.duration)} / ${f(a.duration)}`; };
+  $('bar').onchange = () => { drag = false; if (isFinite(a.duration)) a.currentTime = $('bar').value / 1000 * a.duration; };
+  const speed = v => { a.defaultPlaybackRate = a.playbackRate = v; for (const b of $('sp').querySelectorAll('button')) b.setAttribute('aria-pressed', +b.dataset.v === v); };
+  if (q.get('s')) $('sp').hidden = true; // 歌は速さを変えない
+  else {
+    for (const v of [0.8, 1, 1.25, 1.5, 2]) { const b = document.createElement('button'); b.type = 'button'; b.dataset.v = v; b.textContent = v + '倍'; b.onclick = () => speed(v); $('sp').append(b); }
+    speed(1);
+  }
+  if (/^[0-9a-f]{16}\.(mp3|m4a|webm)$/.test(k)) { a.preload = 'metadata'; a.src = k; } else $('time').textContent = '鳴りません';
+}
+</script>
+</body>
+</html>

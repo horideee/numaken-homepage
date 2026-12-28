@@ -69,15 +69,33 @@ async function call(action, data) {
 }
 
 /* ---------- 声の部品 ---------- */
-function widget({ id, html, src }) {
+const KOE = 'https://horideee.github.io/numaken-homepage/koe/';
+/* id：この端末で録ったばかりの声。file：もう置いてある声。html：よその音声（中身を変えずに持っておく） */
+function widget({ id, file, html, src, title = '', song }) {
   const w = document.createElement('span');
   w.className = 'koe'; w.contentEditable = 'false';
-  if (id) w.dataset.koe = id; else w.dataset.html = html;
+  if (id) w.dataset.koe = id; else if (file) w.dataset.file = file; else w.dataset.html = html;
+  if (song) w.dataset.song = '1';
   const a = document.createElement('audio');
-  a.controls = true; a.preload = 'metadata'; a.src = src;
+  a.controls = true; a.preload = 'metadata'; a.src = src || KOE + file;
   const mk = (t, c) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.className = c; return b; };
+  if (!html) {
+    const n = document.createElement('input');
+    n.type = 'text'; n.placeholder = '声の題名'; n.setAttribute('aria-label', '声の題名'); n.value = w.dataset.title = title; n.enterKeyHint = 'done';
+    n.oninput = () => { w.dataset.title = n.value; };
+    n.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); n.blur(); } };
+    w.append(n);
+  }
   w.append(a, mk('移動', 'mv'), mk('消す', 'del'));
   return w;
+}
+/* 日記に出す再生の形。見た目は koe/p.html を直せば、前の日記も全部変わる */
+function player(w, file) {
+  const f = document.createElement('iframe'), t = (w.dataset.title || '').trim(), song = w.dataset.song;
+  f.setAttribute('src', `${KOE}p.html?k=${file}${t ? '&t=' + encodeURIComponent(t) : ''}${song ? '&s=1' : ''}`);
+  f.setAttribute('title', t || '声');
+  f.setAttribute('style', `display:block;width:100%;max-width:480px;height:${70 + (t ? 28 : 0) + (song ? 0 : 40)}px;border:0;margin:8px 0`);
+  return f;
 }
 ed.addEventListener('click', async e => {
   const b = e.target.closest('.del');
@@ -131,8 +149,14 @@ async function show(html) {
   for (const w of t.querySelectorAll('.koe')) {
     if (w.dataset.koe) {
       const k = await get('koe', w.dataset.koe);
-      if (k) w.replaceWith(widget({ id: w.dataset.koe, src: URL.createObjectURL(new Blob([k.buf], { type: k.type })) })); else w.remove();
-    } else if (w.dataset.html) w.replaceWith(new DOMParser().parseFromString(w.dataset.html, 'text/html').body.firstChild);
+      if (k) w.replaceWith(widget({ id: w.dataset.koe, title: w.dataset.title, song: w.dataset.song, src: URL.createObjectURL(new Blob([k.buf], { type: k.type })) })); else w.remove();
+    } else if (w.dataset.file) w.replaceWith(widget({ file: w.dataset.file, title: w.dataset.title, song: w.dataset.song }));
+    else if (w.dataset.html) w.replaceWith(new DOMParser().parseFromString(w.dataset.html, 'text/html').body.firstChild);
+  }
+  for (const f of t.querySelectorAll('iframe[src], audio[src]')) {
+    const src = f.getAttribute('src'); if (f.closest('.koe') || !src.startsWith(KOE)) continue;
+    const u = new URL(src), file = f.tagName === 'IFRAME' ? u.searchParams.get('k') || '' : u.pathname.split('/').pop();
+    if (/^[0-9a-f]{16}\.\w+$/.test(file)) f.replaceWith(widget({ file, title: u.searchParams.get('t') || '', song: u.searchParams.get('s') }));
   }
   for (const a of t.querySelectorAll('audio[src]')) if (!a.closest('.koe')) a.replaceWith(widget({ html: a.outerHTML, src: a.getAttribute('src') }));
   ed.replaceChildren(...t.childNodes);
@@ -144,13 +168,9 @@ function output(urls) {
   const c = ed.cloneNode(true);
   for (const w of c.querySelectorAll('.koe')) {
     const t = document.createElement('template');
-    if (w.dataset.koe) {
-      const a = document.createElement('audio');
-      a.setAttribute('controls', ''); a.setAttribute('preload', 'metadata');
-      a.setAttribute('style', 'display:block;width:100%;max-width:420px;margin:8px 0');
-      a.setAttribute('src', urls[w.dataset.koe]);
-      t.content.append(a);
-    } else t.innerHTML = w.dataset.html;
+    if (w.dataset.koe) t.content.append(player(w, urls[w.dataset.koe].split('/').pop()));
+    else if (w.dataset.file) t.content.append(player(w, w.dataset.file));
+    else t.innerHTML = w.dataset.html;
     w.replaceWith(t.content);
   }
   for (const [from, to] of [['b', 'strong'], ['i', 'em']]) for (const x of c.querySelectorAll(from + ':not([class])')) { const y = document.createElement(to); y.append(...x.childNodes); x.replaceWith(y); }
@@ -223,6 +243,7 @@ $('b-q').addEventListener('click', () => deco(() => { // もう一度押すと�
   } else cmd('formatBlock', 'blockquote');
 }));
 ed.addEventListener('paste', e => { // 貼りつけは文字だけ
+  if (e.target.tagName === 'INPUT') return;
   e.preventDefault(); document.execCommand('insertText', false, e.clipboardData.getData('text/plain'));
 });
 
@@ -266,20 +287,22 @@ async function done() {
   const r = rec; if (!r || r.closed) return; r.closed = true;
   clearInterval(r.timer); r.stream.getTracks().forEach(t => { t.onended = null; t.stop(); });
   if (r.wake) r.wake.release().catch(() => {});
+  let got = false;
   try {
     if (r.keep !== false && r.chunks.length) {
+      got = true;
       const id = newId(), raw = new Blob(r.chunks, { type: r.m.mimeType });
       const type = raw.type.split(';')[0] || 'audio/mp4';
       await put('koe', id, { buf: await raw.arrayBuffer(), type }); // まず元の声を残してから
       state('声を整えています');
       const mp3 = await toMp3(raw, r.song).catch(() => null);
       if (mp3) await put('koe', id, { buf: await mp3.arrayBuffer(), type: 'audio/mpeg' });
-      paste(widget({ id, src: URL.createObjectURL(mp3 || raw) }));
+      paste(widget({ id, song: r.song, src: URL.createObjectURL(mp3 || raw) }));
     }
   } catch { ask('声を残せませんでした。端末の空きを見てください。', { no: '' }); }
   finally {
     rec = null; state(''); ed.contentEditable = 'true'; titleEl.readOnly = false;
-    $('tools').hidden = false; $('recbar').hidden = true; lock(false); await save();
+    $('tools').hidden = false; $('recbar').hidden = true; lock(false); await save(got);
   }
 }
 function lock(on) { for (const i of ['b-list', 'b-draft', 'b-pub']) $(i).disabled = on; }
