@@ -24,6 +24,12 @@ p{margin:0 0 .8em;white-space:pre-line}
     ps = JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text());
   } catch (e) { m.textContent = 'この文字は表示できませんでした。'; return; }
   // ps = [[ [はじまる秒 または null, 文], … ], …段落]
+  // 時間のぬけた行は、前後の行のあいだを字の数で割りふる
+  const all = ps.flat(), size = (a, b) => all.slice(a, b).reduce((n, x) => n + Math.max(1, x[1].trim().length), 0);
+  for (let i = 0, e; i < all.length; i = e) {
+    for (e = i + 1; e < all.length && all[e][0] == null;) e++;
+    if (e < all.length && all[i][0] != null) for (let k = i + 1; k < e; k++) all[k][0] = all[i][0] + (all[e][0] - all[i][0]) * size(i, k) / size(i, e);
+  }
   const ts = [], bc = 'BroadcastChannel' in window ? new BroadcastChannel('moji') : null;
   for (const p of ps) {
     const e = document.createElement('p');

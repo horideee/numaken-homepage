@@ -148,7 +148,7 @@ ed.addEventListener('click', async e => {
       if (v === 'both' || v === 'only') { into = v; break; }
       if (v !== 'gem') break;
       try {
-        if (text) { const x = carry(old, lines(text)); if (await timeSong(x, ...await sound(), len())) { old = x; break; } }
+        if (text) { const x = carry(old, lines(text), len()); if (await timeSong(x, ...await sound(), len())) { old = x; break; } }
         else { const x = song ? await hearSong(...await sound(), len()) : await hear(...await sound()); if (x) { old = x; text = plain(x); } }
       } catch (e) { if (!e.told) throw e; if (!e.halted) await ask(e.message, { no: '' }); }
       state('');
@@ -166,7 +166,7 @@ ed.addEventListener('click', async e => {
     if (!text) setMoji(w, '');
     else if (song) {
       const got = timed(text, len()); // [00:12] のついた詩なら、時間に直してはずす
-      setMoji(w, await pack(got || carry(old, lines(text))));
+      setMoji(w, await pack(got || carry(old, lines(text), len())));
     } else {
       state('声と文字を合わせています');
       if (!w.dataset.song) ps = await fit(text, (await sound())[0]).catch(() => null); // まわりの音には時間をつけない
@@ -211,15 +211,23 @@ function timed(text, len) {
   ps.forEach(p => p.forEach((x, i) => { if (i < p.length - 1) x[1] += '\n'; }));
   sane(rows, len); return ps;
 }
-/* 詩を直しても、変わっていない行の時間は残す。くり返しの行があるので、順番ごと見くらべる */
-function carry(old, ps) {
-  const a = old.flat(), b = ps.flat(), same = (i, j) => a[i][1].trim() === b[j].trim();
-  const L = Array.from({ length: a.length + 1 }, () => new Uint16Array(b.length + 1));
-  for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) L[i][j] = same(i, j) ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
-  if (a.length === b.length && a.some(x => x[0] != null)) { let q = 0; return ps.map(p => p.map(x => [a[q++][0], x])); } // 言葉を直しただけ
+/* 詩を直しても、時間は残す。変わっていない行を目印にして、直した行は、もとの行の時間をつぐ。くり返しの行があるので、順番ごと見くらべる */
+function carry(old, ps, len = 3600) {
+  const a = old.flat(), b = ps.flat(), n = a.length, m = b.length, same = (i, j) => a[i][1].trim() === b[j].trim();
+  const L = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = same(i, j) ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
   const t = b.map(() => null);
-  for (let i = 0, j = 0; i < a.length && j < b.length;) if (same(i, j)) t[j++] = a[i++][0]; else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++;
-  let q = 0; return ps.map(p => p.map(x => [t[q++], x]));
+  if (n === m && b.filter((x, i) => same(i, i)).length === L[0][0]) a.forEach((x, i) => { t[i] = x[0]; }); // 言葉を直しただけ
+  else for (let i = 0, j = 0, i0 = 0, j0 = 0; ;) {
+    const end = i >= n || j >= m;
+    if (end || same(i, j)) { // 目印と目印のあいだ。行の数がおなじなら一行ずつ、ちがえば頭の行だけつぐ
+      const i1 = end ? n : i, j1 = end ? m : j;
+      if (i1 > i0) for (let k = j0; k < (i1 - i0 === j1 - j0 ? j1 : Math.min(j1, j0 + 1)); k++) t[k] = a[i0 + k - j0][0];
+      if (end) break;
+      t[j++] = a[i++][0]; i0 = i; j0 = j;
+    } else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++;
+  }
+  let q = 0; const out = ps.map(p => p.map(x => [t[q++], x])); spread(out.flat(), true); out.flat().forEach(x => { if (x[0] > len - .5) x[0] = Math.max(0, len - .5); }); return out;
 }
 /* ---------- Gemini（鍵は本人のもの。この端末の中だけに置き、Googleにしか送らない） ---------- */
 const GEM = 'https://generativelanguage.googleapis.com/v1beta/models/', MODELS = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite'], WAIT = [4, 10];
@@ -434,15 +442,20 @@ function sane(rows, len) {
   c.forEach((x, i) => { for (let j = 0; j < i; j++) if (c[j][0] < x[0] && best[j] + 1 > best[i]) { best[i] = best[j] + 1; from[i] = j; } if (end < 0 || best[i] > best[end]) end = i; });
   const keep = new Set(); for (; end >= 0; end = from[end]) keep.add(c[end]);
   c.forEach(x => { if (!keep.has(x)) x[0] = null; });
-  // 前後の行がわかっていれば、あいだの行は字の長さで割りふる
-  for (let i = 1; i < rows.length; i++) if (rows[i][0] == null) {
-    let e = i; while (e < rows.length && rows[e][0] == null) e++;
-    if (e < rows.length && rows[i - 1][0] != null) {
-      const w = rows.slice(i - 1, e).map(x => weight(x[1])), W = w.reduce((x, y) => x + y, 0), a = rows[i - 1][0], d = rows[e][0] - a;
-      let q = 0; for (let k = i; k < e; k++) { q += w[k - i]; rows[k][0] = Math.round((a + d * q / W) * 10) / 10; }
-    }
-    i = e;
+  spread(rows);
+}
+/* 前後の行の時間がわかっていれば、あいだの行は字の長さで割りふる。ends なら、頭と終わりの行も、ほかの行の速さから見当をつける */
+function spread(rows, ends) {
+  const at = rows.flatMap((x, i) => x[0] == null ? [] : [i]), sum = (a, b) => rows.slice(a, b).reduce((w, x) => w + weight(x[1]), 0), r = t => Math.round(t * 10) / 10;
+  if (!at.length) return;
+  const f = at[0], z = at[at.length - 1], pace = z > f ? (rows[z][0] - rows[f][0]) / sum(f, z) : .3;
+  for (let n = 1; n < at.length; n++) {
+    const i = at[n - 1], e = at[n], a = rows[i][0], d = rows[e][0] - a, W = sum(i, e);
+    for (let k = i + 1; k < e; k++) rows[k][0] = r(a + d * sum(i, k) / W);
   }
+  if (!ends) return;
+  for (let k = f - 1; k >= 0; k--) rows[k][0] = r(Math.max(0, rows[f][0] - pace * sum(k, f)));
+  for (let k = z + 1; k < rows.length; k++) rows[k][0] = r(rows[z][0] + pace * sum(z, k));
 }
 /* 文を短く切って、声の切れ目に合わせる。声の長さと文の長さがいちばん釣り合う切り方を選ぶ */
 function phrases(p) {
