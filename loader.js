@@ -35,6 +35,19 @@
    window.NumakenKashi.mount(box,a[1]);
   }).catch(function(e){console.error(e);});
  }
+ // ライブ録音（music/）。読めなくても、ほかの表示には影響しない
+ function music(){
+  var box=el.querySelector("#nkPlayer");if(!box)return;
+  var js=new Promise(function(ok,ng){var s=document.createElement("script");s.src=base+"music/player.js?v=1";s.onload=ok;s.onerror=ng;document.head.appendChild(s);});
+  Promise.all([
+   fetch(base+"music/player.css?v=1").then(function(r){if(!r.ok)throw new Error(r.status);return r.text();}),
+   fetch(base+"music/music.json?v="+Date.now()).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}),
+   js
+  ]).then(function(a){
+   var st=document.createElement("style");st.textContent=a[0];document.head.appendChild(st);
+   window.NumakenPlayer.mount(box,a[1],{base:base,few:5,button:el.querySelector("#nkListen")});
+  }).catch(function(e){console.error(e);});
+ }
  Promise.all([
   fetch(base+"top.css?v="+Date.now()).then(function(r){if(!r.ok)throw new Error(r.status);return r.text();}),
   fetch(base+"top-content.html?v="+Date.now()).then(function(r){if(!r.ok)throw new Error(r.status);return r.text();}),
@@ -51,6 +64,7 @@
   }).join("");
   nozoki();
   kashi();
+  music();
   // 写真の切り替え
   var imgs=el.querySelectorAll("#nkStage img"),num=el.querySelector("#nkNum"),i=0;
   function go(d){imgs[i].className="";i=(i+d+imgs.length)%imgs.length;imgs[i].className="on";num.textContent="0"+(i+1)+" / 0"+imgs.length;}
