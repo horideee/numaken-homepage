@@ -1,0 +1,362 @@
+'use strict';
+const $ = id => document.getElementById(id);
+const ed = $('ed'), titleEl = $('title');
+const MAX_SEC = 600;                       // 一本の録音は10分まで
+let doc = null;                            // いま書いている日記 {id, edit, base, draft, title, html}
+let caret = null, rec = null, busy = false;
+
+/* ---------- この端末への保存 ---------- */
+const dbp = new Promise((ok, ng) => {
+  const r = indexedDB.open('kaku', 1);
+  r.onupgradeneeded = () => { r.result.createObjectStore('kv'); r.result.createObjectStore('koe'); };
+  r.onsuccess = () => ok(r.result); r.onerror = () => ng(r.error);
+});
+async function store(name, mode, f) {
+  const t = (await dbp).transaction(name, mode), q = f(t.objectStore(name));
+  return new Promise((ok, ng) => { t.oncomplete = () => ok(q && q.result); t.onerror = t.onabort = () => ng(t.error); });
+}
+const get = (s, k) => store(s, 'readonly', o => o.get(k));
+const put = (s, k, v) => store(s, 'readwrite', o => o.put(v, k));
+
+const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, '0')).join('');
+const state = s => { $('state').textContent = s || ''; };
+const p2 = n => String(n).padStart(2, '0');
+
+/* ---------- 窓 ---------- */
+function ask(msg, { yes = 'OK', no = 'もどる', body = null } = {}) {
+  return new Promise(ok => {
+    const d = $('dlg');
+    $('dlg-msg').textContent = msg;
+    $('dlg-body').replaceChildren(...(body || []));
+    $('dlg-yes').textContent = yes; $('dlg-yes').hidden = !yes;
+    $('dlg-no').textContent = no; $('dlg-no').hidden = !no;
+    const end = v => { d.oncancel = null; if (d.open) d.close(); ok(v); };
+    $('dlg-yes').onclick = () => end(true);
+    $('dlg-no').onclick = () => end(false);
+    d.oncancel = e => { e.preventDefault(); end(false); };
+    d.pick = end;
+    if (d.open) d.close();
+    d.showModal();
+  });
+}
+
+/* ---------- 中継役との話 ---------- */
+async function settings(force) {
+  let s = await get('kv', 'settings');
+  if (s && !force) return s;
+  const mk = (t, id, v) => { const l = document.createElement('label'), i = document.createElement('input'); l.textContent = t; i.id = id; i.value = v || ''; i.autocapitalize = 'off'; i.autocomplete = 'off'; i.spellcheck = false; l.append(i); return l; };
+  const ok = await ask('最初の一回だけの設定です。', { yes: '保存', body: [mk('中継役のアドレス', 's-url', s && s.url), mk('合言葉', 's-pass', s && s.pass)] });
+  if (!ok) return null;
+  s = { url: $('s-url').value.trim(), pass: $('s-pass').value.trim() };
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(s.url) && !/^\/[\w-]+$/.test(s.url)) { await ask('アドレスは https://script.google.com/ で始まり /exec で終わるものを貼ってください。', { no: '' }); return settings(true); }
+  await put('kv', 'settings', s);
+  return s;
+}
+async function call(action, data) {
+  const s = await settings();
+  if (!s) throw new Error('設定がまだです。');
+  let r;
+  try {
+    // text/plain にすると、Googleの中継役へそのまま届く
+    r = await fetch(s.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ ...data, action, pass: s.pass }) });
+    r = await r.json();
+  } catch { throw new Error('つながりませんでした。書いたものと録音は、この端末に残っています。'); }
+  if (!r.ok) {
+    if (r.code === 'pass') { await store('kv', 'readwrite', o => o.delete('settings')); }
+    throw new Error(r.error || 'うまくいきませんでした。');
+  }
+  return r;
+}
+
+/* ---------- 声の部品 ---------- */
+function widget({ id, html, src }) {
+  const w = document.createElement('span');
+  w.className = 'koe'; w.contentEditable = 'false';
+  if (id) w.dataset.koe = id; else w.dataset.html = html;
+  const a = document.createElement('audio');
+  a.controls = true; a.preload = 'metadata'; a.src = src;
+  const b = document.createElement('button');
+  b.type = 'button'; b.textContent = '消す'; b.className = 'del';
+  w.append(a, b);
+  return w;
+}
+ed.addEventListener('click', async e => {
+  const b = e.target.closest('.del');
+  if (!b || rec || busy) return;
+  if (await ask('この声を消しますか。', { yes: '消す' })) { b.closest('.koe').remove(); save(); }
+});
+
+/* はてなから来た、またはこの端末に残していた本文を、書ける形にする */
+async function show(html) {
+  const t = new DOMParser().parseFromString(html, 'text/html').body;
+  for (const w of t.querySelectorAll('.koe')) {
+    if (w.dataset.koe) {
+      const k = await get('koe', w.dataset.koe);
+      if (k) w.replaceWith(widget({ id: w.dataset.koe, src: URL.createObjectURL(new Blob([k.buf], { type: k.type })) })); else w.remove();
+    } else if (w.dataset.html) w.replaceWith(new DOMParser().parseFromString(w.dataset.html, 'text/html').body.firstChild);
+  }
+  for (const a of t.querySelectorAll('audio[src]')) if (!a.closest('.koe')) a.replaceWith(widget({ html: a.outerHTML, src: a.getAttribute('src') }));
+  ed.replaceChildren(...t.childNodes);
+  caret = null;
+}
+const empty = n => !n.textContent.trim() && !n.querySelector('img,audio,iframe,video,.koe,hr,embed,object');
+/* はてなへ送る形にする。urls は {録音のid: 公開アドレス} */
+function output(urls) {
+  const c = ed.cloneNode(true);
+  for (const w of c.querySelectorAll('.koe')) {
+    const t = document.createElement('template');
+    if (w.dataset.koe) {
+      const a = document.createElement('audio');
+      a.setAttribute('controls', ''); a.setAttribute('preload', 'metadata');
+      a.setAttribute('style', 'display:block;width:100%;max-width:420px;margin:8px 0');
+      a.setAttribute('src', urls[w.dataset.koe]);
+      t.content.append(a);
+    } else t.innerHTML = w.dataset.html;
+    w.replaceWith(t.content);
+  }
+  for (const [from, to] of [['b', 'strong'], ['i', 'em']]) for (const x of c.querySelectorAll(from + ':not([class])')) { const y = document.createElement(to); y.append(...x.childNodes); x.replaceWith(y); }
+  // 末尾に残った空の行だけ落とす
+  for (let l; (l = c.lastElementChild) && l === c.lastChild && /^(P|UL|OL|DIV)$/.test(l.tagName);) {
+    if (empty(l)) { l.remove(); continue; }
+    const li = /^[UO]L$/.test(l.tagName) && l.lastElementChild;
+    if (li && li.tagName === 'LI' && empty(li)) { li.remove(); continue; }
+    break;
+  }
+  return c.innerHTML;
+}
+
+/* ---------- 書く ---------- */
+let saving = Promise.resolve();
+function save(mine = true) { // mine: 本人が書いた、録ったとき
+  clearTimeout(tm); if (!doc) return saving;
+  doc.title = titleEl.value; doc.html = ed.innerHTML; if (mine) doc.touched = true;
+  const copy = { ...doc };
+  return saving = saving.then(() => put('kv', 'doc', copy)).catch(() => state('この端末に保存できていません'));
+}
+let tm; const later = () => { clearTimeout(tm); tm = setTimeout(() => save(), 400); };
+ed.addEventListener('input', later); titleEl.addEventListener('input', later);
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (rec) finish(true); save(false); } });
+
+document.addEventListener('selectionchange', () => {
+  const s = getSelection();
+  if (!rec && s.rangeCount && ed.contains(s.getRangeAt(0).startContainer)) caret = s.getRangeAt(0).cloneRange();
+});
+function setCaret(n, end) {
+  const r = document.createRange(); r.selectNodeContents(n); r.collapse(!end);
+  const s = getSelection(); s.removeAllRanges(); s.addRange(r); caret = r.cloneRange();
+}
+// 道具のボタンで、書いている場所とキーボードを失わないように
+for (const b of document.querySelectorAll('#tools button')) b.addEventListener('pointerdown', e => e.preventDefault());
+
+function block(n) { while (n && n.parentNode !== ed) n = n.parentNode; return n; }
+const newLi = () => { const u = document.createElement('ul'), l = document.createElement('li'); l.append(document.createElement('br')); u.append(l); return u; };
+/* いつもの▼時刻と同じ見出しの付け方をまねる */
+let headHtml = null;
+function timeHead() {
+  const d = new Date(), text = `▼${d.getHours()}:${p2(d.getMinutes())}`;
+  const like = [...ed.children].reverse().find(e => /^▼\s*\d/.test(e.textContent) && !/^[UO]L$/.test(e.tagName));
+  const html = like ? like.outerHTML : headHtml;
+  if (html) {
+    const n = new DOMParser().parseFromString(html, 'text/html').body.firstElementChild;
+    let x = n; while (x.firstElementChild && x.textContent === x.firstElementChild.textContent) x = x.firstElementChild;
+    x.textContent = text; n.removeAttribute('id'); return n;
+  }
+  const h = document.createElement('p'), b = document.createElement('strong'); b.textContent = text; h.append(b); return h; // 本人の書き方：太字の一行
+}
+$('b-time').addEventListener('click', () => {
+  const h = timeHead(), u = newLi(), at = caret && block(caret.endContainer);
+  if (at) at.after(h, u); else ed.append(h, u);
+  if (at && empty(at)) at.remove();
+  ed.focus(); setCaret(u.firstChild); h.scrollIntoView({ block: 'nearest' }); save();
+});
+function deco(f) { ed.focus(); if (caret) { const s = getSelection(); s.removeAllRanges(); s.addRange(caret); } f(); save(); }
+const cmd = (c, v) => document.execCommand(c, false, v);
+$('b-li').addEventListener('click', () => deco(() => cmd('insertUnorderedList')));
+$('b-b').addEventListener('click', () => deco(() => cmd('bold')));
+$('b-i').addEventListener('click', () => deco(() => cmd('italic')));
+$('b-q').addEventListener('click', () => deco(() => { // もう一度押すと引用をほどく
+  const n = caret && caret.startContainer, q = n && (n.closest ? n : n.parentNode).closest('blockquote');
+  if (q && ed.contains(q)) {
+    const last = q.lastChild;
+    if ([...q.childNodes].some(x => x.nodeType === 3 && x.data.trim())) { const p = document.createElement('p'); p.append(...q.childNodes); q.replaceWith(p); setCaret(p, true); }
+    else { q.replaceWith(...q.childNodes); if (last) setCaret(last, true); }
+  } else cmd('formatBlock', 'blockquote');
+}));
+ed.addEventListener('paste', e => { // 貼りつけは文字だけ
+  e.preventDefault(); document.execCommand('insertText', false, e.clipboardData.getData('text/plain'));
+});
+
+/* ---------- 録る ---------- */
+$('b-rec').addEventListener('click', async () => {
+  if (rec || busy) return;
+  busy = true;
+  try {
+    if (!navigator.mediaDevices || !window.MediaRecorder) throw 0;
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const type = ['audio/mp4', 'audio/webm'].find(t => MediaRecorder.isTypeSupported(t)) || '';
+    const m = new MediaRecorder(stream, type ? { mimeType: type } : {});
+    rec = { m, stream, chunks: [], t0: Date.now() };
+    m.ondataavailable = e => { if (e.data.size) rec.chunks.push(e.data); };
+    m.onstop = () => done();
+    stream.getTracks()[0].onended = () => finish(true); // 電話などで切れても、そこまでを残す
+    m.start(1000);
+    ed.contentEditable = 'false'; titleEl.readOnly = true; // 本文は読みながら録れる。録っている間は書きかえない
+    document.activeElement.blur();
+    $('tools').hidden = true; $('recbar').hidden = false; lock(true);
+    const tick = () => { const s = Math.floor((Date.now() - rec.t0) / 1000); $('clock').textContent = `${Math.floor(s / 60)}:${p2(s % 60)}`; if (s >= MAX_SEC) finish(true); };
+    tick(); rec.timer = setInterval(tick, 500);
+    if (navigator.wakeLock) navigator.wakeLock.request('screen').then(w => { if (rec) rec.wake = w; else w.release(); }).catch(() => {});
+  } catch {
+    if (rec) { rec.stream.getTracks().forEach(t => t.stop()); rec = null; }
+    ask('マイクが使えません。iPhoneの設定で、このページのマイクを許可してください。', { no: '' });
+  } finally { busy = false; }
+});
+$('b-stop').addEventListener('click', () => finish(true));
+$('b-cancel').addEventListener('click', async () => {
+  if (rec && await ask('録った声を捨てますか。録音はつづいています。', { yes: '捨てる' })) finish(false);
+});
+function finish(keep) {
+  if (!rec || rec.ending) return;
+  rec.ending = true; rec.keep = keep; clearInterval(rec.timer);
+  if (rec.m.state !== 'inactive') rec.m.stop(); else done();
+}
+async function done() {
+  const r = rec; if (!r || r.closed) return; r.closed = true;
+  clearInterval(r.timer); r.stream.getTracks().forEach(t => { t.onended = null; t.stop(); });
+  if (r.wake) r.wake.release().catch(() => {});
+  try {
+    if (r.keep !== false && r.chunks.length) {
+      const id = newId(), raw = new Blob(r.chunks, { type: r.m.mimeType });
+      const type = raw.type.split(';')[0] || 'audio/mp4';
+      await put('koe', id, { buf: await raw.arrayBuffer(), type }); // まず元の声を残してから
+      state('声を整えています');
+      const mp3 = await toMp3(raw).catch(() => null);
+      if (mp3) await put('koe', id, { buf: await mp3.arrayBuffer(), type: 'audio/mpeg' });
+      paste(widget({ id, src: URL.createObjectURL(mp3 || raw) }));
+    }
+  } catch { ask('声を残せませんでした。端末の空きを見てください。', { no: '' }); }
+  finally {
+    rec = null; state(''); ed.contentEditable = 'true'; titleEl.readOnly = false;
+    $('tools').hidden = false; $('recbar').hidden = true; lock(false); await save();
+  }
+}
+function lock(on) { for (const i of ['b-list', 'b-draft', 'b-pub']) $(i).disabled = on; }
+function paste(w) {
+  const at = caret && ed.contains(caret.endContainer) ? caret.cloneRange() : null;
+  let head = at && at.endContainer !== ed && block(at.endContainer); // ▼時刻や見出しの中には入れず、下に置く
+  if (head && !/^H\d$/.test(head.tagName) && !(head.tagName === 'P' && /^▼\s*\d[\d:：]*\s*$/.test(head.textContent))) head = null;
+  if (!at || at.endContainer === ed || head) {
+    const p = document.createElement('p'); p.append(w);
+    const t = head ? head : at && ed.childNodes[at.endOffset - 1];
+    if (t) t.after(p); else ed.append(p);
+  } else { at.collapse(false); at.insertNode(w); }
+  // すぐ続きを書けるように、最後なら次の行を用意する
+  const li = w.closest('li'), box = li || block(w);
+  if (!textAfter(w, box)) {
+    for (let n = w.nextSibling; n;) { const x = n.nextSibling; if (n.nodeName === 'BR' || !n.textContent) n.remove(); n = x; }
+    if (!box.nextElementSibling) { const n = document.createElement(li ? 'li' : 'p'); n.append(document.createElement('br')); box.after(n); setCaret(n); }
+  }
+  w.scrollIntoView({ block: 'center' });
+}
+function textAfter(w, box) { const r = document.createRange(); r.selectNodeContents(box); r.setStartAfter(w); return r.toString().trim(); }
+
+/* どの端末でも鳴り、長さも正しく出るよう、MP3にする */
+async function toMp3(blob) {
+  const AC = window.AudioContext || window.webkitAudioContext, ac = new AC();
+  let buf; try { buf = await ac.decodeAudioData(await blob.arrayBuffer()); } finally { ac.close(); }
+  const rate = [44100, 48000, 32000].includes(buf.sampleRate) ? buf.sampleRate : 0;
+  if (!rate) return null;
+  const f = buf.getChannelData(0), enc = new lamejs.Mp3Encoder(1, rate, 96), out = [], N = 1152, s = new Int16Array(N);
+  for (let i = 0; i < f.length; i += N) {
+    const n = Math.min(N, f.length - i);
+    for (let j = 0; j < n; j++) s[j] = Math.max(-1, Math.min(1, f[i + j])) * 32767;
+    const b = enc.encodeBuffer(n === N ? s : s.subarray(0, n)); if (b.length) out.push(new Uint8Array(b));
+    if (i % (N * 400) === 0) await new Promise(r => setTimeout(r));
+  }
+  const e = enc.flush(); if (e.length) out.push(new Uint8Array(e));
+  return new Blob(out, { type: 'audio/mpeg' });
+}
+
+/* ---------- 開く、出す ---------- */
+function buttons() {
+  const live = doc.edit && !doc.draft;
+  $('b-draft').hidden = !!live; $('b-pub').textContent = live ? '更新' : '公開';
+}
+async function fresh() {
+  const d = new Date();
+  doc = { id: newId(), edit: null, draft: true };
+  titleEl.value = `${d.getMonth() + 1}月${d.getDate()}日(${'日月火水木金土'[d.getDay()]})`;
+  await show('<p><br></p>'); // 白紙から。▼時刻も中黒も、押したときだけ
+  buttons();
+}
+$('b-list').addEventListener('click', async () => {
+  if (busy || rec) return; busy = true;
+  try {
+    await save(false); state('読んでいます');
+    const r = await call('list', {}); state('');
+    for (const e of r.entries) { // ▼時刻の付け方を覚えておく
+      const h = e.html && [...new DOMParser().parseFromString(e.html, 'text/html').body.children].find(x => /^▼\s*\d/.test(x.textContent) && !/^[UO]L$/.test(x.tagName));
+      if (h) { headHtml = h.outerHTML; await put('kv', 'head', headHtml); break; }
+    }
+    const row = (t, v) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = () => $('dlg').pick(v); return b; };
+    const pick = await ask('どの日記を開きますか。', { yes: '', body: [row('新しい日記', 'new'), ...r.entries.map(e => row(`${e.draft ? '［下書き］' : ''}${e.title || '（題名なし）'}`, e)), row('設定', 'set')] });
+    if (!pick) return;
+    if (pick === 'set') { await settings(true); return; }
+    if (pick !== 'new' && pick.html == null) { await ask('この日記は「見たまま」ではないので、ここでは開けません。', { no: '' }); return; }
+    if (doc.touched && !await ask('いま書いているものは、まだ送っていません。捨てて開きますか。', { yes: '捨てて開く' })) return;
+    if (pick === 'new') await fresh();
+    else { doc = { id: newId(), edit: pick.edit, base: pick.base, draft: pick.draft }; titleEl.value = pick.title; await show(pick.html); buttons(); }
+    await store('koe', 'readwrite', o => o.clear());
+    await save(false);
+  } catch (e) { state(''); await ask(e.message, { no: '' }); }
+  finally { busy = false; }
+});
+
+const b64 = buf => new Promise((ok, ng) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.onerror = ng; r.readAsDataURL(new Blob([buf])); });
+async function send(draft) {
+  if (busy || rec) return; busy = true;
+  try {
+    const ks = [...ed.querySelectorAll('.koe[data-koe]')].map(w => w.dataset.koe);
+    const koe = ks.length ? `\n新しい声${ks.length}本は、だれでも聞ける場所に置かれます。` : '';
+    const live = doc.edit && !doc.draft;
+    if (!await ask((draft ? 'はてなの下書きに入れますか。' : live ? '公開中の日記を更新しますか。' : 'はてなに公開しますか。') + koe, { yes: draft ? '下書きに入れる' : live ? '更新する' : '公開する' })) return;
+    await save(); lock(true); ed.contentEditable = 'false';
+    const urls = {};
+    for (const [i, id] of ks.entries()) {
+      const k = await get('koe', id);
+      if (!k) throw new Error('声が一本、見つかりません。録り直してください。');
+      if (!k.url) {
+        state(`声を送っています ${i + 1}/${ks.length}`);
+        k.url = (await call('koe', { id, type: k.type, data: await b64(k.buf) })).url;
+        await put('koe', id, k);
+      }
+      urls[id] = k.url;
+    }
+    state('日記を送っています');
+    const r = await call('save', { id: doc.id, edit: doc.edit, base: doc.base, title: titleEl.value, html: output(urls), draft });
+    state('');
+    const a = document.createElement('a'); a.href = r.url; a.textContent = draft ? '' : '日記を見る'; a.target = '_blank'; a.rel = 'noopener';
+    await fresh(); await save(false); await store('koe', 'readwrite', o => o.clear());
+    await ask((draft ? '下書きに入れました。はてなアプリの下書きで見られます。' : live ? '更新しました。' : '公開しました。') + (ks.length ? '\n声が鳴るまで、1、2分かかります。' : ''), { no: '', body: draft ? [] : [a] });
+  } catch (e) { state(''); await ask(e.message, { no: '' }); }
+  finally { busy = false; lock(false); ed.contentEditable = 'true'; }
+}
+$('b-draft').addEventListener('click', () => send(true));
+$('b-pub').addEventListener('click', () => send(false));
+
+/* ---------- はじめ ---------- */
+const vv = window.visualViewport;
+if (vv) { // キーボードの上に道具を出す
+  const fit = () => { const a = $('app'); a.style.height = vv.height + 'px'; a.style.top = vv.offsetTop + 'px'; document.body.classList.toggle('kb', window.innerHeight - vv.height > 120); };
+  vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); fit();
+}
+(async () => {
+  document.execCommand('defaultParagraphSeparator', false, 'p'); document.execCommand('styleWithCSS', false, false);
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  headHtml = await get('kv', 'head');
+  const d = await get('kv', 'doc');
+  if (d && (d.touched || d.edit)) { doc = d; titleEl.value = d.title; await show(d.html); buttons(); }
+  else await fresh();
+  document.body.dataset.ready = '1';
+})().catch(() => ask('このブラウザでは書きかけを残せません。Safariのふつうの画面で開いてください。', { no: '' }));

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; media-src https: blob: 'self' data:; frame-src https:; connect-src 'self' https://script.google.com https://script.googleusercontent.com">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="日記">
+<title>日記を書く</title>
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="kaku.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <button id="b-list" type="button">日記一覧</button>
+    <span id="state" role="status"></span>
+    <button id="b-draft" type="button">下書き</button>
+    <button id="b-pub" type="button" class="main">公開</button>
+  </header>
+  <main>
+    <input id="title" type="text" aria-label="題名" autocomplete="off">
+    <div id="ed" contenteditable="true" role="textbox" aria-multiline="true" aria-label="日記の本文"></div>
+  </main>
+  <footer id="tools">
+    <button id="b-time" type="button">▼時刻</button>
+    <button id="b-li" type="button" aria-label="箇条書き">・</button>
+    <button id="b-b" type="button" aria-label="太字"><b>B</b></button>
+    <button id="b-i" type="button" aria-label="斜体"><i>I</i></button>
+    <button id="b-q" type="button">引用</button>
+    <button id="b-rec" type="button" class="rec">● 録音</button>
+  </footer>
+  <footer id="recbar" hidden>
+    <span class="dot"></span><span id="clock">0:00</span>
+    <button id="b-cancel" type="button">やめる</button>
+    <button id="b-stop" type="button" class="rec">■ 止めて貼る</button>
+  </footer>
+</div>
+<dialog id="dlg"><p id="dlg-msg"></p><div id="dlg-body"></div><div class="row"><button id="dlg-no" type="button">もどる</button><button id="dlg-yes" type="button" class="main">OK</button></div></dialog>
+<script src="lame.min.js"></script>
+<script src="kaku.js"></script>
+</body>
+</html>
