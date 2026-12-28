@@ -124,14 +124,14 @@ ed.addEventListener('click', async e => {
   };
   const lines = text => text.split(/\n{2,}/).map(p => p.match(/.+\n?/g) || [p]), len = () => w.querySelector('audio').duration || 3600;
   try {
-    let old = w.dataset.z ? await unpack(w.dataset.z) : [], text = plain(old), ps = null, note = '';
+    let old = w.dataset.z ? await unpack(w.dataset.z) : [], text = plain(old), ps = null, note = '', into = '';
     const mk = (t, id) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; if (id) b.id = id; return b; };
     // 渡す音は先に用意しておく。押してから読みに行くと、iPhoneでは共有の画面が開かない
     let file = null; const ready = sound().then(([buf, type]) => { file = namedFile(buf, type, w.dataset.title); });
     for (;;) {
       const t = document.createElement('textarea'); t.id = 'mj-t'; t.rows = 10; t.placeholder = song ? 'ここに詩を貼る' : 'ここに文字を貼る'; t.setAttribute('aria-label', '声の文字'); t.value = text;
-      const g = mk('', 'mj-g'), e = mk('いつものGeminiへ、音を渡してやる', 'mj-h'), k = mk('「僕」「俺」をひらがなにする'), o = mk('よく使う言葉', 'mj-w'), c = mk('頼み文だけ、もう一度コピー', 'mj-c'), tip = document.createElement('div'); tip.id = 'mj-n'; tip.textContent = note; tip.hidden = c.hidden = !note;
-      const see = () => { const none = !t.value.trim(); g.hidden = e.hidden = !none && !song; g.textContent = none ? 'Geminiで文字にする' : 'Geminiで歌と合わせる'; o.hidden = !none; k.hidden = kana(t.value) === t.value; };
+      const g = mk('', 'mj-g'), e = mk('いつものGeminiへ、音を渡してやる', 'mj-h'), k = mk('「僕」「俺」をひらがなにする'), o = mk('よく使う言葉', 'mj-w'), n1 = mk('本文にも入れる（声も残す）', 'mj-both'), n2 = mk('本文にだけ入れる（声は消す）', 'mj-only'), c = mk('頼み文だけ、もう一度コピー', 'mj-c'), tip = document.createElement('div'); tip.id = 'mj-n'; tip.textContent = note; tip.hidden = c.hidden = !note;
+      const see = () => { const none = !t.value.trim(); g.hidden = e.hidden = !none && !song; g.textContent = none ? 'Geminiで文字にする' : 'Geminiで歌と合わせる'; o.hidden = !none; n1.hidden = n2.hidden = none; k.hidden = kana(t.value) === t.value; };
       const tell = x => { tip.textContent = note = x; tip.hidden = c.hidden = false; };
       const h = await hint(), order = () => song ? orderSong(t.value.trim(), h) : orderTalk(h);
       const copy = () => navigator.clipboard.writeText(order()).then(() => true, () => false);
@@ -139,11 +139,13 @@ ed.addEventListener('click', async e => {
       c.onclick = async () => { c.textContent = await copy() ? 'コピーしました' : 'コピーできませんでした'; };
       e.disabled = !file; ready.then(() => { e.disabled = false; }, () => tell('音を読めませんでした。電波のあるところで、開きなおしてください。'));
       e.onclick = () => handoff(file, order(), tell);
-      g.onclick = () => $('dlg').pick('gem');
-      const v = await ask(song ? '歌の詩。空にして保存すると、消えます。' : '声の文字。空にして保存すると、消えます。', { yes: '保存', body: [g, t, k, e, tip, c, o] });
+      g.onclick = () => $('dlg').pick('gem'); n1.onclick = () => $('dlg').pick('both'); n2.onclick = () => $('dlg').pick('only');
+      const v = await ask(song ? '歌の詩。空にして保存すると、消えます。' : '声の文字。空にして保存すると、消えます。', { yes: '保存', body: [g, t, k, n1, n2, e, tip, c, o] });
       if (!v) return;
       text = t.value.replace(/\r/g, '').trim();
       if (v === 'words') { await editWords(); continue; }
+      if (v === 'only' && !await ask('文を本文に入れて、声は日記から消しますか。声はもとにもどせません。', { yes: '声を消す' })) continue;
+      if (v === 'both' || v === 'only') { into = v; break; }
       if (v !== 'gem') break;
       try {
         if (text) { const x = carry(old, lines(text)); if (await timeSong(x, ...await sound(), len())) { old = x; break; } }
@@ -152,6 +154,15 @@ ed.addEventListener('click', async e => {
       state('');
     }
     text = text.replace(/^```\w*\n|\n?```$/g, '').trim();
+    if (into) { // 文を、声の下のふつうの本文にする
+      const say = ((song && timed(text, len())) || lines(text)).map(p => p.map(x => typeof x === 'string' ? x : x[1]).join(''));
+      caret = document.createRange(); caret.setStart(w, 0); put1(song ? say.flatMap(p => [...p.split('\n').filter(x => x.trim()), '']).slice(0, -1) : say.map(p => p.replace(/\n/g, '').trim()));
+      if (into === 'only') {
+        const box = w.closest('li') || block(w); w.remove();
+        if (empty(box)) box.remove();
+        gaps(); await save(); return;
+      }
+    }
     if (!text) setMoji(w, '');
     else if (song) {
       const got = timed(text, len()); // [00:12] のついた詩なら、時間に直してはずす
@@ -686,30 +697,9 @@ ed.addEventListener('paste', e => { // 貼りつけは文字だけ
 
 /* ---------- 録る ---------- */
 $('b-rec').addEventListener('click', () => start(false));
-/* 声で書く。声の聞きとりは、いつものAI（別の窓）にまかせ、できた文を受けとってカーソルのところに入れる */
-$('b-koe').addEventListener('click', async () => {
-  if (rec || busy || moving) return;
-  busy = true; lock(true); let text = '', gave = false;
-  try {
-    const t = document.createElement('textarea'), row = document.createElement('div'), body = [row, t]; t.id = 'say-t'; t.rows = 9; t.placeholder = 'できた文を、ここに貼る'; t.setAttribute('aria-label', '声で書いた文'); t.value = await get('kv', 'said') || ''; row.className = 'go';
-    t.oninput = () => store('kv', 'readwrite', x => x.put(t.value, 'said')); // 窓を行き来するあいだに読み直されても、消えないように
-    for (const [name, url] of [['Claude', 'https://claude.ai/new'], ['Gemini', 'https://gemini.google.com/app']]) { const a = document.createElement('a'); a.textContent = `${name}をひらく`; a.href = url; a.target = '_blank'; a.rel = 'noopener'; row.append(a); }
-    const v = await get('kv', 'spoken');
-    if (v) { // 前の作りのときに、文字にできずに残った声
-      const b = document.createElement('button'), n = document.createElement('div'), h = await hint(); b.type = 'button'; b.id = 'say-old'; b.textContent = '前にしゃべって残っている声を、Geminiへ渡す'; n.className = 'tip'; n.hidden = true;
-      b.onclick = () => { gave = true; handoff(namedFile(v.buf, v.type, 'しゃべった声'), orderTalk(h), x => { n.textContent = x; n.hidden = false; }); };
-      body.push(b, n);
-    }
-    if (!await ask('別の窓のAIの音声入力でしゃべって、できた文を貼ってください。いまカーソルのあるところに入ります。', { yes: '日記に入れる', body })) return;
-    text = kana(t.value.replace(/\r/g, '')).trim();
-    if (text && v && gave) await store('kv', 'readwrite', x => x.delete('spoken'));
-  } finally { busy = false; lock(false); }
-  if (!text) return;
-  put1(text.split(/\n+/).map(x => x.trim()).filter(Boolean)); await save(); await store('kv', 'readwrite', x => x.delete('said'));
-});
 /* 段落の並びを、カーソルのところに入れる。中黒の中なら、段落ごとに中黒にする */
 function put1(ps) {
-  const mk = (tag, t) => { const e = document.createElement(tag); e.append(t); return e; }, nodes = ps.map(t => document.createTextNode(t));
+  const mk = (tag, t) => { const e = document.createElement(tag); e.append(t.data ? t : document.createElement('br')); return e; }, nodes = ps.map(t => document.createTextNode(t));
   const at = caret && ed.contains(caret.endContainer) && caret.endContainer !== ed ? caret.cloneRange() : null;
   const near = q => { const n = at.endContainer, e = (n.closest ? n : n.parentNode).closest(q); return e && e !== ed && ed.contains(e) ? e : null; };
   const koe = at && near('.koe'), top = at && block(at.endContainer), cell = at && near('li,p,div,h2,h3,h4,h5,h6');
@@ -978,9 +968,13 @@ $('b-list').addEventListener('click', async () => {
       if (h) { headHtml = h.outerHTML; await put('kv', 'head', headHtml); break; }
     }
     const row = (t, v) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = () => $('dlg').pick(v); return b; };
-    const pick = await ask('どの日記を開きますか。', { yes: '', body: [row('新しい日記', 'new'), ...r.entries.map(e => row(`${e.draft ? '［下書き］' : ''}${e.title || '（題名なし）'}`, e)), row('よく使う言葉', 'words'), row('設定', 'set')] });
+    const pick = await ask('どの日記を開きますか。', { yes: '', body: [row('新しい日記', 'new'), ...r.entries.map(e => row(`${e.draft ? '［下書き］' : ''}${e.title || '（題名なし）'}`, e)), ...(await get('kv', 'spoken') ? [row('前にしゃべって残っている声を貼る', 'spoken')] : []), row('よく使う言葉', 'words'), row('設定', 'set')] });
     if (!pick) return;
     if (pick === 'words') { await editWords(); return; }
+    if (pick === 'spoken') { // 「声で書く」があったころの、文字にならなかった声
+      const v = await get('kv', 'spoken'), id = newId(); await put('koe', id, { buf: v.buf, type: v.type });
+      paste(widget({ id, src: URL.createObjectURL(new Blob([v.buf], { type: v.type })) })); await save(); await store('kv', 'readwrite', o => o.delete('spoken')); return;
+    }
     if (pick === 'set') { await settings(true); return; }
     if (pick !== 'new' && pick.html == null) { await ask('この日記は「見たまま」ではないので、ここでは開けません。', { no: '' }); return; }
     if (doc.touched && !await ask('いま書いているものは、まだ送っていません。捨てて開きますか。', { yes: '捨てて開く' })) return;
