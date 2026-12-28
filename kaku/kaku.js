@@ -184,7 +184,11 @@ async function gemini(buf, type, prompt, schema) {
   const key = await gemKey(); if (!key) return null;
   state('Geminiが聞いています。すこし待ってください');
   const data = await new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result.split(',')[1]); f.onerror = no; f.readAsDataURL(new Blob([buf])); });
-  const body = JSON.stringify({ contents: [{ parts: [{ inlineData: { mimeType: /webm|mp4|m4a/.exec(type || '') ? type.split(';')[0] : 'audio/mp3', data } }, { text: prompt }] }], generationConfig: { responseMimeType: 'application/json', responseSchema: schema } });
+  return JSON.parse(await post(key, { contents: [{ parts: [{ inlineData: { mimeType: /webm|mp4|m4a/.exec(type || '') ? type.split(';')[0] : 'audio/mp3', data } }, { text: prompt }] }], generationConfig: { responseMimeType: 'application/json', responseSchema: schema } }, s => { JSON.parse(s); }));
+}
+/* Geminiに頼んで、返ってきた文を返す。check は、使える返事かを見る */
+async function post(key, ask, check = () => {}) {
+  const body = JSON.stringify(ask);
   let r, j;
   // こんでいるときは、ほかの型に頼み、それでもだめなら、すこし待って頼みなおす
   const order = [...MODELS, WAIT[0], ...MODELS, WAIT[1], ...MODELS], skip = new Set();
@@ -205,7 +209,7 @@ async function gemini(buf, type, prompt, schema) {
     throw oops(r.status === 429 ? 'Geminiの無料で使える分を使いきったようです。時間をおいてためしてください。' : r.status >= 500 ? 'Geminiが混んでいて、返事がありませんでした。鍵は合っています。しばらくしてから、もう一度押してください。' : `Geminiがうまく動きませんでした（${r.status}）。`);
   }
   const c = (j.candidates || [])[0], out = c && c.content && (c.content.parts || []).filter(x => !x.thought).map(x => x.text || '').join('');
-  try { if (c.finishReason !== 'STOP') throw 0; return JSON.parse(out); } catch { throw oops('Geminiから文字が返ってきませんでした。もう一度ためしてください。'); }
+  try { if (c.finishReason !== 'STOP') throw 0; check(out); return out; } catch { throw oops('Geminiから文字が返ってきませんでした。もう一度ためしてください。'); }
 }
 const S = (type, more) => ({ type, ...more }), STR = S('STRING'), list = items => S('ARRAY', { items });
 const kana = t => t.replace(/([公下忠従]僕)|僕/g, (m, x) => x || 'ぼく').replace(/俺/g, 'おれ');
@@ -245,6 +249,65 @@ async function dictate(buf, type) {
   const p = (r.paragraphs || []).map(x => kana(String(x)).replace(/\s*\n\s*/g, '').trim()).filter(Boolean); if (!p.length) throw oops('声が聞きとれませんでした。');
   return p;
 }
+/* ---------- 相談：いま書いている日記を読ませて話す。日記には、本人が選んだ本人の言葉しか入れない ---------- */
+async function reading() { // 日記を文字だけにする。声は、題名と文字起こしに
+  const c = ed.cloneNode(true);
+  for (const w of c.querySelectorAll('.koe')) w.replaceWith(`\n［声「${w.dataset.title || '題名なし'}」${w.dataset.z ? '：' + plain(await unpack(w.dataset.z).catch(() => [])) : ''}］\n`);
+  for (const e of c.querySelectorAll('li')) e.prepend('・');
+  for (const e of c.querySelectorAll('li,p,h1,h2,h3,h4,h5,h6,blockquote,div')) e.append('\n');
+  return `${titleEl.value}\n${c.textContent.replace(/\n{3,}/g, '\n\n').trim() || '（まだ何も書いていない）'}`;
+}
+const ASKME = 'この日記を読んで、ぼくに質問して。';
+async function answer(key, msgs) {
+  const sys = `あなたは、ミュージシャン沼田謙二朗の公開日記の相談相手です。いま書いている途中の日記を、下に載せます。
+・日記に書いてあることをよく読み、その人の言葉を短く引いて、具体的に答える。
+・ほめるだけ、励ますだけ、きれいにまとめるだけの返事はしない。弱いところは率直に言い、どう直せるかも言う。
+・質問を頼まれたら、一度に一つだけ聞く。だれが、どこで、何を言ったか、何が見えたか、など、書いてある場面のつづきを思い出せる質問にする。答えが返ってきたら、短く受けて、次の質問を一つ。
+・日記の文を代わりに書くのは、頼まれたときだけ。前向きな結論や教訓をつけ足さない。
+・知らないこと、日記から分からないことは、分からないと言う。作り話をしない。
+・話し言葉で、ふつうは三、四文。記号の飾り（*や#）は使わない。${RULE}${await hint()}
+
+【いま書いている日記】
+${await reading()}`;
+  return kana((await post(key, { systemInstruction: { parts: [{ text: sys }] }, contents: msgs.map(m => ({ role: m.me ? 'user' : 'model', parts: [{ text: m.text }] })) }, s => { if (!s.trim()) throw 0; })).replace(/\*\*/g, '').trim());
+}
+$('b-ai').addEventListener('click', async () => {
+  if (rec || busy || moving) return;
+  busy = true; lock(true); let put = null;
+  try {
+    const key = await gemKey(); if (!key) return;
+    let t = await get('kv', 'talk'); if (!t || t.day !== titleEl.value) t = { day: titleEl.value, msgs: [] }; // 日記ごとに一つ
+    const mk = (tag, c, x) => { const e = document.createElement(tag); if (c) e.className = c; if (x) e.textContent = x; if (tag === 'button') e.type = 'button'; return e; };
+    const log = mk('div', 'log'), box = mk('textarea'), go = mk('button', 'main', '送る'), q = mk('button', '', '質問して'), clear = mk('button', '', 'はじめから'), row = mk('div', 'say');
+    box.id = 'ai-t'; box.rows = 2; box.placeholder = '相談したいこと、質問の答え'; box.setAttribute('aria-label', '相談'); go.id = 'ai-go'; q.id = 'ai-q'; log.setAttribute('role', 'log');
+    row.append(q, clear, go); let wait = false;
+    const draw = why => {
+      log.replaceChildren(...(t.msgs.length ? t.msgs.map(m => {
+        const e = mk('div', m.me ? 'me' : 'ai'), x = mk('div', '', m.text); e.append(x);
+        if (m.me && m.text !== ASKME) { const b = mk('button', 'in', '日記に入れる'); b.onclick = () => { if (!wait) $('dlg').pick({ put: m.text }); }; e.append(b); }
+        return e;
+      }) : [mk('div', 'ai', 'いま書いている日記を読んで答えます。「質問して」を押すと、日記のことを聞きます。日記の文は、Googleへ送られます。')]));
+      if (wait || why) log.append(mk('div', 'ai wait', why || '読んでいます…'));
+      go.disabled = q.disabled = clear.disabled = wait; clear.hidden = !t.msgs.length; log.scrollTop = log.scrollHeight;
+    };
+    const say = async text => {
+      if (wait || !text) return;
+      wait = true; t.msgs.push({ me: true, text }); box.value = ''; draw();
+      let why = '';
+      try { t.msgs.push({ text: await answer(key, t.msgs.slice(-30)) }); await store('kv', 'readwrite', o => o.put(t, 'talk')); }
+      catch (e) { t.msgs.pop(); if (text !== ASKME) box.value = text; why = e.told ? e.message : 'うまくいきませんでした。もう一度ためしてください。'; }
+      wait = false; state(''); draw(why);
+    };
+    go.onclick = () => say(box.value.trim()); q.onclick = () => say(ASKME);
+    box.onkeydown = e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && !e.isComposing) { e.preventDefault(); go.click(); } };
+    clear.onclick = async () => { t.msgs = []; draw(); await store('kv', 'readwrite', o => o.delete('talk')); };
+    draw(); $('dlg').classList.add('sodan');
+    const done = ask('相談', { yes: '', no: 'とじる', body: [log, box, row] }); log.scrollTop = log.scrollHeight;
+    const v = await done; if (v && v.put) put = v.put;
+  } catch { ask('相談をひらけませんでした。', { no: '' }); }
+  finally { $('dlg').classList.remove('sodan'); busy = false; lock(false); state(''); }
+  if (put) { put1(put.split(/\n+/).map(x => x.trim()).filter(Boolean)); await save(); }
+});
 /* 歌：詩を起こす */
 const sec = t => { const m = String(t ?? '').match(/^(?:(\d+):)?(\d+):(\d+(?:\.\d+)?)$/); return m ? (+m[1] || 0) * 3600 + m[2] * 60 + +m[3] : null; };
 async function hearSong(buf, type, len) {
@@ -499,7 +562,7 @@ function setCaret(n, end) {
   const s = getSelection(); s.removeAllRanges(); s.addRange(r); caret = r.cloneRange();
 }
 // 道具のボタンで、書いている場所とキーボードを失わないように
-for (const b of document.querySelectorAll('#tools button, #b-koe')) b.addEventListener('pointerdown', e => e.preventDefault());
+for (const b of document.querySelectorAll('#tools button, #pen button')) b.addEventListener('pointerdown', e => e.preventDefault());
 
 const isHead = e => /^H\d$/.test(e.tagName) || (e.tagName === 'P' && /^▼\s*\d[\d:：]*\s*$/.test(e.textContent));
 function block(n) { while (n && n.parentNode !== ed) n = n.parentNode; return n; }
@@ -561,8 +624,8 @@ $('b-koe').addEventListener('click', async () => { // 声で書く。声は残�
 });
 async function write() { // しゃべった声を文字にして、カーソルのところへ
   const v = await get('kv', 'spoken'); if (!v) return;
-  lock(true); ed.contentEditable = 'false'; titleEl.readOnly = true; for (const b of $('tools').children) b.disabled = true; $('b-koe').disabled = true;
-  const free = () => { state(''); lock(false); ed.contentEditable = 'true'; titleEl.readOnly = false; for (const b of $('tools').children) b.disabled = false; $('b-koe').disabled = false; };
+  lock(true); ed.contentEditable = 'false'; titleEl.readOnly = true; for (const b of $('tools').children) b.disabled = true; $('b-koe').disabled = $('b-ai').disabled = true;
+  const free = () => { state(''); lock(false); ed.contentEditable = 'true'; titleEl.readOnly = false; for (const b of $('tools').children) b.disabled = false; $('b-koe').disabled = $('b-ai').disabled = false; };
   for (;;) {
     let ps = null, why = '';
     try { ps = await dictate(v.buf.slice(0), v.type); } catch (e) { why = e.told ? e.message : '文字にできませんでした。'; }
@@ -610,7 +673,7 @@ async function start(song, write) {
     m.start(1000);
     ed.contentEditable = 'false'; titleEl.readOnly = true; // 本文は読みながら録れる。録っている間は書きかえない
     document.activeElement.blur();
-    $('tools').hidden = $('b-koe').hidden = true; $('recbar').hidden = false; lock(true); $('b-stop').textContent = write ? '■ 止めて文字にする' : '■ 止めて貼る';
+    $('tools').hidden = $('pen').hidden = true; $('recbar').hidden = false; lock(true); $('b-stop').textContent = write ? '■ 止めて文字にする' : '■ 止めて貼る';
     const tick = () => { const s = Math.floor((Date.now() - rec.t0) / 1000); $('clock').textContent = `${Math.floor(s / 60)}:${p2(s % 60)}`; if (s >= MAX_SEC) finish(true); };
     tick(); rec.timer = setInterval(tick, 500);
     if (navigator.wakeLock) navigator.wakeLock.request('screen').then(w => { if (rec) rec.wake = w; else w.release(); }).catch(() => {});
@@ -654,7 +717,7 @@ async function done() {
   } catch { ask('声を残せませんでした。端末の空きを見てください。', { no: '' }); }
   finally {
     rec = null; state(''); ed.contentEditable = 'true'; titleEl.readOnly = false;
-    $('tools').hidden = $('b-koe').hidden = false; $('recbar').hidden = true; lock(false);
+    $('tools').hidden = $('pen').hidden = false; $('recbar').hidden = true; lock(false);
     if (say) { busy = true; try { await write(); } finally { busy = false; } } else await save(got);
   }
 }
@@ -903,7 +966,7 @@ $('b-pub').addEventListener('click', () => send(false));
 /* ---------- はじめ ---------- */
 const vv = window.visualViewport;
 if (vv) { // キーボードの上に道具を出す
-  const fit = () => { const a = $('app'); a.style.height = vv.height + 'px'; a.style.top = vv.offsetTop + 'px'; document.body.classList.toggle('kb', window.innerHeight - vv.height > 120); };
+  const fit = () => { const a = $('app'); a.style.height = vv.height + 'px'; a.style.top = vv.offsetTop + 'px'; $('dlg').style.setProperty('--vh', vv.height + 'px'); $('dlg').style.setProperty('--vt', vv.offsetTop + 'px'); document.body.classList.toggle('kb', window.innerHeight - vv.height > 120); };
   vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); fit();
 }
 (async () => {
