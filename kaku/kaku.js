@@ -249,7 +249,7 @@ async function dictate(buf, type) {
   const p = (r.paragraphs || []).map(x => kana(String(x)).replace(/\s*\n\s*/g, '').trim()).filter(Boolean); if (!p.length) throw oops('声が聞きとれませんでした。');
   return p;
 }
-/* ---------- 相談：いま書いている日記を読ませて話す。日記には、本人が選んだ本人の言葉しか入れない ---------- */
+/* ---------- 相談：いま書いている日記を読ませて話す。日記に入れるAIの文は、それとわかる引用にする ---------- */
 async function reading() { // 日記を文字だけにする。声は、題名と文字起こしに
   const c = ed.cloneNode(true);
   for (const w of c.querySelectorAll('.koe')) w.replaceWith(`\n［声「${w.dataset.title || '題名なし'}」${w.dataset.z ? '：' + plain(await unpack(w.dataset.z).catch(() => [])) : ''}］\n`);
@@ -257,7 +257,7 @@ async function reading() { // 日記を文字だけにする。声は、題名�
   for (const e of c.querySelectorAll('li,p,h1,h2,h3,h4,h5,h6,blockquote,div')) e.append('\n');
   return `${titleEl.value}\n${c.textContent.replace(/\n{3,}/g, '\n\n').trim() || '（まだ何も書いていない）'}`;
 }
-const ASKME = 'この日記を読んで、ぼくに質問して。';
+const ASKME = 'この日記を読んで、ぼくに質問して。', READ = 'この日記を読んで、どう思う？', MORE = 'つづけて。', AUTO = [ASKME, READ, MORE];
 async function answer(key, msgs) {
   const sys = `あなたは、ミュージシャン沼田謙二朗の公開日記の相談相手です。いま書いている途中の日記を、下に載せます。
 ・日記に書いてあることをよく読み、その人の言葉を短く引いて、具体的に答える。
@@ -284,9 +284,9 @@ $('b-ai').addEventListener('click', async () => {
     const draw = why => {
       log.replaceChildren(...(t.msgs.length ? t.msgs.map(m => {
         const e = mk('div', m.me ? 'me' : 'ai'), x = mk('div', '', m.text); e.append(x);
-        if (m.me && m.text !== ASKME) { const b = mk('button', 'in', '日記に入れる'); b.onclick = () => { if (!wait) $('dlg').pick({ put: m.text }); }; e.append(b); }
+        if (!AUTO.includes(m.text)) { const b = mk('button', 'in', '日記に入れる'); b.onclick = () => { if (!wait) $('dlg').pick({ put: m.text, ai: !m.me }); }; e.append(b); }
         return e;
-      }) : [mk('div', 'ai', 'いま書いている日記を読んで答えます。「質問して」を押すと、日記のことを聞きます。日記の文は、Googleへ送られます。')]));
+      }) : [mk('div', 'ai', 'いま書いている日記を読んで答えます。「質問して」を押すと、日記のことを聞きます。何も書かずに「送る」と、感想を言います。日記の文は、Googleへ送られます。')]));
       if (wait || why) log.append(mk('div', 'ai wait', why || '読んでいます…'));
       go.disabled = q.disabled = clear.disabled = wait; clear.hidden = !t.msgs.length; log.scrollTop = log.scrollHeight;
     };
@@ -295,19 +295,33 @@ $('b-ai').addEventListener('click', async () => {
       wait = true; t.msgs.push({ me: true, text }); box.value = ''; draw();
       let why = '';
       try { t.msgs.push({ text: await answer(key, t.msgs.slice(-30)) }); await store('kv', 'readwrite', o => o.put(t, 'talk')); }
-      catch (e) { t.msgs.pop(); if (text !== ASKME) box.value = text; why = e.told ? e.message : 'うまくいきませんでした。もう一度ためしてください。'; }
+      catch (e) { t.msgs.pop(); if (!AUTO.includes(text)) box.value = text; why = e.told ? e.message : 'うまくいきませんでした。もう一度ためしてください。'; }
       wait = false; state(''); draw(why);
     };
-    go.onclick = () => say(box.value.trim()); q.onclick = () => say(ASKME);
+    go.onclick = () => say(box.value.trim() || (t.msgs.length ? MORE : READ)); // 空のままなら、感想か、話のつづき
+    q.onclick = () => say(ASKME);
     box.onkeydown = e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && !e.isComposing) { e.preventDefault(); go.click(); } };
     clear.onclick = async () => { t.msgs = []; draw(); await store('kv', 'readwrite', o => o.delete('talk')); };
     draw(); $('dlg').classList.add('sodan');
     const done = ask('相談', { yes: '', no: 'とじる', body: [log, box, row] }); log.scrollTop = log.scrollHeight;
-    const v = await done; if (v && v.put) put = v.put;
+    const v = await done; if (v && v.put) put = v;
   } catch { ask('相談をひらけませんでした。', { no: '' }); }
   finally { $('dlg').classList.remove('sodan'); busy = false; lock(false); state(''); }
-  if (put) { put1(put.split(/\n+/).map(x => x.trim()).filter(Boolean)); await save(); }
+  if (put) {
+    const ps = put.put.split(/\n+/).map(x => x.trim()).filter(Boolean);
+    if (put.ai) putAi(ps); else put1(ps);
+    await save();
+  }
 });
+/* AIの文は「Gemini：」をつけた引用にして、書いているかたまりの下に入れる */
+function putAi(ps) {
+  const q = document.createElement('blockquote'), at = caret && ed.contains(caret.endContainer) && caret.endContainer !== ed ? block(caret.endContainer) : null;
+  ps.forEach((t, i) => { const p = document.createElement('p'); if (!i) { const b = document.createElement('strong'); b.textContent = 'Gemini：'; p.append(b); } p.append(t); q.append(p); });
+  const ref = at || ed.lastElementChild; if (ref) ref.after(q); else ed.append(q);
+  if (ref && ref.tagName === 'P' && empty(ref)) ref.remove();
+  let n = q.nextElementSibling; if (!n || !empty(n)) { n = document.createElement('p'); n.append(document.createElement('br')); q.after(n); n.dataset.gap = '1'; } // 続きを書く行。書かなければ送らない
+  ed.focus({ preventScroll: true }); setCaret(n); gaps(); q.scrollIntoView({ block: 'center' });
+}
 /* 歌：詩を起こす */
 const sec = t => { const m = String(t ?? '').match(/^(?:(\d+):)?(\d+):(\d+(?:\.\d+)?)$/); return m ? (+m[1] || 0) * 3600 + m[2] * 60 + +m[3] : null; };
 async function hearSong(buf, type, len) {
