@@ -1,0 +1,28 @@
+name: Verify published SILEN
+on:
+  push:
+    branches: [archive/silen-weebly]
+    paths: [.github/workflows/silen-check.yml]
+permissions: {}
+jobs:
+  public:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify public files
+        run: |
+          python3 - <<'PY'
+          import urllib.request as u, re, concurrent.futures as f
+          def fetch(p):
+              b=u.urlopen('https://horideee.github.io/numaken-homepage/silen/'+p,timeout=30).read()
+              assert b, p
+              print(p,len(b))
+              return b
+          links=re.findall(b'href="([^"]+html)"',fetch('contents.html'))
+          assert len(links)==37
+          assert b'<html' in fetch('')
+          assert fetch('uploads/2/5/1/2/25125902/1280208954.png').startswith(b'\x89PNG')
+          assert len(fetch('files/main_style.css'))>10000
+          with f.ThreadPoolExecutor(4) as pool:
+              for body in pool.map(fetch,[x.decode() for x in links]):
+                  assert b'</html>' in body
+          PY
