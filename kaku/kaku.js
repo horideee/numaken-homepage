@@ -139,14 +139,14 @@ ed.addEventListener('click', async e => {
       try {
         if (text) { const x = carry(old, lines(text)); if (await timeSong(x, ...await sound(), len())) { old = x; break; } }
         else { const x = song ? await hearSong(...await sound(), len()) : await hear(...await sound()); if (x) { old = x; text = plain(x); } }
-      } catch (e) { if (!e.told) throw e; await ask(e.message, { no: '' }); }
+      } catch (e) { if (!e.told) throw e; if (!e.halted) await ask(e.message, { no: '' }); }
       state('');
     }
     if (!text) setMoji(w, '');
     else if (song) {
       ps = carry(old, lines(text)); setMoji(w, await pack(ps)); await save(); // 途中でだめでも、詩は残る
       if (ps.flat().some(x => x[0] == null) && !old.flat().some(x => x[0] != null) && await get('kv', 'gemini')) {
-        try { if (await timeSong(ps, ...await sound(), len())) setMoji(w, await pack(ps)); } catch (e) { if (!e.told) throw e; await ask(e.message, { no: '' }); }
+        try { if (await timeSong(ps, ...await sound(), len())) setMoji(w, await pack(ps)); } catch (e) { if (!e.told) throw e; if (!e.halted) await ask(e.message, { no: '' }); }
       }
     } else {
       state('声と文字を合わせています');
@@ -179,37 +179,57 @@ async function gemKey() {
   k = i.value.trim(); if (!k) return null;
   await put('kv', 'gemini', k); return k;
 }
-async function gemini(buf, type, prompt, schema) {
+async function gemini(buf, type, prompt, schema, deep) {
   if (buf.byteLength > 14e6) throw oops('この音は長すぎて、Geminiに送れません。');
   const key = await gemKey(); if (!key) return null;
-  state('Geminiが聞いています。すこし待ってください');
   const data = await new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result.split(',')[1]); f.onerror = no; f.readAsDataURL(new Blob([buf])); });
-  return JSON.parse(await post(key, { contents: [{ parts: [{ inlineData: { mimeType: /webm|mp4|m4a/.exec(type || '') ? type.split(';')[0] : 'audio/mp3', data } }, { text: prompt }] }], generationConfig: { responseMimeType: 'application/json', responseSchema: schema } }, s => { JSON.parse(s); }));
+  return JSON.parse(await post(key, { contents: [{ parts: [{ inlineData: { mimeType: /webm|mp4|m4a/.exec(type || '') ? type.split(';')[0] : 'audio/mp3', data } }, { text: prompt }] }], generationConfig: { responseMimeType: 'application/json', responseSchema: schema, ...(!deep && QUICK) } }, s => { JSON.parse(s); }, { say: 'Geminiが聞いています', slow: (deep ? 30 : 12) + buf.byteLength / 1e5, limit: 180 }));
 }
-/* Geminiに頼んで、返ってきた文を返す。check は、使える返事かを見る */
-async function post(key, ask, check = () => {}) {
-  const body = JSON.stringify(ask);
-  let r, j;
-  // こんでいるときは、ほかの型に頼み、それでもだめなら、すこし待って頼みなおす
-  const order = [...MODELS, WAIT[0], ...MODELS, WAIT[1], ...MODELS], skip = new Set();
-  for (const m of order) {
-    if (typeof m === 'number') { state('Geminiが混んでいます。頼みなおしています'); await new Promise(ok => setTimeout(ok, m * 1000)); continue; }
-    if (skip.has(m)) continue;
-    const stop = new AbortController(), t = setTimeout(() => stop.abort(), 240000);
-    try { r = await fetch(GEM + m + ':generateContent', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body, signal: stop.signal }); j = await r.json(); }
-    catch { throw oops('Geminiにつながりませんでした。電波のあるところで、もう一度ためしてください。'); }
-    finally { clearTimeout(t); }
-    if (r.ok || ![404, 429, 500, 503, 504].includes(r.status)) break;
-    if (r.status === 404 || r.status === 429) skip.add(m); // 使えない、使いきった
-    if (skip.size === MODELS.length) break;
-  }
-  if (!r.ok) {
-    const why = JSON.stringify(j.error || '');
-    if (r.status === 401 || r.status === 403 || /API_KEY|API key/.test(why)) { await store('kv', 'readwrite', o => o.delete('gemini')); throw oops('Geminiの鍵がちがうようです。もう一度押して、鍵を貼りなおしてください。'); }
-    throw oops(r.status === 429 ? 'Geminiの無料で使える分を使いきったようです。時間をおいてためしてください。' : r.status >= 500 ? 'Geminiが混んでいて、返事がありませんでした。鍵は合っています。しばらくしてから、もう一度押してください。' : `Geminiがうまく動きませんでした（${r.status}）。`);
-  }
-  const c = (j.candidates || [])[0], out = c && c.content && (c.content.parts || []).filter(x => !x.thought).map(x => x.text || '').join('');
-  try { if (c.finishReason !== 'STOP') throw 0; check(out); return out; } catch { throw oops('Geminiから文字が返ってきませんでした。もう一度ためしてください。'); }
+const QUICK = { thinkingConfig: { thinkingLevel: 'low' } }; // 長く考えこませない
+let halt = null; // 待っているあいだだけ、やめるための関数が入る
+$('b-halt').addEventListener('click', () => { if (halt) halt(); });
+/* Geminiに頼んで、返ってきた文を返す。check は、使える返事かを見る。
+   slow 秒たっても返事がなければ、ほかの型にも同時に頼み、先に返ってきたほうを使う。limit 秒であきらめる */
+function post(key, what, check, { say, slow, limit }) {
+  const body = JSON.stringify(what), order = [...MODELS, WAIT[0], ...MODELS, WAIT[1], ...MODELS], skip = new Set(), live = new Map(), timers = new Set();
+  return new Promise((ok, no) => {
+    let i = 0, over = false, last = 'busy', rest = false; const t0 = Date.now();
+    const later = (f, s) => { const t = setTimeout(() => { timers.delete(t); if (!over) f(); }, s * 1000); timers.add(t); };
+    const clock = setInterval(() => state(`${say} ${Math.floor((Date.now() - t0) / 1000)}秒`), 500); state(say); document.body.classList.add('asking');
+    const end = f => { if (over) return; over = true; clearInterval(clock); timers.forEach(clearTimeout); live.forEach(c => c.abort()); halt = null; state(''); document.body.classList.remove('asking'); f(); };
+    const fail = m => end(() => no(oops(m)));
+    halt = () => end(() => no(Object.assign(oops('やめました。'), { halted: true })));
+    const lost = () => fail(last === 'none' ? 'Geminiから文字が返ってきませんでした。もう一度ためしてください。' : last === 'spent' ? 'Geminiの無料で使える分を使いきったようです。時間をおいてためしてください。' : 'Geminiが混んでいて、返事がありませんでした。鍵は合っています。しばらくしてから、もう一度押してください。');
+    later(lost, limit);
+    const next = () => {
+      if (skip.size === MODELS.length) { if (!over) lost(); return; } // どれも、もう頼めない
+      while (!over && !rest && i < order.length) {
+        const m = order[i];
+        if (typeof m === 'number') { if (live.size) return; i++; rest = true; later(() => { rest = false; next(); }, m); return; }
+        i++; if (skip.has(m) || live.has(m)) continue;
+        run(m); return;
+      }
+      if (!over && !rest && !live.size) lost();
+    };
+    const run = async m => {
+      const c = new AbortController(); let moved = false; const go = () => { if (!moved && !over) { moved = true; next(); } };
+      live.set(m, c); later(go, slow);
+      let r, j; try { r = await fetch(GEM + m + ':generateContent', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body, signal: c.signal }); j = await r.json(); } catch { r = null; }
+      live.delete(m); if (over) return;
+      if (!r) { if (!live.size) fail('Geminiにつながりませんでした。電波のあるところで、もう一度ためしてください。'); return; }
+      if (r.ok) {
+        const a = (j.candidates || [])[0], out = a && a.content && (a.content.parts || []).filter(x => !x.thought).map(x => x.text || '').join('');
+        try { if (a.finishReason !== 'STOP') throw 0; check(out); end(() => ok(out)); return; } catch { last = 'none'; skip.add(m); }
+      } else if ([404, 429, 500, 503, 504].includes(r.status)) {
+        if (r.status === 404 || r.status === 429) skip.add(m); // 使えない、使いきった
+        last = r.status === 429 ? 'spent' : 'busy';
+      } else if (r.status === 401 || r.status === 403 || /API_KEY|API key/.test(JSON.stringify(j.error || ''))) {
+        await store('kv', 'readwrite', o => o.delete('gemini')); fail('Geminiの鍵がちがうようです。もう一度押して、鍵を貼りなおしてください。'); return;
+      } else { fail(`Geminiがうまく動きませんでした（${r.status}）。`); return; }
+      if (moved) { if (!live.size) next(); } else go();
+    };
+    next();
+  });
 }
 const S = (type, more) => ({ type, ...more }), STR = S('STRING'), list = items => S('ARRAY', { items });
 const kana = t => t.replace(/([公下忠従]僕)|僕/g, (m, x) => x || 'ぼく').replace(/俺/g, 'おれ');
@@ -269,7 +289,7 @@ async function answer(key, msgs) {
 
 【いま書いている日記】
 ${await reading()}`;
-  return kana((await post(key, { systemInstruction: { parts: [{ text: sys }] }, contents: msgs.map(m => ({ role: m.me ? 'user' : 'model', parts: [{ text: m.text }] })) }, s => { if (!s.trim()) throw 0; })).replace(/\*\*/g, '').trim());
+  return kana((await post(key, { systemInstruction: { parts: [{ text: sys }] }, contents: msgs.map(m => ({ role: m.me ? 'user' : 'model', parts: [{ text: m.text }] })), generationConfig: QUICK }, s => { if (!s.trim()) throw 0; }, { say: '読んでいます', slow: 7, limit: 60 })).replace(/\*\*/g, '').trim());
 }
 $('b-ai').addEventListener('click', async () => {
   if (rec || busy || moving) return;
@@ -288,23 +308,23 @@ $('b-ai').addEventListener('click', async () => {
         return e;
       }) : [mk('div', 'ai', 'いま書いている日記を読んで答えます。「質問して」を押すと、日記のことを聞きます。何も書かずに「送る」と、感想を言います。日記の文は、Googleへ送られます。')]));
       if (wait || why) log.append(mk('div', 'ai wait', why || '読んでいます…'));
-      go.disabled = q.disabled = clear.disabled = wait; clear.hidden = !t.msgs.length; log.scrollTop = log.scrollHeight;
+      go.textContent = wait ? 'やめる' : '送る'; q.disabled = clear.disabled = wait; clear.hidden = !t.msgs.length; log.scrollTop = log.scrollHeight;
     };
     const say = async text => {
       if (wait || !text) return;
       wait = true; t.msgs.push({ me: true, text }); box.value = ''; draw();
       let why = '';
       try { t.msgs.push({ text: await answer(key, t.msgs.slice(-30)) }); await store('kv', 'readwrite', o => o.put(t, 'talk')); }
-      catch (e) { t.msgs.pop(); if (!AUTO.includes(text)) box.value = text; why = e.told ? e.message : 'うまくいきませんでした。もう一度ためしてください。'; }
+      catch (e) { t.msgs.pop(); if (!AUTO.includes(text)) box.value = text; why = e.halted ? '' : e.told ? e.message : 'うまくいきませんでした。もう一度ためしてください。'; }
       wait = false; state(''); draw(why);
     };
-    go.onclick = () => say(box.value.trim() || (t.msgs.length ? MORE : READ)); // 空のままなら、感想か、話のつづき
+    go.onclick = () => wait ? halt && halt() : say(box.value.trim() || (t.msgs.length ? MORE : READ)); // 空のままなら、感想か、話のつづき
     q.onclick = () => say(ASKME);
     box.onkeydown = e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && !e.isComposing) { e.preventDefault(); go.click(); } };
     clear.onclick = async () => { t.msgs = []; draw(); await store('kv', 'readwrite', o => o.delete('talk')); };
     draw(); $('dlg').classList.add('sodan');
     const done = ask('相談', { yes: '', no: 'とじる', body: [log, box, row] }); log.scrollTop = log.scrollHeight;
-    const v = await done; if (v && v.put) put = v;
+    const v = await done; if (wait && halt) halt(); if (v && v.put) put = v;
   } catch { ask('相談をひらけませんでした。', { no: '' }); }
   finally { $('dlg').classList.remove('sodan'); busy = false; lock(false); state(''); }
   if (put) {
@@ -330,7 +350,7 @@ async function hearSong(buf, type, len) {
 ・行の終わりに句読点はつけない。くり返しも、歌ったとおりに書く。
 ・time には、その行を歌いはじめる時刻を MM:SS.s の形で書く。
 ・聞きとれないところは、想像で埋めずに（聞きとれず）と書く。
-・${RULE}${await hint()}`, S('OBJECT', { properties: { stanzas: list(S('OBJECT', { properties: { lines: list(S('OBJECT', { properties: { time: STR, text: STR }, required: ['time', 'text'] })) }, required: ['lines'] })) }, required: ['stanzas'] }));
+・${RULE}${await hint()}`, S('OBJECT', { properties: { stanzas: list(S('OBJECT', { properties: { lines: list(S('OBJECT', { properties: { time: STR, text: STR }, required: ['time', 'text'] })) }, required: ['lines'] })) }, required: ['stanzas'] }), true);
   if (!r) return null;
   const ps = (r.stanzas || []).map(p => (p.lines || []).filter(x => String(x.text || '').trim()).map((x, i, a) => [sec(x.time), kana(String(x.text)).trim() + (i < a.length - 1 ? '\n' : '')])).filter(p => p.length);
   if (!ps.length) throw oops('歌っている声が見つかりませんでした。');
@@ -342,7 +362,7 @@ async function timeSong(ps, buf, type, len) {
   const r = await gemini(buf, type, `日本語の弾き語りの歌と、その詩です。詩の行ごとに、歌いはじめる時刻を聞いて MM:SS.s の形で答えてください。n は行の番号です。
 ・前奏や間奏では、歌いだすまで待つ。くり返しの行は、歌われる順番どおりに合わせる。
 ・歌われていない行は、答えに入れない。
-${rows.map((x, i) => `${i + 1}: ${x[1].trim()}`).join('\n')}`, S('OBJECT', { properties: { lines: list(S('OBJECT', { properties: { n: S('INTEGER'), time: STR }, required: ['n', 'time'] })) }, required: ['lines'] }));
+${rows.map((x, i) => `${i + 1}: ${x[1].trim()}`).join('\n')}`, S('OBJECT', { properties: { lines: list(S('OBJECT', { properties: { n: S('INTEGER'), time: STR }, required: ['n', 'time'] })) }, required: ['lines'] }), true);
   if (!r) return false;
   rows.forEach(x => { x[0] = null; });
   for (const x of r.lines || []) if (rows[x.n - 1]) rows[x.n - 1][0] = sec(x.time);
