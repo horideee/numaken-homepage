@@ -76,3 +76,4 @@ dialog.sodan[open]{display:flex;flex-direction:column;width:min(96vw,560px);max-
 .asking #b-halt{display:block}
 .asking :is(#b-draft,#b-pub){display:none}
 .log .wait{font-variant-numeric:tabular-nums}
+#mj-n{font-size:14px;line-height:1.6;background:#fffbe0;border-radius:8px;padding:8px 10px}
