@@ -1,0 +1,85 @@
+name: Prepare SILEN local resources
+on:
+  push:
+    branches: [silen-local-assets]
+    paths: [.github/workflows/local-silen.yml]
+permissions:
+  contents: write
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 -m pip install requests -q
+          python3 - <<'PY'
+          import re, os, html, requests, concurrent.futures, urllib.parse as u
+          from pathlib import Path as P
+          os.chdir('silen')
+          pages=list(P('.').glob('*.html'))
+          origin='https://silensilensilen.weebly.com/'
+          def clean(s):
+              s=re.sub(r'<link[^>]+rel="(?:manifest|canonical)"[^>]*>','',s)
+              s=re.sub(r'<script\b[^>]*>(?:(?!</script>)[\s\S])*?(?:snowday262|footerSignup.js|Weebly.footer.setupContainer)(?:(?!</script>)[\s\S])*?</script>','',s)
+              s=s.replace('https://silen-ce.weebly.com/sei-to-shi1.html#fn1','#fn1').replace('href="https://silen-ce.weebly.com/ "', 'href="index.html"')
+              s=s.replace(origin+'&quot;/','&quot;'+origin)
+              s=re.sub(r'(?:https:)?//marketplace.editmysite.com/([^"]+/assets/)"',r'vendor/market/\1"',s)
+              s=s.replace("'//cdn1.editmysite.com/'","'vendor/cdn/'").replace("'//cdn11.editmysite.com/'","'vendor/cdn/'").replace("ASSETS_BASE='cdn11.editmysite.com'","ASSETS_BASE=location.host+'/numaken-homepage/silen/vendor/cdn'")
+              return s
+          def target(url):
+              x=u.urlsplit(url)
+              base='market' if x.hostname=='marketplace.editmysite.com' else ('site' if x.hostname==u.urlsplit(origin).hostname else 'cdn')
+              assert '..' not in x.path.split('/')
+              return P('vendor')/base/x.path.lstrip('/')
+          pattern=r'https://(?:cdn11\.editmysite\.com|marketplace\.editmysite\.com|silensilensilen\.weebly\.com)/(?:uploads/|css/|js/|images/|files/|fonts/)[^\s"\'<>&)]+'
+          files={p:clean(p.read_text()) for p in pages+[P('files/main_style.css')]}
+          urls=set(z for s in files.values() for z in re.findall(pattern,s) if not z.endswith('/'))
+          cssurl=r'url\(\s*["\x27]?([^"\x27)\s]+)["\x27]?\s*\)'
+          seen=set()
+          errors=[]
+          def get(url):
+              p=target(url)
+              if p.is_file(): return
+              for link in dict.fromkeys([url,url.split('?')[0],url.split('?')[0].replace('cdn11.','cdn2.')]):
+                  try:
+                      r=requests.get(link,timeout=12)
+                      if r.ok and r.content and 'text/html' not in r.headers.get('Content-Type',''):
+                          p.parent.mkdir(exist_ok=True,parents=True)
+                          p.write_bytes(r.content)
+                          return
+                  except Exception: pass
+              errors.append(url)
+          def csslink(url,v):
+              if v.startswith(('data:','#','blob:')): return ''
+              f=u.urljoin(url,v)
+              if not re.fullmatch(r'(?:cdn\d+|marketplace)\.editmysite\.com|silensilensilen\.weebly\.com',u.urlsplit(f).hostname or ''):return ''
+              return f
+          while urls-seen:
+              todo=urls-seen
+              seen.update(todo)
+              with concurrent.futures.ThreadPoolExecutor(10) as pool: list(pool.map(get,{target(z):z for z in todo}.values()))
+              for z in todo:
+                  p=target(z)
+                  if p.suffix=='.css' and p.exists():
+                      def sub(m):
+                          f=csslink(z,m[1])
+                          if not f:return m[0]
+                          urls.add(f)
+                          return 'url('+os.path.relpath(target(f),p.parent)+')'
+                      p.write_text(re.sub(cssurl,sub,p.read_text()))
+          for p,s in files.items():
+              def repl(m):
+                  q=target(m[0])
+                  return os.path.relpath(q,p.parent) if q.exists() else 'data:,'
+              s=re.sub(pattern,repl,s).replace('%3F1798497269','')
+              if p.suffix=='.html':
+                  s=s.replace('<head>','<head><meta http-equiv="Content-Security-Policy" content="default-src \'self\' data: blob:; script-src \'self\' \'unsafe-inline\' \'unsafe-eval\'; style-src \'self\' \'unsafe-inline\'; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com; object-src \'none\'">')
+              p.write_text(s)
+          for p in P('cdn2.editmysite.com').rglob('font.css'):p.write_text(p.read_text().replace('.eot%3F','.eot'))
+          P('../report.txt').write_text('\n'.join(sorted(errors))+'\n'+str(len(seen))+' assets')
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add silen report.txt
+          git commit -m 'Bundle SILEN theme dependencies and remove remote tracking'
+          git push
