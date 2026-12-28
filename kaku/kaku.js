@@ -227,15 +227,17 @@ ed.addEventListener('paste', e => { // 貼りつけは文字だけ
 });
 
 /* ---------- 録る ---------- */
-$('b-rec').addEventListener('click', async () => {
+$('b-rec').addEventListener('click', () => start(false));
+$('b-uta').addEventListener('click', () => start(true)); // 弾き語り
+async function start(song) {
   if (rec || busy) return;
   busy = true;
   try {
     if (!navigator.mediaDevices || !window.MediaRecorder) throw 0;
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: song ? { echoCancellation: false, noiseSuppression: false, autoGainControl: false } : true }); // 歌は、通話用の雑音消しを切る
     const type = ['audio/mp4', 'audio/webm'].find(t => MediaRecorder.isTypeSupported(t)) || '';
-    const m = new MediaRecorder(stream, type ? { mimeType: type } : {});
-    rec = { m, stream, chunks: [], t0: Date.now() };
+    const m = new MediaRecorder(stream, { ...(type && { mimeType: type }), ...(song && { audioBitsPerSecond: 256000 }) });
+    rec = { m, stream, song, chunks: [], t0: Date.now() };
     m.ondataavailable = e => { if (e.data.size) rec.chunks.push(e.data); };
     m.onstop = () => done();
     stream.getTracks()[0].onended = () => finish(true); // 電話などで切れても、そこまでを残す
@@ -250,7 +252,7 @@ $('b-rec').addEventListener('click', async () => {
     if (rec) { rec.stream.getTracks().forEach(t => t.stop()); rec = null; }
     ask('マイクが使えません。iPhoneの設定で、このページのマイクを許可してください。', { no: '' });
   } finally { busy = false; }
-});
+}
 $('b-stop').addEventListener('click', () => finish(true));
 $('b-cancel').addEventListener('click', async () => {
   if (rec && await ask('録った声を捨てますか。録音はつづいています。', { yes: '捨てる' })) finish(false);
@@ -270,7 +272,7 @@ async function done() {
       const type = raw.type.split(';')[0] || 'audio/mp4';
       await put('koe', id, { buf: await raw.arrayBuffer(), type }); // まず元の声を残してから
       state('声を整えています');
-      const mp3 = await toMp3(raw).catch(() => null);
+      const mp3 = await toMp3(raw, r.song).catch(() => null);
       if (mp3) await put('koe', id, { buf: await mp3.arrayBuffer(), type: 'audio/mpeg' });
       paste(widget({ id, src: URL.createObjectURL(mp3 || raw) }));
     }
@@ -348,14 +350,24 @@ function even(f, rate) {
   for (let i = 0; i < f.length; i++) { const k = Math.floor(i / H), t = i / H - k; f[i] *= g * (low[k] + (low[k + 1] - low[k]) * t); }
 }
 
+/* 弾き語り：音の質も強弱も変えない。いちばん大きい音が割れない範囲で、全体を同じだけ上げ下げする */
+function level(f, rate) {
+  let p = 0, e = 0, n = 0; const B = Math.round(rate * .4);
+  for (let i = 0; i + B <= f.length; i += B) { let q = 0; for (let j = i; j < i + B; j++) { q += f[j] * f[j]; p = Math.max(p, Math.abs(f[j])); } if (q / B > 1e-6) { e += q / B; n++; } }
+  for (let i = f.length - f.length % B; i < f.length; i++) p = Math.max(p, Math.abs(f[i]));
+  if (!n || !p) return;
+  const g = Math.min(.89 / p, 10 ** ((-15.5 - 10 * Math.log10(e / n)) / 20), 16);
+  for (let i = 0; i < f.length; i++) f[i] *= g;
+}
+
 /* どの端末でも鳴り、長さも正しく出るよう、MP3にする */
-async function toMp3(blob) {
+async function toMp3(blob, song) {
   const AC = window.AudioContext || window.webkitAudioContext, ac = new AC();
   let buf; try { buf = await ac.decodeAudioData(await blob.arrayBuffer()); } finally { ac.close(); }
   const rate = [44100, 48000, 32000].includes(buf.sampleRate) ? buf.sampleRate : 0;
   if (!rate) return null;
-  const f = buf.getChannelData(0); clear(f, rate); even(f, rate);
-  const enc = new lamejs.Mp3Encoder(1, rate, 96), out = [], N = 1152, s = new Int16Array(N);
+  const f = buf.getChannelData(0); if (song) level(f, rate); else { clear(f, rate); even(f, rate); }
+  const enc = new lamejs.Mp3Encoder(1, rate, song ? 192 : 96), out = [], N = 1152, s = new Int16Array(N);
   for (let i = 0; i < f.length; i += N) {
     const n = Math.min(N, f.length - i);
     for (let j = 0; j < n; j++) s[j] = Math.max(-1, Math.min(1, f[i + j])) * 32767;
