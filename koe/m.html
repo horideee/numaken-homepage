@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>声の文字</title>
+<style>
+html,body{margin:0;height:100%;background:#fff;color:#333;font:14px/1.9 -apple-system,"Hiragino Sans","Yu Gothic",sans-serif}
+#m{height:100%;overflow-y:auto;box-sizing:border-box;padding:4px 14px 12px;border-left:3px solid #bbb;overflow-wrap:anywhere;position:relative}
+p{margin:0 0 .8em;white-space:pre-line}
+.t{cursor:pointer;border-radius:3px}
+.on{background:#ffec5c;color:#111;box-shadow:0 0 0 2px #ffec5c}
+</style>
+</head>
+<body>
+<div id="m" tabindex="0" role="region" aria-label="声の文字"></div>
+<script>
+(async () => {
+  const m = document.getElementById('m'), k = new URLSearchParams(location.search).get('k'), z = location.hash.slice(1);
+  let ps;
+  try {
+    const b = Uint8Array.from(atob(z.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+    ps = JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text());
+  } catch (e) { m.textContent = 'この文字は表示できませんでした。'; return; }
+  // ps = [[ [はじまる秒 または null, 文], … ], …段落]
+  const ts = [], bc = 'BroadcastChannel' in window ? new BroadcastChannel('moji') : null;
+  for (const p of ps) {
+    const e = document.createElement('p');
+    for (const [t, s] of p) {
+      const x = document.createElement('span'); x.textContent = s; e.append(x);
+      if (t != null) { ts.push([t, x]); x.className = 't'; x.onclick = () => { if (bc && !String(getSelection())) bc.postMessage({ k, to: t }); }; }
+    }
+    m.append(e);
+  }
+  let now = null, hands = 0;
+  for (const e of ['wheel', 'touchmove', 'keydown']) m.addEventListener(e, () => { hands = Date.now(); }, { passive: true });
+  // 再生画面から、いまの秒が届く
+  if (bc) bc.onmessage = ({ data: d }) => {
+    if (d.k !== k || d.at == null) return;
+    let c = null; for (const x of ts) if (x[0] <= d.at + .05) c = x[1]; else break;
+    if (c === now) return;
+    if (now) now.classList.remove('on'); now = c; if (!c) return;
+    c.classList.add('on');
+    if (Date.now() - hands > 4000) { // 手で動かした直後は追いかけない
+      const y = c.offsetTop - m.clientHeight * .35; m.scrollTo({ top: y, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+    }
+  };
+})();
+</script>
+</body>
+</html>
