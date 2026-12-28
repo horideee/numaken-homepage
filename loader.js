@@ -7,6 +7,21 @@
  var form="https://docs.google.com/forms/d/e/1FAIpQLScg5tNCMSAuVad9qPJ8fd_HpSXezQ6sba-BNOX0M6bRZA8-xw/viewform?usp=pp_url&entry.206652467=";
  function reserveUrl(l){var d=l.date.split("-");return form+encodeURIComponent(+d[1]+"/"+ +d[2]+" "+l.title+(l.venue?"（"+l.venue+"）":""));}
  function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+ // 覗き穴（nozoki/）。読めなくても、ほかの表示には影響しない
+ function nozoki(){
+  var box=el.querySelector("#nkNozoki");if(!box)return;
+  function j(u){return fetch(u).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();});}
+  var js=new Promise(function(ok,ng){var s=document.createElement("script");s.src=base+"nozoki/nozoki.js?v=1";s.onload=ok;s.onerror=ng;document.head.appendChild(s);});
+  Promise.all([
+   fetch(base+"nozoki/nozoki.css?v=1").then(function(r){if(!r.ok)throw new Error(r.status);return r.text();}),
+   j(base+"nozoki/nozoki.json?v="+Date.now()),
+   j("https://raw.githubusercontent.com/horideee/numaken-homepage/ima/ima.json").catch(function(){return null;}),
+   js
+  ]).then(function(a){
+   var st=document.createElement("style");st.textContent=a[0];document.head.appendChild(st);
+   a[1].ima=a[2];window.NumakenNozoki.mount(box,a[1]);
+  }).catch(function(e){console.error(e);});
+ }
  Promise.all([
   fetch(base+"top.css?v="+Date.now()).then(function(r){if(!r.ok)throw new Error(r.status);return r.text();}),
   fetch(base+"top-content.html?v="+Date.now()).then(function(r){if(!r.ok)throw new Error(r.status);return r.text();}),
@@ -21,6 +36,7 @@
    var flyer=l.flyer?'<img class="nkFlyer" src="'+esc(l.flyer)+'" alt="'+esc(l.title)+' フライヤー" title="押すと拡大">':"";
    return '<div class="row"><div class="date"><span class="md">'+esc(l.md)+'</span><small>'+esc(l.yearWeekday)+'</small></div><div class="what">'+esc(l.title)+'<span>'+lines+'</span><a class="nkReserve" href="'+esc(reserveUrl(l))+'" target="_blank" rel="noopener" aria-label="'+esc(l.md+" "+l.title)+'を予約する">予約する</a></div>'+flyer+'</div>';
   }).join("");
+  nozoki();
   // 写真の切り替え
   var imgs=el.querySelectorAll("#nkStage img"),num=el.querySelector("#nkNum"),i=0;
   function go(d){imgs[i].className="";i=(i+d+imgs.length)%imgs.length;imgs[i].className="on";num.textContent="0"+(i+1)+" / 0"+imgs.length;}

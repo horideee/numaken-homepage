@@ -1,0 +1,15 @@
+/* 覗き穴 */
+.nzk{text-align:center;margin:26px 0 34px}
+.nzk .nzkH{font:600 17px/1.6 var(--m);letter-spacing:.12em;margin:0 0 12px}
+.nzk .nzkHole{position:relative;width:236px;height:236px;margin:0 auto;overflow:hidden;background:#0d0b09;color:#f6e6c4;border-radius:49% 51% 52% 48%/51% 48% 52% 49%;box-shadow:0 0 0 1px #fff,0 0 0 2px #b9b2a4;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;transition:width .55s ease,height .55s ease,border-radius .55s ease}
+.nzk .nzkHole:focus-visible{outline:3px solid var(--r);outline-offset:5px}
+.nzk .nzkT{position:absolute;left:50%;top:50%;width:330px;white-space:pre-line;text-align:left;font:27px/1.75 var(--m);letter-spacing:.04em;transform:translate(-50%,-50%)}
+.nzk .nzkHole:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at 50% 50%,rgba(13,11,9,0) 34%,rgba(13,11,9,.55) 58%,#0d0b09 74%);transition:opacity .5s}
+.nzk.open .nzkHole{width:min(560px,100%);border-radius:14px;cursor:auto;user-select:text;-webkit-user-select:text;touch-action:auto}
+.nzk.open .nzkHole:after{opacity:0}
+.nzk.open .nzkT{width:calc(100% - 56px);max-width:480px;font-size:20px;line-height:1.95;transform:translate(-50%,-50%)!important}
+.nzk .nzkF{font-size:13px;color:var(--sub);line-height:1.9;margin:12px 0 0;min-height:50px}
+.nzk .nzkF a{font-size:14px;display:inline-block;padding:4px 0}
+.nzk .nzkIma{text-wrap:balance;max-width:560px;margin:14px auto 0;padding:12px 4px 0;border-top:1px dotted var(--l);font-size:14px;line-height:1.8}
+.nzk .nzkIma small{display:block;font-size:12px;color:var(--sub)}
+@media(prefers-reduced-motion:reduce){.nzk .nzkHole,.nzk .nzkHole:after{transition:none}}
