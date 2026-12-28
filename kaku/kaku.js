@@ -205,7 +205,7 @@ async function gemini(buf, type, prompt, schema) {
     throw oops(r.status === 429 ? 'Geminiの無料で使える分を使いきったようです。時間をおいてためしてください。' : r.status >= 500 ? 'Geminiが混んでいて、返事がありませんでした。鍵は合っています。しばらくしてから、もう一度押してください。' : `Geminiがうまく動きませんでした（${r.status}）。`);
   }
   const c = (j.candidates || [])[0], out = c && c.content && (c.content.parts || []).filter(x => !x.thought).map(x => x.text || '').join('');
-  try { if (c.finishReason !== 'STOP') throw 0; return JSON.parse(out); } catch { throw oops('Geminiから文字が返ってきませんでした。もう一度ためすか、文字を貼ってください。'); }
+  try { if (c.finishReason !== 'STOP') throw 0; return JSON.parse(out); } catch { throw oops('Geminiから文字が返ってきませんでした。もう一度ためしてください。'); }
 }
 const S = (type, more) => ({ type, ...more }), STR = S('STRING'), list = items => S('ARRAY', { items });
 const kana = t => t.replace(/([公下忠従]僕)|僕/g, (m, x) => x || 'ぼく').replace(/俺/g, 'おれ');
@@ -231,6 +231,19 @@ async function hear(buf, type) {
   if (!r) return null;
   const p = (r.paragraphs || []).map(x => kana(String(x)).trim()).filter(Boolean); if (!p.length) throw oops('しゃべっている声が見つかりませんでした。');
   return p.map(x => [[null, x]]);
+}
+/* 声で書く：日記の本文にする。口ぐせの音と言いなおしだけ取って、言葉は変えない */
+async function dictate(buf, type) {
+  const r = await gemini(buf, type, `日記の本文を、声で口述したものです。話したとおりの言葉で、文字にしてください。
+・取っていいのは、「えー」「あのー」のような意味のないつなぎの音と、言いまちがえてすぐ言いなおした、まちがえたほうだけ。
+・それ以外は変えない。要約しない。言いかえない。です・ます、だ・である、話し口調は、話したまま。文を足して整えない。
+・句読点をつける。人の言葉や会話、題名は「」でくくる。
+・話が変わるところで段落を分ける。短い話なら分けない。
+・声が入っていないときは、paragraphs を空にする。聞きとれないところは、想像で埋めずに（聞きとれず）と書く。
+・${RULE}${await hint()}`, S('OBJECT', { properties: { paragraphs: list(STR) }, required: ['paragraphs'] }));
+  if (!r) return null;
+  const p = (r.paragraphs || []).map(x => kana(String(x)).replace(/\s*\n\s*/g, '').trim()).filter(Boolean); if (!p.length) throw oops('声が聞きとれませんでした。');
+  return p;
 }
 /* 歌：詩を起こす */
 const sec = t => { const m = String(t ?? '').match(/^(?:(\d+):)?(\d+):(\d+(?:\.\d+)?)$/); return m ? (+m[1] || 0) * 3600 + m[2] * 60 + +m[3] : null; };
@@ -486,7 +499,7 @@ function setCaret(n, end) {
   const s = getSelection(); s.removeAllRanges(); s.addRange(r); caret = r.cloneRange();
 }
 // 道具のボタンで、書いている場所とキーボードを失わないように
-for (const b of document.querySelectorAll('#tools button')) b.addEventListener('pointerdown', e => e.preventDefault());
+for (const b of document.querySelectorAll('#tools button, #b-koe')) b.addEventListener('pointerdown', e => e.preventDefault());
 
 const isHead = e => /^H\d$/.test(e.tagName) || (e.tagName === 'P' && /^▼\s*\d[\d:：]*\s*$/.test(e.textContent));
 function block(n) { while (n && n.parentNode !== ed) n = n.parentNode; return n; }
@@ -530,8 +543,59 @@ ed.addEventListener('paste', e => { // 貼りつけは文字だけ
 
 /* ---------- 録る ---------- */
 $('b-rec').addEventListener('click', () => start(false));
+$('b-koe').addEventListener('click', async () => { // 声で書く。声は残さず、文字だけを本文に入れる
+  if (rec || busy || moving) return;
+  busy = true; let go = false;
+  try {
+    if (!await gemKey()) return;
+    if (await get('kv', 'spoken')) { // 前に文字にできなかった声
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = '捨てて、新しくしゃべる'; b.onclick = () => $('dlg').pick('new');
+      const v = await ask('まだ文字にしていない声があります。', { yes: '文字にする', body: [b] });
+      if (!v) return;
+      if (v !== 'new') { await write(); return; }
+      await store('kv', 'readwrite', o => o.delete('spoken'));
+    }
+    go = true;
+  } finally { busy = false; }
+  if (go) await start(false, true);
+});
+async function write() { // しゃべった声を文字にして、カーソルのところへ
+  const v = await get('kv', 'spoken'); if (!v) return;
+  lock(true); ed.contentEditable = 'false'; titleEl.readOnly = true; for (const b of $('tools').children) b.disabled = true; $('b-koe').disabled = true;
+  const free = () => { state(''); lock(false); ed.contentEditable = 'true'; titleEl.readOnly = false; for (const b of $('tools').children) b.disabled = false; $('b-koe').disabled = false; };
+  for (;;) {
+    let ps = null, why = '';
+    try { ps = await dictate(v.buf.slice(0), v.type); } catch (e) { why = e.told ? e.message : '文字にできませんでした。'; }
+    if (ps) { free(); put1(ps); await store('kv', 'readwrite', o => o.delete('spoken')); await save(); return; }
+    state('');
+    if (!await ask(why ? why + '\nしゃべった声は、この端末に残してあります。' : 'しゃべった声は、この端末に残してあります。', { yes: 'もう一度', no: 'あとで' })) { free(); return; }
+  }
+}
+/* 段落の並びを、カーソルのところに入れる。中黒の中なら、段落ごとに中黒にする */
+function put1(ps) {
+  const mk = (tag, t) => { const e = document.createElement(tag); e.append(t); return e; }, nodes = ps.map(t => document.createTextNode(t));
+  const at = caret && ed.contains(caret.endContainer) && caret.endContainer !== ed ? caret.cloneRange() : null;
+  const near = q => { const n = at.endContainer, e = (n.closest ? n : n.parentNode).closest(q); return e && e !== ed && ed.contains(e) ? e : null; };
+  const koe = at && near('.koe'), top = at && block(at.endContainer), cell = at && near('li,p,div,h2,h3,h4,h5,h6');
+  if (!at || koe || isHead(top)) { // 書く場所が決まっていない、声の中、▼時刻の行：その下（または一番下）に
+    let ref = koe ? koe.closest('li') || top : top || ed.lastElementChild; const tag = ref && ref.tagName === 'LI' ? 'li' : 'p';
+    if (!at && ref && ref.tagName === 'P' && empty(ref)) { const e = ref.previousElementSibling; ref.remove(); ref = e; }
+    for (const n of nodes) { const e = mk(tag, n); if (ref) ref.after(e); else ed.append(e); ref = e; }
+  } else if (cell) {
+    at.collapse(false);
+    const rest = document.createRange(); rest.selectNodeContents(cell); rest.setStart(at.endContainer, at.endOffset);
+    const tail = rest.extractContents(), full = tail.textContent || tail.querySelector('.koe,img,iframe');
+    if (!cell.textContent && !cell.querySelector('.koe,img,iframe')) cell.replaceChildren();
+    cell.append(nodes[0]); let ref = cell;
+    for (const n of nodes.slice(1)) { const e = mk(cell.tagName === 'LI' ? 'li' : 'p', n); ref.after(e); ref = e; }
+    if (full) ref.append(tail);
+  } else { at.collapse(false); const f = document.createDocumentFragment(); nodes.forEach((n, i) => { if (i) f.append(document.createElement('br')); f.append(n); }); at.insertNode(f); }
+  const last = nodes[nodes.length - 1], c = document.createRange(), s = getSelection();
+  ed.focus({ preventScroll: true }); c.setStart(last, last.length); c.collapse(true); s.removeAllRanges(); s.addRange(c); caret = c.cloneRange();
+  gaps(); last.parentElement.scrollIntoView({ block: 'center' });
+}
 $('b-uta').addEventListener('click', () => start(true)); // 弾き語り
-async function start(song) {
+async function start(song, write) {
   if (rec || busy) return;
   busy = true;
   try {
@@ -539,14 +603,14 @@ async function start(song) {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: song ? { echoCancellation: false, noiseSuppression: false, autoGainControl: false } : true }); // 歌は、通話用の雑音消しを切る
     const type = ['audio/mp4', 'audio/webm'].find(t => MediaRecorder.isTypeSupported(t)) || '';
     const m = new MediaRecorder(stream, { ...(type && { mimeType: type }), ...(song && { audioBitsPerSecond: 256000 }) });
-    rec = { m, stream, song, chunks: [], t0: Date.now() };
+    rec = { m, stream, song, write, chunks: [], t0: Date.now() };
     m.ondataavailable = e => { if (e.data.size) rec.chunks.push(e.data); };
     m.onstop = () => done();
     stream.getTracks()[0].onended = () => finish(true); // 電話などで切れても、そこまでを残す
     m.start(1000);
     ed.contentEditable = 'false'; titleEl.readOnly = true; // 本文は読みながら録れる。録っている間は書きかえない
     document.activeElement.blur();
-    $('tools').hidden = true; $('recbar').hidden = false; lock(true);
+    $('tools').hidden = $('b-koe').hidden = true; $('recbar').hidden = false; lock(true); $('b-stop').textContent = write ? '■ 止めて文字にする' : '■ 止めて貼る';
     const tick = () => { const s = Math.floor((Date.now() - rec.t0) / 1000); $('clock').textContent = `${Math.floor(s / 60)}:${p2(s % 60)}`; if (s >= MAX_SEC) finish(true); };
     tick(); rec.timer = setInterval(tick, 500);
     if (navigator.wakeLock) navigator.wakeLock.request('screen').then(w => { if (rec) rec.wake = w; else w.release(); }).catch(() => {});
@@ -568,9 +632,16 @@ async function done() {
   const r = rec; if (!r || r.closed) return; r.closed = true;
   clearInterval(r.timer); r.stream.getTracks().forEach(t => { t.onended = null; t.stop(); });
   if (r.wake) r.wake.release().catch(() => {});
-  let got = false;
+  let got = false, say = false;
   try {
-    if (r.keep !== false && r.chunks.length) {
+    if (r.keep !== false && r.chunks.length && r.write) {
+      const raw = new Blob(r.chunks, { type: r.m.mimeType });
+      await put('kv', 'spoken', { buf: await raw.arrayBuffer(), type: 'audio/' + (/webm/.test(raw.type) ? 'webm' : 'm4a') }); // まず残してから
+      state('声を整えています');
+      const mp3 = await toMp3(raw, false).catch(() => null);
+      if (mp3) await put('kv', 'spoken', { buf: await mp3.arrayBuffer(), type: 'audio/mpeg' });
+      say = true;
+    } else if (r.keep !== false && r.chunks.length) {
       got = true;
       const id = newId(), raw = new Blob(r.chunks, { type: r.m.mimeType });
       const type = raw.type.split(';')[0] || 'audio/mp4';
@@ -583,7 +654,8 @@ async function done() {
   } catch { ask('声を残せませんでした。端末の空きを見てください。', { no: '' }); }
   finally {
     rec = null; state(''); ed.contentEditable = 'true'; titleEl.readOnly = false;
-    $('tools').hidden = false; $('recbar').hidden = true; lock(false); await save(got);
+    $('tools').hidden = $('b-koe').hidden = false; $('recbar').hidden = true; lock(false);
+    if (say) { busy = true; try { await write(); } finally { busy = false; } } else await save(got);
   }
 }
 
