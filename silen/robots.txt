@@ -1,0 +1,13 @@
+Sitemap: https://silensilensilen.weebly.com/sitemap.xml
+
+User-agent: NerdyBot
+Disallow: /
+
+User-agent: dotbot
+Crawl-delay: 10
+
+User-agent: *
+Disallow: /ajax/
+Disallow: /apps/
+Disallow: /27836300003560920108263912608535352.html
+Disallow: /inbox.html
