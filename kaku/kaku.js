@@ -188,12 +188,27 @@ async function gemini(buf, type, prompt, schema, deep) {
 const QUICK = { thinkingConfig: { thinkingLevel: 'low' } }; // 長く考えこませない
 let halt = null; // 待っているあいだだけ、やめるための関数が入る
 $('b-halt').addEventListener('click', () => { if (halt) halt(); });
+/* 少しずつ届く返事を読む。終わったら、まとめて届いたときと同じ形にして返す */
+async function flow(r, show) {
+  const rd = r.body.getReader(), td = new TextDecoder(); let rest = '', text = '', why;
+  for (;;) {
+    const { done, value } = await rd.read(); rest += done ? td.decode() + '\n' : td.decode(value, { stream: true });
+    const ls = rest.split(/\r?\n/); rest = ls.pop();
+    for (const l of ls) if (l.startsWith('data:')) {
+      const c = (JSON.parse(l.slice(5)).candidates || [])[0]; if (!c) continue;
+      const t = ((c.content && c.content.parts) || []).filter(x => !x.thought).map(x => x.text || '').join('');
+      if (c.finishReason) why = c.finishReason; if (t) { text += t; show(text); }
+    }
+    if (done) return { candidates: [{ finishReason: why, content: { parts: [{ text }] } }] };
+  }
+}
 /* Geminiに頼んで、返ってきた文を返す。check は、使える返事かを見る。
+   show があれば、できた字から順に渡す。
    slow 秒たっても返事がなければ、ほかの型にも同時に頼み、先に返ってきたほうを使う。limit 秒であきらめる */
-function post(key, what, check, { say, slow, limit }) {
+function post(key, what, check, { say, slow, limit, show }) {
   const body = JSON.stringify(what), order = [...MODELS, WAIT[0], ...MODELS, WAIT[1], ...MODELS], skip = new Set(), live = new Map(), timers = new Set();
   return new Promise((ok, no) => {
-    let i = 0, over = false, last = 'busy', rest = false; const t0 = Date.now();
+    let i = 0, over = false, last = 'busy', rest = false, first = null; const t0 = Date.now();
     const later = (f, s) => { const t = setTimeout(() => { timers.delete(t); if (!over) f(); }, s * 1000); timers.add(t); };
     const clock = setInterval(() => state(`${say} ${Math.floor((Date.now() - t0) / 1000)}秒`), 500); state(say); document.body.classList.add('asking');
     const end = f => { if (over) return; over = true; clearInterval(clock); timers.forEach(clearTimeout); live.forEach(c => c.abort()); halt = null; state(''); document.body.classList.remove('asking'); f(); };
@@ -214,12 +229,12 @@ function post(key, what, check, { say, slow, limit }) {
     const run = async m => {
       const c = new AbortController(); let moved = false; const go = () => { if (!moved && !over) { moved = true; next(); } };
       live.set(m, c); later(go, slow);
-      let r, j; try { r = await fetch(GEM + m + ':generateContent', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body, signal: c.signal }); j = await r.json(); } catch { r = null; }
-      live.delete(m); if (over) return;
+      let r, j; try { r = await fetch(GEM + m + (show ? ':streamGenerateContent?alt=sse' : ':generateContent'), { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body, signal: c.signal }); j = show && r.ok ? await flow(r, t => { if (over || (first && first !== m)) return; if (!first) { first = m; moved = true; live.forEach((x, k) => { if (k !== m) x.abort(); }); } show(t); }) : await r.json(); } catch { r = null; }
+      live.delete(m); if (over || (first && first !== m)) return; // 先に話しはじめたほうだけを使う
       if (!r) { if (!live.size) fail('Geminiにつながりませんでした。電波のあるところで、もう一度ためしてください。'); return; }
       if (r.ok) {
         const a = (j.candidates || [])[0], out = a && a.content && (a.content.parts || []).filter(x => !x.thought).map(x => x.text || '').join('');
-        try { if (a.finishReason !== 'STOP') throw 0; check(out); end(() => ok(out)); return; } catch { last = 'none'; skip.add(m); }
+        try { if (a.finishReason !== 'STOP') throw 0; check(out); end(() => ok(out)); return; } catch { last = 'none'; skip.add(m); if (first === m) { first = null; show(''); moved = false; } }
       } else if ([404, 429, 500, 503, 504].includes(r.status)) {
         if (r.status === 404 || r.status === 429) skip.add(m); // 使えない、使いきった
         last = r.status === 429 ? 'spent' : 'busy';
@@ -278,7 +293,8 @@ async function reading() { // 日記を文字だけにする。声は、題名�
   return `${titleEl.value}\n${c.textContent.replace(/\n{3,}/g, '\n\n').trim() || '（まだ何も書いていない）'}`;
 }
 const ASKME = 'この日記を読んで、ぼくに質問して。', READ = 'この日記を読んで、どう思う？', MORE = 'つづけて。', AUTO = [ASKME, READ, MORE];
-async function answer(key, msgs) {
+const tidy = t => kana(t.replace(/\*\*/g, '').trim());
+async function answer(key, msgs, show) {
   const sys = `あなたは、ミュージシャン沼田謙二朗の公開日記の相談相手です。いま書いている途中の日記を、下に載せます。
 ・日記に書いてあることをよく読み、その人の言葉を短く引いて、具体的に答える。
 ・ほめるだけ、励ますだけ、きれいにまとめるだけの返事はしない。弱いところは率直に言い、どう直せるかも言う。
@@ -289,7 +305,7 @@ async function answer(key, msgs) {
 
 【いま書いている日記】
 ${await reading()}`;
-  return kana((await post(key, { systemInstruction: { parts: [{ text: sys }] }, contents: msgs.map(m => ({ role: m.me ? 'user' : 'model', parts: [{ text: m.text }] })), generationConfig: QUICK }, s => { if (!s.trim()) throw 0; }, { say: '読んでいます', slow: 7, limit: 60 })).replace(/\*\*/g, '').trim());
+  return tidy(await post(key, { systemInstruction: { parts: [{ text: sys }] }, contents: msgs.map(m => ({ role: m.me ? 'user' : 'model', parts: [{ text: m.text }] })), generationConfig: QUICK }, s => { if (!s.trim()) throw 0; }, { say: '読んでいます', slow: 7, limit: 60, show: t => show(tidy(t)) }));
 }
 $('b-ai').addEventListener('click', async () => {
   if (rec || busy || moving) return;
@@ -314,7 +330,7 @@ $('b-ai').addEventListener('click', async () => {
       if (wait || !text) return;
       wait = true; t.msgs.push({ me: true, text }); box.value = ''; draw();
       let why = '';
-      try { t.msgs.push({ text: await answer(key, t.msgs.slice(-30)) }); await store('kv', 'readwrite', o => o.put(t, 'talk')); }
+      try { t.msgs.push({ text: await answer(key, t.msgs.slice(-30), x => { const e = log.lastElementChild; e.classList.toggle('wait', !x); const end = log.scrollHeight - log.scrollTop - log.clientHeight < 40; e.textContent = x || '読んでいます…'; if (end) log.scrollTop = log.scrollHeight; }) }); await store('kv', 'readwrite', o => o.put(t, 'talk')); }
       catch (e) { t.msgs.pop(); if (!AUTO.includes(text)) box.value = text; why = e.halted ? '' : e.told ? e.message : 'うまくいきませんでした。もう一度ためしてください。'; }
       wait = false; state(''); draw(why);
     };
