@@ -193,9 +193,19 @@ function save(mine = true) { // mine: 本人が書いた、録ったとき
   const copy = { ...doc };
   return saving = saving.then(() => put('kv', 'doc', copy)).catch(() => state('この端末に保存できていません'));
 }
-let tm; const later = () => { clearTimeout(tm); tm = setTimeout(() => save(), 400); };
+let tm; const later = () => { if (doc) doc.touched = true; clearTimeout(tm); tm = setTimeout(() => save(), 400); };
 ed.addEventListener('input', later); titleEl.addEventListener('input', later);
 document.addEventListener('visibilitychange', () => { if (document.hidden) { moved(null); if (rec) finish(true); save(false); } });
+
+// 開きっぱなしのページへ戻ってきたとき、書くページが新しくなっていたら読み直す（書きかけと録音は残る）
+let mine = null;
+async function fresher() {
+  const t = await fetch('kaku.js', { cache: 'no-cache' }).then(r => r.ok ? r.text() : null).catch(() => null);
+  if (!t) return; if (!mine) { mine = t; return; }
+  if (t === mine || rec || busy || moving || document.hidden || !document.body.dataset.ready || $('dlg').open) return;
+  await save(false); location.reload();
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) fresher(); }); fresher();
 
 document.addEventListener('selectionchange', () => {
   const s = getSelection();
