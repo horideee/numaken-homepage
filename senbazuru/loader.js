@@ -52,7 +52,8 @@ window.__senbaLoaded=true;
       fetch(base+'schedule.json?v='+Date.now()).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
     ]).then(function(res){
       var html=res[0];
-      html=html.split('<div class="next" data-senba-next></div>').join('<div class="next" data-senba-next>'+senbaNext(res[1])+'</div>');
+      // class名が変わっても入るように、data-senba-next だけを目印にする
+      html=html.replace(/<div\b[^>]*\bdata-senba-next\b[^>]*><\/div>/g,function(){return '<div class="next" data-senba-next>'+senbaNext(res[1])+'</div>';});
       var t=res[1].totals;
       if(t){
         if(t.cranes!=null)html=html.replace(/(data-senba-total="cranes">)[^<]*/,'$1'+Number(t.cranes).toLocaleString('ja-JP')+'羽');
