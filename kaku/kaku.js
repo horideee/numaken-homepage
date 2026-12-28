@@ -94,7 +94,7 @@ function player(w, file) {
   const f = document.createElement('iframe'), t = (w.dataset.title || '').trim(), song = w.dataset.song;
   f.setAttribute('src', `${KOE}p.html?k=${file}${t ? '&t=' + encodeURIComponent(t) : ''}${song ? '&s=1' : ''}`);
   f.setAttribute('title', t || '声');
-  f.setAttribute('style', `display:block;width:100%;max-width:480px;height:${song ? 130 : 110 + (t ? 28 : 0)}px;border:0;margin:8px 0`);
+  f.setAttribute('style', `display:block;width:100%;max-width:480px;height:${110 + (t ? 28 : 0)}px;border:0;margin:8px 0`);
   return f;
 }
 ed.addEventListener('click', async e => {
@@ -383,7 +383,12 @@ function even(f, rate) {
   const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
   let v = pow.filter(p => db(p) > -60); if (!v.length) return; // 無音
   const m = db(mean(v)); v = v.filter(p => db(p) > m - 10);
-  const g = 10 ** (Math.max(-6, Math.min(24, -15.5 - db(mean(v)))) / 20), top = .89; // 上げるのは24dBまで
+  const g = 10 ** (Math.max(-6, Math.min(24, -15.5 - db(mean(v)))) / 20); // 上げるのは24dBまで
+  limit(f, rate, g);
+}
+/* g倍にする。はみ出す山だけ、少し手前からなだらかに下げる */
+function limit(f, rate, g) {
+  const top = .89;
   const H = Math.round(rate * .005), n = Math.ceil(f.length / H), lim = new Float32Array(n + 1).fill(1);
   for (let k = 0; k < n; k++) { let p = 0; for (let j = k * H, e = Math.min(f.length, j + H); j < e; j++) p = Math.max(p, Math.abs(f[j])); if (p * g > top) lim[k] = top / (p * g); }
   const low = lim.map((_, k) => Math.min(lim[Math.max(0, k - 1)], lim[k], lim[Math.min(n, k + 1)]));
@@ -393,14 +398,14 @@ function even(f, rate) {
   for (let i = 0; i < f.length; i++) { const k = Math.floor(i / H), t = i / H - k; f[i] *= g * (low[k] + (low[k + 1] - low[k]) * t); }
 }
 
-/* 弾き語り：音の質も強弱も変えない。いちばん大きい音が割れない範囲で、全体を同じだけ上げ下げする */
+/* 弾き語り：音の質は変えない。全体を同じだけ上げて、飛び出した山だけ少し下げる */
 function level(f, rate) {
   let p = 0, e = 0, n = 0; const B = Math.round(rate * .4);
   for (let i = 0; i + B <= f.length; i += B) { let q = 0; for (let j = i; j < i + B; j++) { q += f[j] * f[j]; p = Math.max(p, Math.abs(f[j])); } if (q / B > 1e-6) { e += q / B; n++; } }
   for (let i = f.length - f.length % B; i < f.length; i++) p = Math.max(p, Math.abs(f[i]));
   if (!n || !p) return;
-  const g = Math.min(.89 / p, 10 ** ((-15.5 - 10 * Math.log10(e / n)) / 20), 16);
-  for (let i = 0; i < f.length; i++) f[i] *= g;
+  // 声の録音と並べても小さく聞こえないように。いちばん大きい山は、下げても6dBまで
+  limit(f, rate, Math.min(.89 / p * 2, 10 ** ((-16 - 10 * Math.log10(e / n)) / 20), 16));
 }
 
 /* どの端末でも鳴り、長さも正しく出るよう、MP3にする */
