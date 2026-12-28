@@ -49,3 +49,5 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 #dlg-body input{width:100%;font:inherit;font-size:16px;padding:8px;border:1px solid #999;border-radius:8px}
 .row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
 @media(prefers-reduced-motion:no-preference){.dot{animation:b 1.2s infinite}@keyframes b{50%{opacity:.2}}}
+#dlg-body #mj-g{background:#fff3a6;text-align:center}
+#dlg-body a{color:#1a5fd0}

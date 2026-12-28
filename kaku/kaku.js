@@ -117,30 +117,140 @@ function mojiBox(w, file) {
 }
 ed.addEventListener('click', async e => {
   const b = e.target.closest('.mj'); if (!b || rec || busy || moving) return;
-  const w = b.closest('.koe'); busy = true; lock(true);
+  const w = b.closest('.koe'), song = w.dataset.song === '1'; busy = true; lock(true);
+  const sound = async () => {
+    const own = w.dataset.koe && await get('koe', w.dataset.koe);
+    return own ? [own.buf.slice(0), own.type] : [await fetch(w.querySelector('audio').src).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }), 'audio/mp3'];
+  };
+  const lines = text => text.split(/\n{2,}/).map(p => p.match(/.+\n?/g) || [p]), len = () => w.querySelector('audio').duration || 3600;
   try {
-    const t = document.createElement('textarea'); t.id = 'mj-t'; t.rows = 12; t.placeholder = 'ここに文字を貼る'; t.setAttribute('aria-label', '声の文字');
-    t.value = w.dataset.z ? plain(await unpack(w.dataset.z)) : '';
-    const k = document.createElement('button'); k.type = 'button'; k.textContent = '「僕」「俺」をひらがなにする';
-    const see = () => { k.hidden = !/[僕俺]/.test(t.value); }; t.oninput = see; see();
-    k.onclick = () => { t.value = t.value.replace(/僕/g, 'ぼく').replace(/俺/g, 'おれ'); see(); };
-    if (!await ask('声の文字。空にして保存すると、消えます。', { yes: '保存', body: [t, k] })) return;
-    const text = t.value.replace(/\r/g, '').trim();
+    let old = w.dataset.z ? await unpack(w.dataset.z) : [], text = plain(old), ps = null;
+    for (;;) {
+      const t = document.createElement('textarea'); t.id = 'mj-t'; t.rows = 12; t.placeholder = song ? 'ここに詩を貼る' : 'ここに文字を貼る'; t.setAttribute('aria-label', '声の文字'); t.value = text;
+      const g = document.createElement('button'), k = document.createElement('button'); g.type = k.type = 'button'; g.id = 'mj-g';
+      k.textContent = '「僕」「俺」をひらがなにする'; k.onclick = () => { t.value = kana(t.value); see(); };
+      const see = () => { const none = !t.value.trim(); g.hidden = !none && !song; g.textContent = none ? 'Geminiで文字にする' : 'Geminiで歌と合わせる'; k.hidden = kana(t.value) === t.value; };
+      t.oninput = see; see(); g.onclick = () => $('dlg').pick('gem');
+      const v = await ask(song ? '歌の詩。空にして保存すると、消えます。' : '声の文字。空にして保存すると、消えます。', { yes: '保存', body: [g, t, k] });
+      if (!v) return;
+      text = t.value.replace(/\r/g, '').trim();
+      if (v !== 'gem') break;
+      try {
+        if (text) { const x = carry(old, lines(text)); if (await timeSong(x, ...await sound(), len())) { old = x; break; } }
+        else { const x = song ? await hearSong(...await sound(), len()) : await hear(...await sound()); if (x) { old = x; text = plain(x); } }
+      } catch (e) { if (!e.told) throw e; await ask(e.message, { no: '' }); }
+      state('');
+    }
     if (!text) setMoji(w, '');
-    else {
-      state('声と文字を合わせています');
-      let ps = null;
-      if (!w.dataset.song) { // 歌とまわりの音は、伴奏などで外れるので時間をつけない
-        const own = w.dataset.koe && await get('koe', w.dataset.koe);
-        const buf = own ? own.buf.slice(0) : await fetch(w.querySelector('audio').src).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); });
-        ps = await fit(text, buf).catch(() => null);
+    else if (song) {
+      ps = carry(old, lines(text)); setMoji(w, await pack(ps)); await save(); // 途中でだめでも、詩は残る
+      if (ps.flat().some(x => x[0] == null) && !old.flat().some(x => x[0] != null) && await get('kv', 'gemini')) {
+        try { if (await timeSong(ps, ...await sound(), len())) setMoji(w, await pack(ps)); } catch (e) { if (!e.told) throw e; await ask(e.message, { no: '' }); }
       }
+    } else {
+      state('声と文字を合わせています');
+      if (!w.dataset.song) ps = await fit(text, (await sound())[0]).catch(() => null); // まわりの音には時間をつけない
       setMoji(w, await pack(ps || text.split(/\n{2,}/).map(p => [[null, p]])));
     }
     await save();
   } catch { await ask('文字をつけられませんでした。電波のあるところで、もう一度ためしてください。', { no: '' }); }
   finally { busy = false; lock(false); state(''); }
 });
+/* 詩を直しても、変わっていない行の時間は残す。くり返しの行があるので、順番ごと見くらべる */
+function carry(old, ps) {
+  const a = old.flat(), b = ps.flat(), same = (i, j) => a[i][1].trim() === b[j].trim();
+  const L = Array.from({ length: a.length + 1 }, () => new Uint16Array(b.length + 1));
+  for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) L[i][j] = same(i, j) ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  if (a.length === b.length && a.some(x => x[0] != null)) { let q = 0; return ps.map(p => p.map(x => [a[q++][0], x])); } // 言葉を直しただけ
+  const t = b.map(() => null);
+  for (let i = 0, j = 0; i < a.length && j < b.length;) if (same(i, j)) t[j++] = a[i++][0]; else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++;
+  let q = 0; return ps.map(p => p.map(x => [t[q++], x]));
+}
+/* ---------- Gemini（鍵は本人のもの。この端末の中だけに置き、Googleにしか送らない） ---------- */
+const GEM = 'https://generativelanguage.googleapis.com/v1beta/models/', MODELS = ['gemini-3.8-flash', 'gemini-3.6-flash'];
+const oops = m => Object.assign(new Error(m), { told: true });
+async function gemKey() {
+  let k = await get('kv', 'gemini'); if (k) return k;
+  const l = document.createElement('label'), i = document.createElement('input'), a = document.createElement('a');
+  l.textContent = 'Geminiの鍵'; i.id = 's-gem'; i.type = 'password'; i.autocomplete = 'off'; l.append(i);
+  a.href = 'https://aistudio.google.com/apikey'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = '鍵を作るページをひらく';
+  if (!await ask('この端末で最初の一回だけ、Geminiの鍵を貼ってください。無料で作れます。', { yes: '保存', body: [a, l] })) return null;
+  k = i.value.trim(); if (!k) return null;
+  await put('kv', 'gemini', k); return k;
+}
+async function gemini(buf, type, prompt, schema) {
+  if (buf.byteLength > 14e6) throw oops('この音は長すぎて、Geminiに送れません。');
+  const key = await gemKey(); if (!key) return null;
+  state('Geminiが聞いています。すこし待ってください');
+  const data = await new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result.split(',')[1]); f.onerror = no; f.readAsDataURL(new Blob([buf])); });
+  const body = JSON.stringify({ contents: [{ parts: [{ inlineData: { mimeType: /webm|mp4|m4a/.exec(type || '') ? type.split(';')[0] : 'audio/mp3', data } }, { text: prompt }] }], generationConfig: { responseMimeType: 'application/json', responseSchema: schema } });
+  let r, j;
+  for (const m of MODELS) {
+    const stop = new AbortController(), t = setTimeout(() => stop.abort(), 240000);
+    try { r = await fetch(GEM + m + ':generateContent', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body, signal: stop.signal }); j = await r.json(); }
+    catch { throw oops('Geminiにつながりませんでした。電波のあるところで、もう一度ためしてください。'); }
+    finally { clearTimeout(t); }
+    if (r.ok || ![404, 429, 500, 503].includes(r.status)) break; // こんでいるときは、もう一つのほうに頼む
+  }
+  if (!r.ok) {
+    const why = JSON.stringify(j.error || '');
+    if (r.status === 401 || r.status === 403 || /API_KEY|API key/.test(why)) { await store('kv', 'readwrite', o => o.delete('gemini')); throw oops('Geminiの鍵がちがうようです。もう一度押して、鍵を貼りなおしてください。'); }
+    throw oops(r.status === 429 ? 'Geminiの無料で使える分を使いきったようです。時間をおいてためしてください。' : `Geminiがうまく動きませんでした（${r.status}）。時間をおいてためしてください。`);
+  }
+  const c = (j.candidates || [])[0], out = c && c.content && (c.content.parts || []).filter(x => !x.thought).map(x => x.text || '').join('');
+  try { if (c.finishReason !== 'STOP') throw 0; return JSON.parse(out); } catch { throw oops('Geminiから文字が返ってきませんでした。もう一度ためすか、文字を貼ってください。'); }
+}
+const S = (type, more) => ({ type, ...more }), STR = S('STRING'), list = items => S('ARRAY', { items });
+const kana = t => t.replace(/([公下忠従]僕)|僕/g, (m, x) => x || 'ぼく').replace(/俺/g, 'おれ');
+const RULE = '一人称の「僕」「俺」は、かならずひらがなで「ぼく」「おれ」と書く。言っていない言葉は足さない。';
+/* しゃべり：段落の並び */
+async function hear(buf, type) {
+  const r = await gemini(buf, type, `日本語の話し声です。話した言葉を、そのまま文字にしてください。
+・要約しない。言いかえない。きれいな書き言葉に直さない。「まあ」「なんか」「うーん」や言いなおしも、口調として残す。
+・句読点をつける。人の言葉や会話は「」でくくる。
+・話が変わるところで段落を分ける。
+・聞きとれないところは、想像で埋めずに（聞きとれず）と書く。
+・${RULE}`, S('OBJECT', { properties: { paragraphs: list(STR) }, required: ['paragraphs'] }));
+  if (!r) return null;
+  const p = (r.paragraphs || []).map(x => kana(String(x)).trim()).filter(Boolean); if (!p.length) throw oops('しゃべっている声が見つかりませんでした。');
+  return p.map(x => [[null, x]]);
+}
+/* 歌：詩を起こす */
+const sec = t => { const m = String(t ?? '').match(/^(?:(\d+):)?(\d+):(\d+(?:\.\d+)?)$/); return m ? (+m[1] || 0) * 3600 + m[2] * 60 + +m[3] : null; };
+async function hearSong(buf, type, len) {
+  const r = await gemini(buf, type, `日本語の弾き語りの歌です。歌っている詩を文字にしてください。
+・歌の息つぎで行を分ける。伴奏だけのところや、詩のまとまりの変わり目で連を分ける。
+・行の終わりに句読点はつけない。くり返しも、歌ったとおりに書く。
+・time には、その行を歌いはじめる時刻を MM:SS.s の形で書く。
+・聞きとれないところは、想像で埋めずに（聞きとれず）と書く。
+・${RULE}`, S('OBJECT', { properties: { stanzas: list(S('OBJECT', { properties: { lines: list(S('OBJECT', { properties: { time: STR, text: STR }, required: ['time', 'text'] })) }, required: ['lines'] })) }, required: ['stanzas'] }));
+  if (!r) return null;
+  const ps = (r.stanzas || []).map(p => (p.lines || []).filter(x => String(x.text || '').trim()).map((x, i, a) => [sec(x.time), kana(String(x.text)).trim() + (i < a.length - 1 ? '\n' : '')])).filter(p => p.length);
+  if (!ps.length) throw oops('歌っている声が見つかりませんでした。');
+  sane(ps.flat(), len); return ps;
+}
+/* 歌：できている詩に、歌いはじめる時間だけをつける。詩は一字も変えない */
+async function timeSong(ps, buf, type, len) {
+  const rows = ps.flat();
+  const r = await gemini(buf, type, `日本語の弾き語りの歌と、その詩です。詩の行ごとに、歌いはじめる時刻を聞いて MM:SS.s の形で答えてください。n は行の番号です。
+・前奏や間奏では、歌いだすまで待つ。くり返しの行は、歌われる順番どおりに合わせる。
+・歌われていない行は、答えに入れない。
+${rows.map((x, i) => `${i + 1}: ${x[1].trim()}`).join('\n')}`, S('OBJECT', { properties: { lines: list(S('OBJECT', { properties: { n: S('INTEGER'), time: STR }, required: ['n', 'time'] })) }, required: ['lines'] }));
+  if (!r) return false;
+  rows.forEach(x => { x[0] = null; });
+  for (const x of r.lines || []) if (rows[x.n - 1]) rows[x.n - 1][0] = sec(x.time);
+  sane(rows, len);
+  if (!rows.some(x => x[0] != null)) throw oops('歌と詩を、うまく合わせられませんでした。詩だけつけておきます。');
+  return true;
+}
+/* 順番が前後した時間と、歌より長い時間は捨てる。いちばん多く残る並びをえらぶ */
+function sane(rows, len) {
+  const c = rows.filter(x => { if (x[0] == null || x[0] >= len) x[0] = null; return x[0] != null; }), best = c.map(() => 1), from = c.map(() => -1);
+  let end = -1;
+  c.forEach((x, i) => { for (let j = 0; j < i; j++) if (c[j][0] < x[0] && best[j] + 1 > best[i]) { best[i] = best[j] + 1; from[i] = j; } if (end < 0 || best[i] > best[end]) end = i; });
+  const keep = new Set(); for (; end >= 0; end = from[end]) keep.add(c[end]);
+  c.forEach(x => { if (!keep.has(x)) x[0] = null; });
+}
 /* 文を短く切って、声の切れ目に合わせる。声の長さと文の長さがいちばん釣り合う切り方を選ぶ */
 function phrases(p) {
   const out = []; let x = '', deep = 0;
