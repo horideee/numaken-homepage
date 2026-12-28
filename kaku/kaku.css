@@ -51,3 +51,6 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 @media(prefers-reduced-motion:no-preference){.dot{animation:b 1.2s infinite}@keyframes b{50%{opacity:.2}}}
 #dlg-body #mj-g{background:#fff3a6;text-align:center}
 #dlg-body a{color:#1a5fd0}
+#b-koe{align-self:flex-end;flex:none;margin:-52px 12px 8px;position:relative;z-index:1;background:#111;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+main{scroll-padding-bottom:60px}
+.moving #b-koe{display:none}
