@@ -35,7 +35,7 @@ window.__senbaLoaded=true;
     if(r.recruit)h+='<div style="margin-top:.6rem">出演者募集中</div>'+applyBtn(r);
     var rest=rs.slice(1);
     if(rest.length){
-      var list=rest.map(function(x){return '<div style="margin:.2rem 0 1rem"><b class="m">第'+x.no+'回　'+esc(x.md)+'</b>'+(x.recruit?'　出演者募集中<br>'+applyBtn(x):'')+'</div>';}).join('');
+      var list=rest.map(function(x){return '<div style="margin:.2rem 0 1rem"><b class="m">第'+x.no+'回　'+esc(x.md)+'</b>'+(x.cast&&x.cast.length?'<div>出演　'+x.cast.map(esc).join('　')+'</div>':'')+(x.recruit?(x.cast&&x.cast.length?'':'　')+'出演者募集中<br>'+applyBtn(x):'')+'</div>';}).join('');
       // 募集ビラがあるときは、左にビラ、右に日付とボタンを並べる
       if(poster&&!posterTop)return h+'</div><div class="next upcoming" style="grid-column:1/-1;margin-top:0;padding-top:1.5rem">'+poster+'<div>'+list+'</div></div>';
       h+='<div class="upcoming">'+list+'</div>';
