@@ -54,7 +54,7 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 #pen{align-self:flex-end;flex:none;display:flex;gap:8px;margin:-52px 12px 8px;position:relative;z-index:1}
 #pen button{background:#111;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 #pen #b-ai{background:#fff;color:#111;border:1px solid #111}
-#pen button:disabled{opacity:1;color:#888}
+#pen button:disabled,#pen #b-ai:disabled{opacity:1;color:#888}
 main{scroll-padding-bottom:60px}
 .moving #pen{display:none}
 /* 相談。キーボードが出ても、書く欄が見える高さにおさめる */
@@ -72,3 +72,7 @@ dialog.sodan[open]{display:flex;flex-direction:column;width:min(96vw,560px);max-
 .say{display:flex;gap:8px}
 .say .main{margin-left:auto}
 #dlg-body .say .main{background:#2f6fe0;color:#fff}
+#b-halt{display:none}
+.asking #b-halt{display:block}
+.asking :is(#b-draft,#b-pub){display:none}
+.log .wait{font-variant-numeric:tabular-nums}
