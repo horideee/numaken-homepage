@@ -32,6 +32,16 @@ words（words.html）:
 
 `loader.js` を直したら `index.html` の `loader.js?v=` の数字を1つ上げる。Weebly側は、最大10分ほどで自然に新しくなる。ただし `top-content.html` と組で変えて古い版では動かないときは、Weeblyのコードの数字も上げて公開する。
 
+## 覗き穴（nozoki/）
+
+トップの黒い穴。毎日、日記か歌詞の一節が変わる。手もAIもいらない。
+
+- `nozoki/nozoki.json`: 穴に出る一節。`nikki` は日記（`d` 日付、`t` 文、`u` 元のページ）、`kashi` は歌詞。1行が1件。足すときも消すときもここだけ直す。文は公開ずみのものを原文のまま。人の名前、亡くなった人、職場、恋愛、酒、政治の話は入れない。
+- 日本時間の日付で決まる。何年か前の同じ月日の日記があればそれ、なければ別の日の日記か歌詞。
+- 穴の下の「いまの日記」は `.github/workflows/ima.yml` が3時間おきにはてなの新しい日記を見て、`nozoki/now.py` が拾った一文を `ima` ブランチの `ima.json` に置く。`nozoki/ok-words.txt` にある言葉だけでできた文しか出さない（知らない人名を出さないため）。
+- 60日間だれもこのリポジトリを更新しないと、GitHubがこの自動更新を止める。そのときはActionsの画面で ima を有効に戻す。
+- `nozoki.js` か `nozoki.css` を直したら、`loader.js` の中の `?v=` を上げる。
+
 ## 歌の千羽鶴（utanosenbazuru.weebly.com）
 
 `senbazuru/` に置いてある。2026-12-27 にWeeblyから移した。

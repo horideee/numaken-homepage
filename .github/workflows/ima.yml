@@ -1,0 +1,28 @@
+name: ima
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["nozoki/now.py", "nozoki/ok-words.txt", ".github/workflows/ima.yml"]
+permissions:
+  contents: write
+concurrency: ima
+jobs:
+  ima:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: いまの日記の一文を拾い、変わっていたら ima ブランチに置く
+        run: |
+          python3 nozoki/now.py /tmp/ima.json
+          cat /tmp/ima.json
+          if git fetch -q origin ima && git show FETCH_HEAD:ima.json | cmp -s - /tmp/ima.json; then echo "変わりなし"; exit 0; fi
+          git checkout -q --orphan ima-new
+          git rm -rfq --cached .
+          cp /tmp/ima.json ima.json
+          git add -f ima.json
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "いまの日記"
+          git push -f origin HEAD:refs/heads/ima
