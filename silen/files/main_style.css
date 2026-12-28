@@ -48,7 +48,7 @@ ul, ol, li, h1, h2, h3, h4, h5, h6, pre, form, body, html, p, blockquote, fields
  #wsite-menus .wsite-menu-arrow:before { display: block; color: #b9b9b9; content: '\203A'; font-family: 'Quattrocento Sans', sans-serif; font-size: 24px; font-weight: normal; line-height: 11px; }
  .wsite-social { vertical-align: middle; }
  .wsite-social .wsite-social-item { width: 28px; height: 30px; margin-right: 5px; }
- .wsite-background, .wsite-header-section { position: relative; background: url(data:,) no-repeat; background-size: cover; background-position: center center; }
+ .wsite-background, .wsite-header-section { position: relative; background: url(theme/images/default-bg.jpg) no-repeat; background-size: cover; background-position: center center; }
  .banner-wrap { position: relative; width: 100%; max-width: 1115px; margin: 20px auto 0; }
  .wsite-header-section:before { position: absolute; top: 0; left: 0; width: 100%; min-height: 100%; height: inherit; background: rgba(0,0,0,0.2); content: ' '; }
  .wsite-section-bg-color:before { display: none; }
