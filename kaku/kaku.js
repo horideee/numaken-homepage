@@ -300,6 +300,37 @@ function paste(w) {
 }
 function textAfter(w, box) { const r = document.createRange(); r.selectNodeContents(box); r.setStartAfter(w); return r.toString().trim(); }
 
+/* 音の高さごとの手当て。type: hp 低い音を切る、lp 高い音を切る、ls 低い側を増減、hs 高い側を増減 */
+function filter(type, rate, hz, dB = 0) {
+  const w = 2 * Math.PI * hz / rate, c = Math.cos(w), q = Math.sin(w) / Math.SQRT2, A = 10 ** (dB / 40), k = 2 * Math.sqrt(A) * q;
+  let b0, b1, b2, a0 = 1 + q, a1 = -2 * c, a2 = 1 - q;
+  if (type === 'hp') { b0 = b2 = (1 + c) / 2; b1 = -(1 + c); }
+  else if (type === 'lp') { b0 = b2 = (1 - c) / 2; b1 = 1 - c; }
+  else {
+    const d = type === 'ls' ? 1 : -1;
+    b0 = A * (A + 1 - d * (A - 1) * c + k); b1 = d * 2 * A * (A - 1 - d * (A + 1) * c); b2 = A * (A + 1 - d * (A - 1) * c - k);
+    a0 = A + 1 + d * (A - 1) * c + k; a1 = -d * 2 * (A - 1 + d * (A + 1) * c); a2 = A + 1 + d * (A - 1) * c - k;
+  }
+  let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+  return x => { const y = (b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2) / a0; x2 = x1; x1 = x; y2 = y1; y1 = y; return y; };
+}
+/* こもった録音だけ、声の立つところ（1〜6kHz）を起こす。スマホのようにもう立っている音は変えない */
+function clear(f, rate) {
+  const l1 = filter('hp', rate, 60), l2 = filter('lp', rate, 500), m1 = filter('hp', rate, 1000), m2 = filter('lp', rate, 6000);
+  const B = Math.round(rate * .4), L = [], M = [];
+  for (let i = 0; i + B <= f.length; i += B) {
+    let l = 0, m = 0; for (let j = i; j < i + B; j++) { const a = l2(l1(f[j])), b = m2(m1(f[j])); l += a * a; m += b * b; }
+    L.push(l); M.push(m);
+  }
+  const loud = Math.max(0, ...L.map((l, i) => l + M[i])) / 30; let l = 0, m = 0;
+  L.forEach((x, i) => { if (x + M[i] > loud) { l += x; m += M[i]; } });
+  if (!l || !m) return 0;
+  const lack = Math.min(10, -6.5 - 10 * Math.log10(m / l)); // スマホの録音と比べて足りない分。10dBまで
+  if (lack < 2) return 0;
+  const h = filter('hp', rate, 75), a = filter('ls', rate, 280, -lack / 2), b = filter('hs', rate, 1300, lack / 2);
+  for (let i = 0; i < f.length; i++) f[i] = b(a(h(f[i])));
+  return lack;
+}
 /* 端末がちがっても、声の大きさをそろえる。黙っているところは測らず、全体を同じだけ持ち上げ、割れる山だけおさえる */
 function even(f, rate) {
   const B = Math.round(rate * .4), db = x => 10 * Math.log10(x + 1e-12), pow = [];
@@ -323,7 +354,7 @@ async function toMp3(blob) {
   let buf; try { buf = await ac.decodeAudioData(await blob.arrayBuffer()); } finally { ac.close(); }
   const rate = [44100, 48000, 32000].includes(buf.sampleRate) ? buf.sampleRate : 0;
   if (!rate) return null;
-  const f = buf.getChannelData(0); even(f, rate);
+  const f = buf.getChannelData(0); clear(f, rate); even(f, rate);
   const enc = new lamejs.Mp3Encoder(1, rate, 96), out = [], N = 1152, s = new Int16Array(N);
   for (let i = 0; i < f.length; i += N) {
     const n = Math.min(N, f.length - i);
