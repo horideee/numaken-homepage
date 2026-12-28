@@ -51,7 +51,7 @@ button:focus-visible,input:focus-visible{outline:2px solid #2f6fe0;outline-offse
   const $ = i => document.getElementById(i), q = new URLSearchParams(location.search), k = q.get('k') || '', a = new Audio();
   const f = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   // 歌のときは、ギターを持ったヌマケン
-  if (q.get('s')) { document.body.className = 'uta'; $('kao').innerHTML = [1, 2, 3].map(i => `<img src="uta${i}.png" alt="">`).join(''); }
+  if (q.get('s') === '1') { document.body.className = 'uta'; $('kao').innerHTML = [1, 2, 3].map(i => `<img src="uta${i}.png" alt="">`).join(''); }
   const title = (q.get('t') || '').trim(); if (title) { $('t').textContent = title; $('t').title = title; $('t').hidden = false; document.title = title; }
   let drag = false, tries = 0;
   const show = () => { const d = a.duration; if (!isFinite(d)) return; if (!drag) $('bar').value = a.currentTime / d * 1000; $('time').textContent = `${f(a.currentTime)} / ${f(d)}`; };
@@ -77,7 +77,7 @@ button:focus-visible,input:focus-visible{outline:2px solid #2f6fe0;outline-offse
       for (let i = 0; i + n <= d.length; i += n) { let x = 0; for (let j = i; j < i + n; j++) x += d[j] * d[j]; v.push(Math.sqrt(x / n)); }
       const loud = [...v].sort((x, y) => x - y)[Math.floor(v.length * .9)] || 1;
       // 口は三段階。ならした音の大きさで、閉じる、半分、大きく
-      const [lo, hi] = q.get('s') ? [.4, .8] : [.25, .72];
+      const [lo, hi] = q.get('s') === '1' ? [.4, .8] : [.25, .72];
       mouth = v.map((_, i) => { const w = v.slice(Math.max(0, i - 2), i + 3), x = w.reduce((p, q) => p + q) / w.length; return x > loud * hi ? 2 : x > loud * lo ? 1 : 0; });
     } catch (e) { asked = false; }
   };
@@ -90,7 +90,8 @@ button:focus-visible,input:focus-visible{outline:2px solid #2f6fe0;outline-offse
     if (to !== now && t - last > (now === 1 ? 90 : 150)) { face(now + Math.sign(to - now)); last = t; }
     requestAnimationFrame(talk);
   };
-  a.addEventListener('playing', () => { measure(); requestAnimationFrame(talk); });
+  // まわりの音（s=2）のときは、口を閉じて聞いている
+  if (q.get('s') !== '2') a.addEventListener('playing', () => { measure(); requestAnimationFrame(talk); });
   $('bar').oninput = () => { drag = true; if (isFinite(a.duration)) $('time').textContent = `${f($('bar').value / 1000 * a.duration)} / ${f(a.duration)}`; };
   $('bar').onchange = () => { drag = false; if (isFinite(a.duration)) a.currentTime = $('bar').value / 1000 * a.duration; };
   const speed = v => { a.defaultPlaybackRate = a.playbackRate = v; for (const b of $('sp').querySelectorAll('button')) b.setAttribute('aria-pressed', +b.dataset.v === v); };

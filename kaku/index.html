@@ -32,6 +32,7 @@
     <button id="b-b" type="button" aria-label="太字"><b>B</b></button>
     <button id="b-i" type="button" aria-label="斜体"><i>I</i></button>
     <button id="b-q" type="button">引用</button>
+    <button id="b-file" type="button" class="add" aria-label="録っておいた音を貼る">＋<span class="wide">録った</span>音</button>
     <button id="b-uta" type="button" class="rec" aria-label="弾き語りを録音">♪歌</button>
     <button id="b-rec" type="button" class="rec">● 録音</button>
   </footer>
@@ -45,6 +46,7 @@
     <button id="b-mvno" type="button">やめる</button>
   </footer>
 </div>
+<input id="file" type="file" accept="audio/*,.m4a,.mp3,.wav,.aac,.caf,.qta" multiple hidden>
 <dialog id="dlg"><p id="dlg-msg"></p><div id="dlg-body"></div><div class="row"><button id="dlg-no" type="button">もどる</button><button id="dlg-yes" type="button" class="main">OK</button></div></dialog>
 <script src="lame.min.js"></script>
 <script src="kaku.js"></script>

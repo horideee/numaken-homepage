@@ -2,6 +2,7 @@
 const $ = id => document.getElementById(id);
 const ed = $('ed'), titleEl = $('title');
 const MAX_SEC = 600;                       // 一本の録音は10分まで
+const MAX_FILE = 900;                      // 外から貼る音は15分まで
 let doc = null;                            // いま書いている日記 {id, edit, base, draft, title, html}
 let caret = null, rec = null, busy = false;
 
@@ -75,7 +76,7 @@ function widget({ id, file, html, src, title = '', song }) {
   const w = document.createElement('span');
   w.className = 'koe'; w.contentEditable = 'false';
   if (id) w.dataset.koe = id; else if (file) w.dataset.file = file; else w.dataset.html = html;
-  if (song) w.dataset.song = '1';
+  if (song) w.dataset.song = song === true ? '1' : song; // 1 は弾き語り、2 はまわりの音
   const a = document.createElement('audio');
   a.controls = true; a.preload = 'metadata'; a.src = src || KOE + file;
   const mk = (t, c) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.className = c; return b; };
@@ -92,7 +93,7 @@ function widget({ id, file, html, src, title = '', song }) {
 /* 日記に出す再生の形。見た目は koe/p.html を直せば、前の日記も全部変わる */
 function player(w, file) {
   const f = document.createElement('iframe'), t = (w.dataset.title || '').trim(), song = w.dataset.song;
-  f.setAttribute('src', `${KOE}p.html?k=${file}${t ? '&t=' + encodeURIComponent(t) : ''}${song ? '&s=1' : ''}`);
+  f.setAttribute('src', `${KOE}p.html?k=${file}${t ? '&t=' + encodeURIComponent(t) : ''}${song ? '&s=' + song : ''}`);
   f.setAttribute('title', t || '声');
   f.setAttribute('style', `display:block;width:100%;max-width:480px;height:${110 + (t ? 28 : 0)}px;border:0;margin:8px 0`);
   return f;
@@ -316,6 +317,45 @@ async function done() {
     $('tools').hidden = false; $('recbar').hidden = true; lock(false); await save(got);
   }
 }
+
+/* ---------- 録っておいた音を貼る ---------- */
+// 変換した音だけを残す。もとのファイルについている場所や名前は、公開のほうへ行かない
+async function add(files) {
+  if (rec || busy || moving) return;
+  busy = true; lock(true);
+  let got = false;
+  try {
+    for (const f of files) {
+      const row = (t, v) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = () => $('dlg').pick(v); return b; };
+      const pick = await ask(`「${f.name}」は、どの音ですか。`, { yes: '', no: 'やめる', body: [row('しゃべり', 'v'), row('弾き語り', '1'), row('まわりの音（波、風、町など）', '2')] });
+      if (!pick) continue;
+      const song = pick === 'v' ? '' : pick;
+      state('音を整えています');
+      const url = URL.createObjectURL(f), sec = await new Promise(ok => { const a = new Audio(); a.preload = 'metadata'; a.onloadedmetadata = () => ok(a.duration); a.onerror = () => ok(0); setTimeout(() => ok(0), 8000); a.src = url; });
+      URL.revokeObjectURL(url);
+      if ((isFinite(sec) && sec > MAX_FILE) || f.size > 2e8) { state(''); await ask('長すぎて貼れません。15分までです。ボイスメモの「編集」で切ってから、もう一度選んでください。', { no: '' }); continue; }
+      const mp3 = await toMp3(f, song).catch(() => null);
+      state('');
+      if (!mp3) { await ask('この音は読めませんでした。別の形（m4a、mp3、wav）で書き出してみてください。', { no: '' }); continue; }
+      const id = newId();
+      try { await put('koe', id, { buf: await mp3.arrayBuffer(), type: 'audio/mpeg' }); } catch { await ask('音を残せませんでした。端末の空きを見てください。', { no: '' }); continue; }
+      paste(widget({ id, song, src: URL.createObjectURL(mp3) })); got = true;
+    }
+  } finally { busy = false; lock(false); state(''); if (got) await save(); }
+}
+$('b-file').addEventListener('click', () => { if (!rec && !busy) $('file').click(); });
+$('file').addEventListener('change', async e => { const l = [...e.target.files]; e.target.value = ''; await add(l); });
+// パソコンでは、音のファイルを引っぱってきて落としてもいい
+const isAudio = f => /^audio\//.test(f.type) || /\.(m4a|mp3|wav|aac|caf|qta)$/i.test(f.name);
+document.addEventListener('dragover', e => { if ([...e.dataTransfer.types].includes('Files')) { e.preventDefault(); document.body.classList.add('drop'); } });
+document.addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('drop'); });
+document.addEventListener('drop', e => {
+  document.body.classList.remove('drop');
+  if (!e.dataTransfer.files.length) return; e.preventDefault();
+  const at = document.caretRangeFromPoint && document.caretRangeFromPoint(e.clientX, e.clientY);
+  if (at && ed.contains(at.startContainer) && !(at.startContainer.closest || (s => at.startContainer.parentNode.closest(s))).call(at.startContainer, '.koe')) caret = at;
+  add([...e.dataTransfer.files].filter(isAudio));
+});
 function lock(on) { for (const i of ['b-list', 'b-draft', 'b-pub']) $(i).disabled = on; }
 function paste(w) {
   const at = caret && ed.contains(caret.endContainer) ? caret.cloneRange() : null;
@@ -414,13 +454,13 @@ function limit(f, rate, g) {
 }
 
 /* 弾き語り：強弱は残す。全体を同じだけ上げて、飛び出した山だけ少し下げる */
-function level(f, rate) {
+function level(f, rate, goal = -13, over = 3.5) {
   let p = 0, e = 0, n = 0; const B = Math.round(rate * .4);
   for (let i = 0; i + B <= f.length; i += B) { let q = 0; for (let j = i; j < i + B; j++) { q += f[j] * f[j]; p = Math.max(p, Math.abs(f[j])); } if (q / B > 1e-6) { e += q / B; n++; } }
   for (let i = f.length - f.length % B; i < f.length; i++) p = Math.max(p, Math.abs(f[i]));
   if (!n || !p) return;
   // 声の録音より少し大きめに（本人の耳で決めた）。いちばん大きい山は、下げても11dBまで
-  limit(f, rate, Math.min(.89 / p * 3.5, 10 ** ((-13 - 10 * Math.log10(e / n)) / 20), 16));
+  limit(f, rate, Math.min(.89 / p * over, 10 ** ((goal - 10 * Math.log10(e / n)) / 20), 16));
 }
 
 /* どの端末でも鳴り、長さも正しく出るよう、MP3にする */
@@ -429,7 +469,11 @@ async function toMp3(blob, song) {
   let buf; try { buf = await ac.decodeAudioData(await blob.arrayBuffer()); } finally { ac.close(); }
   const rate = [44100, 48000, 32000].includes(buf.sampleRate) ? buf.sampleRate : 0;
   if (!rate) return null;
-  const f = buf.getChannelData(0); clear(f, rate, song); if (song) level(f, rate); else even(f, rate);
+  const f = buf.getChannelData(0), ch = buf.numberOfChannels;
+  for (let c = 1; c < ch; c++) { const o = buf.getChannelData(c); for (let i = 0; i < f.length; i++) f[i] += o[i]; }
+  if (ch > 1) for (let i = 0; i < f.length; i++) f[i] /= ch;
+  if (song === '2') level(f, rate, -20, 1); // まわりの音は、割れない範囲で大きさだけ
+  else { clear(f, rate, song); if (song) level(f, rate); else even(f, rate); }
   const enc = new lamejs.Mp3Encoder(1, rate, song ? 192 : 96), out = [], N = 1152, s = new Int16Array(N);
   for (let i = 0; i < f.length; i += N) {
     const n = Math.min(N, f.length - i);
