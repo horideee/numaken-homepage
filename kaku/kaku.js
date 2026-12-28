@@ -167,7 +167,7 @@ function carry(old, ps) {
   let q = 0; return ps.map(p => p.map(x => [t[q++], x]));
 }
 /* ---------- Gemini（鍵は本人のもの。この端末の中だけに置き、Googleにしか送らない） ---------- */
-const GEM = 'https://generativelanguage.googleapis.com/v1beta/models/', MODELS = ['gemini-3.8-flash', 'gemini-3.6-flash'];
+const GEM = 'https://generativelanguage.googleapis.com/v1beta/models/', MODELS = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite'], WAIT = [4, 10];
 const oops = m => Object.assign(new Error(m), { told: true });
 async function gemKey() {
   let k = await get('kv', 'gemini'); if (k) return k;
@@ -185,17 +185,23 @@ async function gemini(buf, type, prompt, schema) {
   const data = await new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result.split(',')[1]); f.onerror = no; f.readAsDataURL(new Blob([buf])); });
   const body = JSON.stringify({ contents: [{ parts: [{ inlineData: { mimeType: /webm|mp4|m4a/.exec(type || '') ? type.split(';')[0] : 'audio/mp3', data } }, { text: prompt }] }], generationConfig: { responseMimeType: 'application/json', responseSchema: schema } });
   let r, j;
-  for (const m of MODELS) {
+  // こんでいるときは、ほかの型に頼み、それでもだめなら、すこし待って頼みなおす
+  const order = [...MODELS, WAIT[0], ...MODELS, WAIT[1], ...MODELS], skip = new Set();
+  for (const m of order) {
+    if (typeof m === 'number') { state('Geminiが混んでいます。頼みなおしています'); await new Promise(ok => setTimeout(ok, m * 1000)); continue; }
+    if (skip.has(m)) continue;
     const stop = new AbortController(), t = setTimeout(() => stop.abort(), 240000);
     try { r = await fetch(GEM + m + ':generateContent', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body, signal: stop.signal }); j = await r.json(); }
     catch { throw oops('Geminiにつながりませんでした。電波のあるところで、もう一度ためしてください。'); }
     finally { clearTimeout(t); }
-    if (r.ok || ![404, 429, 500, 503].includes(r.status)) break; // こんでいるときは、もう一つのほうに頼む
+    if (r.ok || ![404, 429, 500, 503, 504].includes(r.status)) break;
+    if (r.status === 404 || r.status === 429) skip.add(m); // 使えない、使いきった
+    if (skip.size === MODELS.length) break;
   }
   if (!r.ok) {
     const why = JSON.stringify(j.error || '');
     if (r.status === 401 || r.status === 403 || /API_KEY|API key/.test(why)) { await store('kv', 'readwrite', o => o.delete('gemini')); throw oops('Geminiの鍵がちがうようです。もう一度押して、鍵を貼りなおしてください。'); }
-    throw oops(r.status === 429 ? 'Geminiの無料で使える分を使いきったようです。時間をおいてためしてください。' : `Geminiがうまく動きませんでした（${r.status}）。時間をおいてためしてください。`);
+    throw oops(r.status === 429 ? 'Geminiの無料で使える分を使いきったようです。時間をおいてためしてください。' : r.status >= 500 ? 'Geminiが混んでいて、返事がありませんでした。鍵は合っています。しばらくしてから、もう一度押してください。' : `Geminiがうまく動きませんでした（${r.status}）。`);
   }
   const c = (j.candidates || [])[0], out = c && c.content && (c.content.parts || []).filter(x => !x.thought).map(x => x.text || '').join('');
   try { if (c.finishReason !== 'STOP') throw 0; return JSON.parse(out); } catch { throw oops('Geminiから文字が返ってきませんでした。もう一度ためすか、文字を貼ってください。'); }
@@ -250,6 +256,15 @@ function sane(rows, len) {
   c.forEach((x, i) => { for (let j = 0; j < i; j++) if (c[j][0] < x[0] && best[j] + 1 > best[i]) { best[i] = best[j] + 1; from[i] = j; } if (end < 0 || best[i] > best[end]) end = i; });
   const keep = new Set(); for (; end >= 0; end = from[end]) keep.add(c[end]);
   c.forEach(x => { if (!keep.has(x)) x[0] = null; });
+  // 前後の行がわかっていれば、あいだの行は字の長さで割りふる
+  for (let i = 1; i < rows.length; i++) if (rows[i][0] == null) {
+    let e = i; while (e < rows.length && rows[e][0] == null) e++;
+    if (e < rows.length && rows[i - 1][0] != null) {
+      const w = rows.slice(i - 1, e).map(x => weight(x[1])), W = w.reduce((x, y) => x + y, 0), a = rows[i - 1][0], d = rows[e][0] - a;
+      let q = 0; for (let k = i; k < e; k++) { q += w[k - i]; rows[k][0] = Math.round((a + d * q / W) * 10) / 10; }
+    }
+    i = e;
+  }
 }
 /* 文を短く切って、声の切れ目に合わせる。声の長さと文の長さがいちばん釣り合う切り方を選ぶ */
 function phrases(p) {
@@ -368,6 +383,20 @@ document.addEventListener('click', e => {
 $('b-mvno').addEventListener('click', () => moved(null));
 
 /* はてなから来た、またはこの端末に残していた本文を、書ける形にする */
+/* 日記の中の「文字で読む」をはずして、声ごとの文字をかえす */
+function readMojis(t) {
+  const m = {};
+  for (const f of t.querySelectorAll(`details iframe[src^="${KOE}m.html"]`)) { const u = new URL(f.getAttribute('src')); m[u.searchParams.get('k')] = u.hash.slice(1); f.closest('details').remove(); }
+  return m;
+}
+/* なくした文字を、はてなにある日記から取りもどす */
+async function heal() {
+  if (!doc.lost) return;
+  const e = doc.edit && (await call('list', {})).entries.find(e => e.edit === doc.edit);
+  const m = e && e.html ? readMojis(new DOMParser().parseFromString(e.html, 'text/html').body) : {};
+  for (const w of ed.querySelectorAll('.koe[data-file]')) if (!w.dataset.z && m[w.dataset.file]) setMoji(w, m[w.dataset.file]);
+  delete doc.lost; await save(false);
+}
 async function show(html) {
   const t = new DOMParser().parseFromString(html, 'text/html').body;
   for (const w of t.querySelectorAll('.koe')) {
@@ -377,8 +406,9 @@ async function show(html) {
     } else if (w.dataset.file) w.replaceWith(widget({ file: w.dataset.file, title: w.dataset.title, song: w.dataset.song, z: w.dataset.z }));
     else if (w.dataset.html) w.replaceWith(new DOMParser().parseFromString(w.dataset.html, 'text/html').body.firstChild);
   }
-  const mojis = {};
-  for (const f of t.querySelectorAll(`details iframe[src^="${KOE}m.html"]`)) { const u = new URL(f.getAttribute('src')); mojis[u.searchParams.get('k')] = u.hash.slice(1); f.closest('details').remove(); }
+  const mojis = readMojis(t);
+  // 古い版で開いて、文字の欄が声の部品に化けたもの。はずして、文字は heal で取りもどす
+  for (const w of t.querySelectorAll('details .koe[data-file]')) { const d = w.closest('details'); if (d && d.querySelector('summary')?.textContent === '文字で読む') { d.remove(); doc.lost = true; } }
   for (const f of t.querySelectorAll('iframe[src], audio[src]')) {
     const src = f.getAttribute('src'); if (f.closest('.koe') || !src.startsWith(KOE)) continue;
     const u = new URL(src), file = f.tagName === 'IFRAME' ? u.searchParams.get('k') || '' : u.pathname.split('/').pop();
@@ -759,6 +789,7 @@ async function send(draft) {
     const live = doc.edit && !doc.draft;
     if (!await ask((draft ? 'はてなの下書きに入れますか。' : live ? '公開中の日記を更新しますか。' : 'はてなに公開しますか。') + koe, { yes: draft ? '下書きに入れる' : live ? '更新する' : '公開する' })) return;
     await save(); lock(true); ed.contentEditable = 'false';
+    await heal();
     const urls = {};
     for (const [i, id] of ks.entries()) {
       const k = await get('koe', id);
@@ -798,7 +829,7 @@ if (vv) { // キーボードの上に道具を出す
   headHtml = await get('kv', 'head');
   const d = await get('kv', 'doc');
   // 前の日に開いたまま、直していない日記なら、新しい日記から
-  if (d && (d.touched || (d.edit && (!d.day || d.day === today())))) { doc = d; titleEl.value = d.title; await show(d.html); buttons(); }
+  if (d && (d.touched || (d.edit && (!d.day || d.day === today())))) { doc = d; titleEl.value = d.title; await show(d.html); buttons(); heal().catch(() => {}); }
   else await fresh();
   document.body.dataset.ready = '1';
 })().catch(() => ask('このブラウザでは書きかけを残せません。Safariのふつうの画面で開いてください。', { no: '' }));
