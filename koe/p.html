@@ -28,6 +28,8 @@ button:focus-visible,input:focus-visible{outline:2px solid #2f6fe0;outline-offse
 #sp button[aria-pressed=true]{background:#222;color:#fff}
 #sp span{color:#555;flex:none}
 #sp i{font-style:normal}
+/* 前の、背の低い枠で貼った歌。速さのボタンは「更新」で枠が高くなってから出る */
+@media(max-height:105px){.uta #sp{display:none}}
 @media(max-width:419px){.uta .row:not(#sp){flex-wrap:wrap;row-gap:0}.uta #time{flex:1 0 100%;line-height:16px}.uta #sp i{display:none}#sp span{display:none}#sp{gap:4px}#sp button{font-size:11px}#time{font-size:12px}.row{gap:8px}.card{gap:6px}}
 </style>
 </head>
