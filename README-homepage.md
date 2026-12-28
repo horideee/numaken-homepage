@@ -36,9 +36,17 @@ words（words.html）:
 
 ライブの録音を曲ごとに聴くページ。フォルダが一晩ぶんで、名前はライブの日付（`live/2026-12-18/`）。トップの「ワンマン『仮埋葬』」の段から入る。
 
-- 曲をはずすときは、`index.html` の中の `const T=[…]` からその1行を消し、同じ番号のmp3も消す（GitHubの履歴には残る）。
+- 曲をはずすときは、`index.html` の中の `const T=[…]` からその1行を消し、`music/music.json` の同じ曲の行と、同じ番号のmp3も消す（GitHubの履歴には残る）。
 - 一晩で約106MB。GitHub Pagesは全部で1GBまでなので、増やすときは置き場所を先に考える。
 - 曲のあいだの話も入っている（`h01.mp3` から。2026-12-29 本人の希望）。「曲だけつづけて聴く」で話をとばす。職場の場所がわかる言葉と、休憩のBGMだけ切ってある。
+
+## 音源（music/）
+
+トップの「音源と本」で、ライブ録音をそのまま聴けるところ。写真の下の「聴く」のボタンも同じものを鳴らす。
+
+- `music/music.json`: 出す録音と曲。1曲が1行。`t` 題、`f` 音のファイル（`dir` の中）、`d` 秒、`kashi` 歌詞のページ。曲だけで、話は入れない（話まで聴くのは `live/` のページ）。
+- `music/index.html` と `page.js`: 音源だけのページ（https://horideee.github.io/numaken-homepage/music/ ）。Weeblyに置くときは、ページに `<div id="numaken-music"></div><script src="https://horideee.github.io/numaken-homepage/music/page.js"></script>` を入れる。
+- `player.js` か `player.css` を直したら、`loader.js` と `page.js` の中の `?v=` を上げる。
 
 ## 覗き穴（nozoki/）
 

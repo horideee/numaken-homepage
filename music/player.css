@@ -1,0 +1,27 @@
+/* ライブ録音 */
+.mpl{margin:4px 0 34px}
+.mpl button,.nk .mplTop{font:inherit;color:inherit;background:none;border:0;border-radius:0;padding:0;margin:0;cursor:pointer;text-align:left;-webkit-appearance:none;appearance:none}
+.mpl button:focus-visible,.mplTop:focus-visible{outline:3px solid var(--r);outline-offset:2px}
+.mpl .mplSub{font-size:13px;color:var(--sub)}
+.mpl .mplBar{display:flex;align-items:center;gap:16px;margin:14px 0 10px;padding:14px 16px;background:#151310;color:#fff}
+.mpl .mplBig{flex:none;min-width:84px;min-height:48px;padding:0 14px;background:#fff;color:#151310;text-align:center;font-weight:bold;font-size:16px}
+.mpl .mplMid{flex:1;min-width:0}
+.mpl .mplName{font:600 17px/1.5 var(--m);letter-spacing:.04em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mpl .mplSeek{display:block;width:100%;height:28px;margin:0;accent-color:#fff;cursor:pointer}
+.mpl .mplTime{flex:none;font-size:13px;font-variant-numeric:tabular-nums;color:#cfc9bd}
+.mpl .mplList{columns:2;column-gap:4%}
+.mpl .mplRow{display:flex;align-items:stretch;border-bottom:1px solid var(--l);break-inside:avoid}
+.mpl .mplRow[hidden]{display:none}
+.mpl .mplSong{flex:1;min-width:0;display:flex;gap:10px;align-items:baseline;padding:9px 4px;min-height:44px}
+.mpl .mplSong span{flex:1;min-width:0;font:17px/1.5 var(--m)}
+.mpl .mplSong i{font-style:normal;font-size:12.5px;color:var(--sub);font-variant-numeric:tabular-nums}
+.mpl .mplSong i:first-child{flex:0 0 1.6em}
+.mpl .mplSong:hover span,.mpl .mplRow.on span{color:var(--r)}
+.mpl .mplRow.on .mplSong span{font-weight:600}
+.mpl .mplK{flex:0 0 52px;display:flex;align-items:center;justify-content:center;font-size:13px}
+.mpl .mplFoot{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;margin-top:12px;font-size:14px}
+.mpl .mplFoot a{padding:8px 0}
+.mpl .mplMore{padding:8px 18px;border:1px solid var(--ink);font-size:14px}
+.nk .mplTop{display:flex;flex-wrap:wrap;justify-content:center;gap:0 14px;align-items:baseline;width:100%;min-height:52px;padding:12px 16px;margin:14px 0 0;background:#151310;color:#fff;text-align:center;font-size:16px}
+.nk .mplTop span{font-family:var(--m)}
+@media(max-width:640px){.mpl .mplList{columns:1}.mpl .mplBar{flex-wrap:wrap;gap:8px 14px;padding:12px}.mpl .mplMid{flex:1 1 55%}.mpl .mplTime{width:100%;text-align:right}}

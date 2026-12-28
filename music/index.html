@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>music｜ヌマケン</title>
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon.png">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans&display=swap" rel="stylesheet">
+<style>
+/* Weeblyのテーマが出している外枠と同じ見た目 */
+body{margin:0;padding:29px 0;background:#2b2b2b;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+.page{background:#fff;overflow-x:hidden}
+.logo{display:block;width:119px;margin:0 auto;padding:40px 0 30px}
+.logo img{display:block;width:119px;height:40px}
+.menu{border-top:1px solid #ebebeb;border-bottom:1px solid #ebebeb;height:36px;display:flex;justify-content:center;gap:42px;font:14px/22px "Open Sans",sans-serif;letter-spacing:3px;text-transform:uppercase}
+.menu a{color:#3b3b3b;text-decoration:none;height:33px;padding-top:4px;box-sizing:border-box;border-bottom:3px solid transparent}
+.menu a.on,.menu a:hover{border-color:#2b2b2b}
+.content{max-width:960px;margin:0 auto;padding:24px 0 64px}
+.content p{font-family:Arial;color:#2a2a2a;line-height:1.8!important}
+.ham{display:none}
+@media(max-width:959px){
+body{padding:30px 0}
+.top{position:fixed;top:0;left:0;right:0;z-index:20;height:60px;background:#fff;border-bottom:1px solid #ccc}
+.logo{padding:10px 0}
+.ham{display:block;position:absolute;top:0;right:0;width:50px;height:50px;padding:0;border:0;background:none;cursor:pointer}
+.ham span,.ham span:before,.ham span:after{position:absolute;width:20px;height:2px;background:#000;content:""}
+.ham span{left:14px;top:26px}.ham span:before{left:0;top:-8px}.ham span:after{left:0;top:8px}
+.menu{display:none;position:fixed;top:0;right:0;bottom:0;z-index:30;width:66%;height:auto;box-sizing:border-box;padding:22px 30px;border:0;background:#1e1e1e;flex-direction:column;justify-content:flex-start;align-items:flex-start;gap:18px}
+.menu a{color:#fff;height:26px;padding:0;border-bottom-width:2px}
+.menu a.on,.menu a:hover{border-color:#fff}
+.open .menu{display:flex}
+.content{max-width:none;margin:0 25px 0 23px;padding:76px 0 40px}
+}
+@media(max-width:767px){.content p{line-height:1.85!important;padding-bottom:1.5em}}
+</style>
+</head>
+<body>
+<div class="page">
+<div class="top">
+<a class="logo" href="https://numaken.weebly.com/"><img src="https://numaken.weebly.com/uploads/2/5/1/2/25125902/published/1466596424.png" alt="ヌマケン"></a>
+<button class="ham" type="button" aria-label="メニュー"><span></span></button>
+<nav class="menu"><a href="https://numaken.weebly.com/">home</a><a class="on" href="./">music</a><a href="https://numaken.weebly.com/words.html">words</a><a href="https://numaken.weebly.com/about.html">about</a></nav>
+</div>
+<div class="content"><div id="numaken-music"></div></div>
+</div>
+<script>
+document.addEventListener("click",function(e){
+ var c=document.body.classList;
+ if(e.target.closest(".ham"))c.toggle("open");else if(!e.target.closest(".menu"))c.remove("open");
+});
+</script>
+<script src="page.js"></script>
+</body>
+</html>
