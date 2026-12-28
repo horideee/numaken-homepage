@@ -127,13 +127,14 @@ ed.addEventListener('click', async e => {
     let old = w.dataset.z ? await unpack(w.dataset.z) : [], text = plain(old), ps = null;
     for (;;) {
       const t = document.createElement('textarea'); t.id = 'mj-t'; t.rows = 12; t.placeholder = song ? 'ここに詩を貼る' : 'ここに文字を貼る'; t.setAttribute('aria-label', '声の文字'); t.value = text;
-      const g = document.createElement('button'), k = document.createElement('button'); g.type = k.type = 'button'; g.id = 'mj-g';
+      const g = document.createElement('button'), k = document.createElement('button'), o = document.createElement('button'); g.type = k.type = o.type = 'button'; g.id = 'mj-g'; o.id = 'mj-w'; o.textContent = 'よく使う言葉'; o.onclick = () => $('dlg').pick('words');
       k.textContent = '「僕」「俺」をひらがなにする'; k.onclick = () => { t.value = kana(t.value); see(); };
-      const see = () => { const none = !t.value.trim(); g.hidden = !none && !song; g.textContent = none ? 'Geminiで文字にする' : 'Geminiで歌と合わせる'; k.hidden = kana(t.value) === t.value; };
+      const see = () => { const none = !t.value.trim(); g.hidden = !none && !song; g.textContent = none ? 'Geminiで文字にする' : 'Geminiで歌と合わせる'; o.hidden = !none; k.hidden = kana(t.value) === t.value; };
       t.oninput = see; see(); g.onclick = () => $('dlg').pick('gem');
-      const v = await ask(song ? '歌の詩。空にして保存すると、消えます。' : '声の文字。空にして保存すると、消えます。', { yes: '保存', body: [g, t, k] });
+      const v = await ask(song ? '歌の詩。空にして保存すると、消えます。' : '声の文字。空にして保存すると、消えます。', { yes: '保存', body: [g, t, k, o] });
       if (!v) return;
       text = t.value.replace(/\r/g, '').trim();
+      if (v === 'words') { await editWords(); continue; }
       if (v !== 'gem') break;
       try {
         if (text) { const x = carry(old, lines(text)); if (await timeSong(x, ...await sound(), len())) { old = x; break; } }
@@ -209,6 +210,16 @@ async function gemini(buf, type, prompt, schema) {
 const S = (type, more) => ({ type, ...more }), STR = S('STRING'), list = items => S('ARRAY', { items });
 const kana = t => t.replace(/([公下忠従]僕)|僕/g, (m, x) => x || 'ぼく').replace(/俺/g, 'おれ');
 const RULE = '一人称の「僕」「俺」は、かならずひらがなで「ぼく」「おれ」と書く。言っていない言葉は足さない。';
+/* よく使う言葉。声といっしょにGeminiへ渡す。直したものはこの端末に残る */
+const WORDS = ['能登（のと）', '珠洲（すず）', '飯田町（いいだまち）', '千羽鶴（せんばづる）', '歌の千羽鶴', '越谷（こしがや）', 'ごりごりハウス', '沼田謙二朗（ぬまたけんじろう）', 'ヌマケン', 'ホリデーくん', 'ローカルフォーク', 'サイレンスゲリラ', 'フィールドフォーク', '定住ボーイズ', '仮埋葬（かりまいそう）', '避難日記', 'はてなブログ', 'Gemini（ジェミニ）', 'Claude（クロード）'].join('\n');
+const words = async () => await get('kv', 'words') ?? WORDS;
+async function editWords() {
+  const t = document.createElement('textarea'); t.id = 'wd-t'; t.rows = 12; t.value = await words(); t.setAttribute('aria-label', 'よく使う言葉');
+  if (await ask('よく使う言葉。一行に一つ。まちがえやすいものは、（ ）に読みを入れてください。', { yes: '保存', body: [t] })) await put('kv', 'words', t.value.trim());
+}
+const hint = async () => { const w = (await words()).split('\n').map(x => x.trim()).filter(Boolean); return w.length ? `
+・つぎの言葉がよく出てくる。（ ）の中は読み。音が近く、話の流れに合うときは、この字で書く。読みは書かない。言っていないのに入れない。
+${w.join('、')}` : ''; };
 /* しゃべり：段落の並び */
 async function hear(buf, type) {
   const r = await gemini(buf, type, `日本語の話し声です。話した言葉を、そのまま文字にしてください。
@@ -216,7 +227,7 @@ async function hear(buf, type) {
 ・句読点をつける。人の言葉や会話は「」でくくる。
 ・話が変わるところで段落を分ける。
 ・聞きとれないところは、想像で埋めずに（聞きとれず）と書く。
-・${RULE}`, S('OBJECT', { properties: { paragraphs: list(STR) }, required: ['paragraphs'] }));
+・${RULE}${await hint()}`, S('OBJECT', { properties: { paragraphs: list(STR) }, required: ['paragraphs'] }));
   if (!r) return null;
   const p = (r.paragraphs || []).map(x => kana(String(x)).trim()).filter(Boolean); if (!p.length) throw oops('しゃべっている声が見つかりませんでした。');
   return p.map(x => [[null, x]]);
@@ -229,7 +240,7 @@ async function hearSong(buf, type, len) {
 ・行の終わりに句読点はつけない。くり返しも、歌ったとおりに書く。
 ・time には、その行を歌いはじめる時刻を MM:SS.s の形で書く。
 ・聞きとれないところは、想像で埋めずに（聞きとれず）と書く。
-・${RULE}`, S('OBJECT', { properties: { stanzas: list(S('OBJECT', { properties: { lines: list(S('OBJECT', { properties: { time: STR, text: STR }, required: ['time', 'text'] })) }, required: ['lines'] })) }, required: ['stanzas'] }));
+・${RULE}${await hint()}`, S('OBJECT', { properties: { stanzas: list(S('OBJECT', { properties: { lines: list(S('OBJECT', { properties: { time: STR, text: STR }, required: ['time', 'text'] })) }, required: ['lines'] })) }, required: ['stanzas'] }));
   if (!r) return null;
   const ps = (r.stanzas || []).map(p => (p.lines || []).filter(x => String(x.text || '').trim()).map((x, i, a) => [sec(x.time), kana(String(x.text)).trim() + (i < a.length - 1 ? '\n' : '')])).filter(p => p.length);
   if (!ps.length) throw oops('歌っている声が見つかりませんでした。');
@@ -767,8 +778,9 @@ $('b-list').addEventListener('click', async () => {
       if (h) { headHtml = h.outerHTML; await put('kv', 'head', headHtml); break; }
     }
     const row = (t, v) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = () => $('dlg').pick(v); return b; };
-    const pick = await ask('どの日記を開きますか。', { yes: '', body: [row('新しい日記', 'new'), ...r.entries.map(e => row(`${e.draft ? '［下書き］' : ''}${e.title || '（題名なし）'}`, e)), row('設定', 'set')] });
+    const pick = await ask('どの日記を開きますか。', { yes: '', body: [row('新しい日記', 'new'), ...r.entries.map(e => row(`${e.draft ? '［下書き］' : ''}${e.title || '（題名なし）'}`, e)), row('よく使う言葉', 'words'), row('設定', 'set')] });
     if (!pick) return;
+    if (pick === 'words') { await editWords(); return; }
     if (pick === 'set') { await settings(true); return; }
     if (pick !== 'new' && pick.html == null) { await ask('この日記は「見たまま」ではないので、ここでは開けません。', { no: '' }); return; }
     if (doc.touched && !await ask('いま書いているものは、まだ送っていません。捨てて開きますか。', { yes: '捨てて開く' })) return;
