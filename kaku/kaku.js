@@ -360,7 +360,7 @@ function filter(type, rate, hz, dB = 0) {
   return x => { const y = (b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2) / a0; x2 = x1; x1 = x; y2 = y1; y1 = y; return y; };
 }
 /* こもった録音だけ、声の立つところ（1〜6kHz）を起こす。スマホのようにもう立っている音は変えない */
-function clear(f, rate) {
+function clear(f, rate, song) {
   const l1 = filter('hp', rate, 60), l2 = filter('lp', rate, 500), m1 = filter('hp', rate, 1000), m2 = filter('lp', rate, 6000);
   const B = Math.round(rate * .4), L = [], M = [];
   for (let i = 0; i + B <= f.length; i += B) {
@@ -372,6 +372,11 @@ function clear(f, rate) {
   if (!l || !m) return 0;
   const lack = Math.min(10, -6.5 - 10 * Math.log10(m / l)); // スマホの録音と比べて足りない分。10dBまで
   if (lack < 2) return 0;
+  if (song) { // 歌はひかえめに。上は4dBまで、下は少しだけ
+    const k = Math.min(4, lack / 2), a = filter('ls', rate, 280, -k / 2), b = filter('hs', rate, 1300, k);
+    for (let i = 0; i < f.length; i++) f[i] = b(a(f[i]));
+    return lack;
+  }
   const h = filter('hp', rate, 75), a = filter('ls', rate, 280, -lack / 2), b = filter('hs', rate, 1300, lack / 2);
   for (let i = 0; i < f.length; i++) f[i] = b(a(h(f[i])));
   return lack;
@@ -398,7 +403,7 @@ function limit(f, rate, g) {
   for (let i = 0; i < f.length; i++) { const k = Math.floor(i / H), t = i / H - k; f[i] *= g * (low[k] + (low[k + 1] - low[k]) * t); }
 }
 
-/* 弾き語り：音の質は変えない。全体を同じだけ上げて、飛び出した山だけ少し下げる */
+/* 弾き語り：強弱は残す。全体を同じだけ上げて、飛び出した山だけ少し下げる */
 function level(f, rate) {
   let p = 0, e = 0, n = 0; const B = Math.round(rate * .4);
   for (let i = 0; i + B <= f.length; i += B) { let q = 0; for (let j = i; j < i + B; j++) { q += f[j] * f[j]; p = Math.max(p, Math.abs(f[j])); } if (q / B > 1e-6) { e += q / B; n++; } }
@@ -414,7 +419,7 @@ async function toMp3(blob, song) {
   let buf; try { buf = await ac.decodeAudioData(await blob.arrayBuffer()); } finally { ac.close(); }
   const rate = [44100, 48000, 32000].includes(buf.sampleRate) ? buf.sampleRate : 0;
   if (!rate) return null;
-  const f = buf.getChannelData(0); if (song) level(f, rate); else { clear(f, rate); even(f, rate); }
+  const f = buf.getChannelData(0); clear(f, rate, song); if (song) level(f, rate); else even(f, rate);
   const enc = new lamejs.Mp3Encoder(1, rate, song ? 192 : 96), out = [], N = 1152, s = new Int16Array(N);
   for (let i = 0; i < f.length; i += N) {
     const n = Math.min(N, f.length - i);
