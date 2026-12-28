@@ -72,7 +72,7 @@ async function call(action, data) {
 /* ---------- 声の部品 ---------- */
 const KOE = 'https://horideee.github.io/numaken-homepage/koe/';
 /* id：この端末で録ったばかりの声。file：もう置いてある声。html：よその音声（中身を変えずに持っておく） */
-function widget({ id, file, html, src, title = '', song }) {
+function widget({ id, file, html, src, title = '', song, z }) {
   const w = document.createElement('span');
   w.className = 'koe'; w.contentEditable = 'false';
   if (id) w.dataset.koe = id; else if (file) w.dataset.file = file; else w.dataset.html = html;
@@ -87,8 +87,121 @@ function widget({ id, file, html, src, title = '', song }) {
     n.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); n.blur(); } };
     w.append(n);
   }
-  w.append(a, mk('移動', 'mv'), mk('消す', 'del'));
+  w.append(a);
+  if (!html) { const b = mk('文字', 'mj'); w.append(b); setMoji(w, z); }
+  w.append(mk('移動', 'mv'), mk('消す', 'del'));
   return w;
+}
+/* 声の文字。z は [[[はじまる秒, 文], …], …段落] を縮めたもので、日記に出すアドレスの # のうしろに入れる */
+function setMoji(w, z) {
+  if (z) w.dataset.z = z; else delete w.dataset.z;
+  const b = w.querySelector('.mj'); b.textContent = z ? '文字あり' : '文字'; b.classList.toggle('has', !!z);
+}
+async function pack(ps) {
+  const b = new Uint8Array(await new Response(new Blob([JSON.stringify(ps)]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());
+  let s = ''; for (const x of b) s += String.fromCharCode(x);
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+async function unpack(z) {
+  const b = Uint8Array.from(atob(z.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+  return JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text());
+}
+const plain = ps => ps.map(p => p.map(x => x[1]).join('')).join('\n\n');
+/* 日記に出す、開け閉めできる文字 */
+function mojiBox(w, file) {
+  const d = document.createElement('details'), s = document.createElement('summary'), f = document.createElement('iframe');
+  s.textContent = '文字で読む'; s.setAttribute('style', 'cursor:pointer;font-size:85%');
+  f.setAttribute('src', `${KOE}m.html?k=${file}#${w.dataset.z}`); f.setAttribute('title', '声の文字');
+  f.setAttribute('style', 'display:block;width:100%;max-width:480px;height:240px;border:0;margin:6px 0');
+  d.append(s, f); return d;
+}
+ed.addEventListener('click', async e => {
+  const b = e.target.closest('.mj'); if (!b || rec || busy || moving) return;
+  const w = b.closest('.koe'); busy = true; lock(true);
+  try {
+    const t = document.createElement('textarea'); t.id = 'mj-t'; t.rows = 12; t.placeholder = 'ここに文字を貼る'; t.setAttribute('aria-label', '声の文字');
+    t.value = w.dataset.z ? plain(await unpack(w.dataset.z)) : '';
+    const k = document.createElement('button'); k.type = 'button'; k.textContent = '「僕」「俺」をひらがなにする';
+    const see = () => { k.hidden = !/[僕俺]/.test(t.value); }; t.oninput = see; see();
+    k.onclick = () => { t.value = t.value.replace(/僕/g, 'ぼく').replace(/俺/g, 'おれ'); see(); };
+    if (!await ask('声の文字。空にして保存すると、消えます。', { yes: '保存', body: [t, k] })) return;
+    const text = t.value.replace(/\r/g, '').trim();
+    if (!text) setMoji(w, '');
+    else {
+      state('声と文字を合わせています');
+      let ps = null;
+      if (!w.dataset.song) { // 歌とまわりの音は、伴奏などで外れるので時間をつけない
+        const own = w.dataset.koe && await get('koe', w.dataset.koe);
+        const buf = own ? own.buf.slice(0) : await fetch(w.querySelector('audio').src).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); });
+        ps = await fit(text, buf).catch(() => null);
+      }
+      setMoji(w, await pack(ps || text.split(/\n{2,}/).map(p => [[null, p]])));
+    }
+    await save();
+  } catch { await ask('文字をつけられませんでした。電波のあるところで、もう一度ためしてください。', { no: '' }); }
+  finally { busy = false; lock(false); state(''); }
+});
+/* 文を短く切って、声の切れ目に合わせる。声の長さと文の長さがいちばん釣り合う切り方を選ぶ */
+function phrases(p) {
+  const out = []; let x = '', deep = 0;
+  const words = s => s.replace(/[。！？!?、…\n\s」』「『（）()]/g, '').length;
+  for (let i = 0; i < p.length; i++) {
+    const c = p[i]; x += c;
+    if (/[「『（(]/.test(c)) deep++; else if (/[」』）)]/.test(c)) deep = Math.max(0, deep - 1);
+    if (/[。！？!?、…\n]/.test(p[i + 1] || '') || /[」』）)]/.test(p[i + 1] || '')) continue; // 句読点と閉じ括弧は前の文につける
+    // 括弧の中の「、」では切らない。短すぎるもの（「まあ、」など）は、つぎとつなぐ
+    const stop = /[。！？!?…\n][」』）)]*$/.test(x);
+    if ((stop && (!deep || x.length > 30) || (/、$/.test(x) && !deep && words(x) > 2)) && words(x) > 1) { out.push(x); x = ''; }
+  }
+  if (x) { if (words(x) || !out.length) out.push(x); else out[out.length - 1] += x; }
+  return out;
+}
+const weight = s => { let w = 0; for (const c of s) w += /[ゃゅょぁぃぅぇぉャュョァィゥェォ]/.test(c) ? .2 : /[ぁ-んァ-ヶー]/.test(c) ? 1 : /[一-龠々]/.test(c) ? 1.8 : /[0-9０-９]/.test(c) ? 2 : /[A-Za-z]/.test(c) ? .8 : 0; return Math.max(.5, w); };
+async function fit(text, buf) {
+  const O = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  let c; for (const r of [8000, 22050, 44100]) try { c = new O(1, 1, r); break; } catch { /* 次の細かさで */ }
+  const a = await c.decodeAudioData(buf);
+  return align(text, a.getChannelData(0), a.sampleRate);
+}
+function align(text, d, rate) {
+  const F = .02, n = Math.round(rate * F), v = [];
+  for (let i = 0; i + n <= d.length; i += n) { let x = 0; for (let j = i; j < i + n; j++) x += d[j] * d[j]; v.push(Math.sqrt(x / n)); }
+  const s = [...v].sort((x, y) => x - y), floor = Math.max(s[Math.floor(v.length * .92)] * .07, s[Math.floor(v.length * .05)] * 2);
+  const on = v.map(x => x > floor);
+  // V[i]：i までに声が出ていた長さ。切れ目の候補は、黙ったあとの出だしと、声の途中の0.3秒ごと
+  const V = [0]; for (const x of on) V.push(V[V.length - 1] + (x ? F : 0));
+  const cand = []; let quiet = 9, begun = false;
+  on.forEach((x, i) => {
+    if (x) { if (quiet >= .12 || !begun) cand.push([i, begun ? quiet : 9]); else if (i % 15 === 0) cand.push([i, 0]); quiet = 0; begun = true; } else quiet += F;
+  });
+  if (!cand.length) throw new Error('声がない');
+  const ps = text.split(/\n{2,}/).map(phrases), seg = ps.flat(), last = ps.map(p => p.length); { let q = 0; last.forEach((x, i) => { q += x; last[i] = q; }); }
+  const w = seg.map(weight), W = w.reduce((x, y) => x + y, 0), all = V[V.length - 1], per = all / W;
+  const reach = Math.max(12, all * .12); // 平均の速さからのずれは、ここまで許す
+  let acc = 0, prev = [{ c: 0, j: 0, from: null }];
+  const back = [];
+  for (let i = 1; i < seg.length; i++) { // i 番目の文が始まる場所を決める
+    acc += w[i - 1]; const want = acc * per, e = w[i - 1] * per, end = seg[i - 1], big = last.includes(i) ? 2 : /[。！？!?\n]/.test(end) ? 1.4 : .7, cur = [];
+    for (let j = 1; j < cand.length; j++) {
+      const [f, q] = cand[j]; if (Math.abs(V[f] - want) > reach) continue;
+      const gap = q ? big * Math.max(0, 1 - q / (big > 1 ? .7 : .35)) : big * 2.2; let b = null;
+      for (const p of prev) {
+        if (p.j >= j) break;
+        const u = V[f] - V[cand[p.j][0]]; if (u < e * .3 || u > e * 3 + .6) continue;
+        const l = Math.log((u + .15) / (e + .15)), x = p.c + l * l * 3 * Math.min(2, .5 + e / 2) + gap; if (!b || x < b.c) b = { c: x, j, from: p };
+      }
+      if (b) cur.push(b);
+    }
+    if (!cur.length) return plan(ps, w, V, per); // うまく合わないときは、長さの割合で
+    prev = cur; back.push(cur);
+  }
+  let best = null; for (const p of prev) { const u = all - V[cand[p.j][0]], e = w[w.length - 1] * per, l = Math.log((u + .15) / (e + .15)), x = p.c + l * l * 3; if (!best || x < best.x) best = { x, p }; }
+  const t = []; for (let p = best.p; p; p = p.from) t.unshift(cand[p.j][0] * F);
+  let q = 0; return ps.map((p, i) => p.map(x => [Math.round(t[q++] * 10) / 10, x]));
+}
+function plan(ps, w, V, per) {
+  let acc = 0, i = 0, q = 0;
+  return ps.map(p => p.map(x => { while (i < V.length - 1 && V[i] < acc * per) i++; acc += w[q++]; return [Math.round(i * .2) / 10, x]; }));
 }
 /* 日記に出す再生の形。見た目は koe/p.html を直せば、前の日記も全部変わる */
 function player(w, file) {
@@ -150,14 +263,16 @@ async function show(html) {
   for (const w of t.querySelectorAll('.koe')) {
     if (w.dataset.koe) {
       const k = await get('koe', w.dataset.koe);
-      if (k) w.replaceWith(widget({ id: w.dataset.koe, title: w.dataset.title, song: w.dataset.song, src: URL.createObjectURL(new Blob([k.buf], { type: k.type })) })); else w.remove();
-    } else if (w.dataset.file) w.replaceWith(widget({ file: w.dataset.file, title: w.dataset.title, song: w.dataset.song }));
+      if (k) w.replaceWith(widget({ id: w.dataset.koe, title: w.dataset.title, song: w.dataset.song, z: w.dataset.z, src: URL.createObjectURL(new Blob([k.buf], { type: k.type })) })); else w.remove();
+    } else if (w.dataset.file) w.replaceWith(widget({ file: w.dataset.file, title: w.dataset.title, song: w.dataset.song, z: w.dataset.z }));
     else if (w.dataset.html) w.replaceWith(new DOMParser().parseFromString(w.dataset.html, 'text/html').body.firstChild);
   }
+  const mojis = {};
+  for (const f of t.querySelectorAll(`details iframe[src^="${KOE}m.html"]`)) { const u = new URL(f.getAttribute('src')); mojis[u.searchParams.get('k')] = u.hash.slice(1); f.closest('details').remove(); }
   for (const f of t.querySelectorAll('iframe[src], audio[src]')) {
     const src = f.getAttribute('src'); if (f.closest('.koe') || !src.startsWith(KOE)) continue;
     const u = new URL(src), file = f.tagName === 'IFRAME' ? u.searchParams.get('k') || '' : u.pathname.split('/').pop();
-    if (/^[0-9a-f]{16}\.\w+$/.test(file)) f.replaceWith(widget({ file, title: u.searchParams.get('t') || '', song: u.searchParams.get('s') }));
+    if (/^[0-9a-f]{16}\.\w+$/.test(file)) f.replaceWith(widget({ file, title: u.searchParams.get('t') || '', song: u.searchParams.get('s'), z: mojis[file] }));
   }
   for (const a of t.querySelectorAll('audio[src]')) if (!a.closest('.koe')) a.replaceWith(widget({ html: a.outerHTML, src: a.getAttribute('src') }));
   ed.replaceChildren(...t.childNodes);
@@ -170,8 +285,11 @@ function output(urls) {
   for (const p of c.querySelectorAll('[data-gap]')) if (empty(p)) p.remove(); else p.removeAttribute('data-gap');
   for (const w of c.querySelectorAll('.koe')) {
     const t = document.createElement('template');
-    if (w.dataset.koe) t.content.append(player(w, urls[w.dataset.koe].split('/').pop()));
-    else if (w.dataset.file) t.content.append(player(w, w.dataset.file));
+    const file = w.dataset.koe ? urls[w.dataset.koe].split('/').pop() : w.dataset.file;
+    if (file) {
+      t.content.append(player(w, file));
+      if (w.dataset.z) { const p = w.closest('p'), box = mojiBox(w, file); if (p) p.after(box); else t.content.append(box); } // p の中には置けない
+    }
     else t.innerHTML = w.dataset.html;
     w.replaceWith(t.content);
   }

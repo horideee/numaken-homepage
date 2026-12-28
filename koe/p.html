@@ -63,6 +63,15 @@ button:focus-visible,input:focus-visible{outline:2px solid #2f6fe0;outline-offse
   // ほかの声を鳴らしたら、こちらは止まる
   const ch = 'BroadcastChannel' in window ? new BroadcastChannel('koe') : null, me = Math.random();
   if (ch) ch.onmessage = e => { if (e.data !== me) a.pause(); };
+  // 下に開いた文字へ、いまの秒を知らせる。文字を押されたら、そこから鳴らす
+  const mj = 'BroadcastChannel' in window ? new BroadcastChannel('moji') : null;
+  if (mj) {
+    let tick; const tell = () => mj.postMessage({ k, at: a.ended ? -1 : a.currentTime });
+    a.addEventListener('playing', () => { clearInterval(tick); tick = setInterval(tell, 100); });
+    for (const e of ['pause', 'ended']) a.addEventListener(e, () => { clearInterval(tick); tell(); });
+    a.addEventListener('seeked', tell);
+    mj.onmessage = ({ data: d }) => { if (d.k !== k || d.to == null) return; a.currentTime = d.to; if (a.paused) $('play').click(); };
+  }
   $('play').onclick = () => { if (a.paused) { if (ch) ch.postMessage(me); a.play().catch(() => {}); } else a.pause(); };
   $('kao').onclick = () => $('play').click();
   // 口：声の大きさを先に測っておき、いま鳴っている所を見て動かす（音の出口には触らない）
