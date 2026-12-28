@@ -1,0 +1,38 @@
+name: Archive SILEN public site
+on:
+  push:
+    branches: [archive/silen-weebly]
+    paths: [.github/workflows/silen-archive.yml]
+permissions:
+  contents: write
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy public pages and assets
+        run: |
+          mkdir -p silen
+          cd silen
+          cat > sources.txt <<'EOF'
+          https://silensilensilen.weebly.com/
+          https://silensilensilen.weebly.com/315321996822238-123561236512394124261238112428123991236512383.html
+          https://silensilensilen.weebly.com/2998312392275151243432771123601242712290.html
+          https://silensilensilen.weebly.com/12469124521248812454124981252512471.html
+          https://silensilensilen.weebly.com/12469124521252412531-12503125241249612540124721251912531.html
+          https://silensilensilen.weebly.com/315322010822238-32202246132010724907234593532812408.html
+          EOF
+          curl -fsSL --max-time 25 https://silensilensilen.weebly.com/sitemap.xml | grep -oE 'https://silensilensilen.weebly.com/[^<" ]*' >> sources.txt || true
+          wget --recursive --level=inf --page-requisites --convert-links --adjust-extension --span-hosts --domains=silensilensilen.weebly.com,cdn2.editmysite.com,cdn1.editmysite.com,cdn3.editmysite.com,fonts.gstatic.com,fonts.googleapis.com --exclude-directories=/apps/ --timeout=20 --tries=2 --wait=0.15 --no-verbose -i sources.txt 2> ../silen.log || true
+          tail -20 ../silen.log
+          test -s silensilensilen.weebly.com/index.html
+          find . -type f -size +90M -print > ../oversize
+          test ! -s ../oversize
+          find . -type f | sort > ../inventory.txt
+          mv ../inventory.txt .
+          grep -E 'ERROR|failed|404|403' ../silen.log > errors.txt || true
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f -- .
+          git commit -m "Archive SILEN pages and local assets" && git push origin HEAD:archive/silen-weebly
