@@ -75,16 +75,55 @@ function widget({ id, html, src }) {
   if (id) w.dataset.koe = id; else w.dataset.html = html;
   const a = document.createElement('audio');
   a.controls = true; a.preload = 'metadata'; a.src = src;
-  const b = document.createElement('button');
-  b.type = 'button'; b.textContent = '消す'; b.className = 'del';
-  w.append(a, b);
+  const mk = (t, c) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.className = c; return b; };
+  w.append(a, mk('移動', 'mv'), mk('消す', 'del'));
   return w;
 }
 ed.addEventListener('click', async e => {
   const b = e.target.closest('.del');
-  if (!b || rec || busy) return;
+  if (!b || rec || busy || moving) return;
   if (await ask('この声を消しますか。', { yes: '消す' })) { b.closest('.koe').remove(); save(); }
 });
+
+/* 移動：「移動」を押してから、置きたい行を押す。その行の下に入る。題名を押すと一番上 */
+let moving = null;
+function move(w) {
+  moving = w; document.activeElement.blur();
+  ed.contentEditable = 'false'; titleEl.readOnly = true; lock(true);
+  w.classList.add('going'); document.body.classList.add('moving');
+  $('tools').hidden = true; $('mvbar').hidden = false;
+}
+function moved(to) {
+  const w = moving; if (!w) return; moving = null;
+  w.classList.remove('going'); if (!w.className) w.className = 'koe';
+  document.body.classList.remove('moving');
+  $('tools').hidden = false; $('mvbar').hidden = true;
+  ed.contentEditable = 'true'; titleEl.readOnly = false; lock(false);
+  if (!to || w.contains(to)) return;
+  const from = w.closest('li') || block(w);
+  const line = to !== titleEl && (to.closest('li') || block(to));
+  if (line === from && !textAfter(w, from)) return;
+  if (!line || isHead(line) || !/^(LI|P|DIV)$/.test(line.tagName)) {
+    const p = document.createElement('p'); p.append(w);
+    if (line) line.after(p); else ed.prepend(p);
+  } else {
+    if (empty(line)) line.replaceChildren(w); else line.append(w);
+  }
+  // 声だけの行だったら、抜けたあとの空の行を残さない
+  if (from !== line && empty(from)) { const u = from.parentNode; from.remove(); if (u !== ed && !u.children.length) u.remove(); }
+  caret = null; w.scrollIntoView({ block: 'nearest' }); save();
+}
+document.addEventListener('click', e => {
+  const m = !moving && e.target.closest('.mv');
+  if (m) { if (!rec && !busy) move(m.closest('.koe')); return; }
+  if (!moving) return;
+  if (e.target === titleEl) moved(titleEl);
+  else if (e.target === ed) { // 行のすき間や余白を押したときは、いちばん近い上の行
+    const l = [...ed.querySelectorAll('li,p,h1,h2,h3,h4,h5,h6,blockquote')].filter(x => x.getBoundingClientRect().top <= e.clientY).pop();
+    moved(l || titleEl);
+  } else if (ed.contains(e.target)) moved(e.target);
+});
+$('b-mvno').addEventListener('click', () => moved(null));
 
 /* はてなから来た、またはこの端末に残していた本文を、書ける形にする */
 async function show(html) {
@@ -135,7 +174,7 @@ function save(mine = true) { // mine: 本人が書いた、録ったとき
 }
 let tm; const later = () => { clearTimeout(tm); tm = setTimeout(() => save(), 400); };
 ed.addEventListener('input', later); titleEl.addEventListener('input', later);
-document.addEventListener('visibilitychange', () => { if (document.hidden) { if (rec) finish(true); save(false); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { moved(null); if (rec) finish(true); save(false); } });
 
 document.addEventListener('selectionchange', () => {
   const s = getSelection();
@@ -148,6 +187,7 @@ function setCaret(n, end) {
 // 道具のボタンで、書いている場所とキーボードを失わないように
 for (const b of document.querySelectorAll('#tools button')) b.addEventListener('pointerdown', e => e.preventDefault());
 
+const isHead = e => /^H\d$/.test(e.tagName) || (e.tagName === 'P' && /^▼\s*\d[\d:：]*\s*$/.test(e.textContent));
 function block(n) { while (n && n.parentNode !== ed) n = n.parentNode; return n; }
 const newLi = () => { const u = document.createElement('ul'), l = document.createElement('li'); l.append(document.createElement('br')); u.append(l); return u; };
 /* いつもの▼時刻と同じ見出しの付け方をまねる */
@@ -244,7 +284,7 @@ function lock(on) { for (const i of ['b-list', 'b-draft', 'b-pub']) $(i).disable
 function paste(w) {
   const at = caret && ed.contains(caret.endContainer) ? caret.cloneRange() : null;
   let head = at && at.endContainer !== ed && block(at.endContainer); // ▼時刻や見出しの中には入れず、下に置く
-  if (head && !/^H\d$/.test(head.tagName) && !(head.tagName === 'P' && /^▼\s*\d[\d:：]*\s*$/.test(head.textContent))) head = null;
+  if (head && !isHead(head)) head = null;
   if (!at || at.endContainer === ed || head) {
     const p = document.createElement('p'); p.append(w);
     const t = head ? head : at && ed.childNodes[at.endOffset - 1];
