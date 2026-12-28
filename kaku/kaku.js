@@ -419,8 +419,8 @@ function level(f, rate) {
   for (let i = 0; i + B <= f.length; i += B) { let q = 0; for (let j = i; j < i + B; j++) { q += f[j] * f[j]; p = Math.max(p, Math.abs(f[j])); } if (q / B > 1e-6) { e += q / B; n++; } }
   for (let i = f.length - f.length % B; i < f.length; i++) p = Math.max(p, Math.abs(f[i]));
   if (!n || !p) return;
-  // 声の録音と並べても小さく聞こえないように。いちばん大きい山は、下げても6dBまで
-  limit(f, rate, Math.min(.89 / p * 2, 10 ** ((-16 - 10 * Math.log10(e / n)) / 20), 16));
+  // 声の録音より少し大きめに（本人の耳で決めた）。いちばん大きい山は、下げても11dBまで
+  limit(f, rate, Math.min(.89 / p * 3.5, 10 ** ((-13 - 10 * Math.log10(e / n)) / 20), 16));
 }
 
 /* どの端末でも鳴り、長さも正しく出るよう、MP3にする */
