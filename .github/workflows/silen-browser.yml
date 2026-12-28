@@ -17,15 +17,20 @@ jobs:
           from playwright.sync_api import sync_playwright
           from pathlib import Path
           import requests
-          css=Path('silen/files/main_style.css')
-          for domain in ['silen-ce.weebly.com','silensilensilen.weebly.com']:
-              try:
-                  r=requests.get('https://'+domain+'/files/theme/images/default-bg.jpg',timeout=6)
-                  if r.ok and r.content.startswith(b'\xff\xd8'):
-                      Path('silen/files/theme/images/default-bg.jpg').write_bytes(r.content)
-                      css.write_text(css.read_text().replace('url(data:,)','url(theme/images/default-bg.jpg)'))
-                      break
-              except Exception:pass
+          import re
+          url='https://dixietemplatecom.ipage.com/member.baamboostudio.com/X/patterns/greyzz.png'
+          pat=Path('silen/files/theme/images/greyzz.png')
+          try:
+              r=requests.get(url,timeout=8)
+              if r.content.startswith(b'\x89PNG'):pat.write_bytes(r.content)
+          except Exception:pass
+          for f in Path('silen').glob('*.html'):
+              s=f.read_text().replace('element.parentNode.removeChild(element);','if(element && element.parentNode) element.parentNode.removeChild(element);')
+              s=re.sub(r'<script src=["\x27](?:cdn2.editmysite.com/js/site/main-customer-accounts-site.js|vendor/cdn/js/site/main-commerce-browse.js)["\x27]></script>','',s)
+              s=s.replace(url.replace('/','\\/'),url)
+              if pat.exists():s=s.replace(url,'files/theme/images/greyzz.png')
+              else:s=s.replace('url('+url+')','linear-gradient(#eee,#eee)').replace(url,'')
+              f.write_text(s)
           errors=set()
           with sync_playwright() as pw:
               br=pw.chromium.launch(channel='chrome',args=['--no-sandbox'])
@@ -46,5 +51,5 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add silen browser.txt
-          git commit -m "Record offline Chrome checks on staging only"
+          git commit -m "Remove inactive account and store requests and check offline pages"
           git push
