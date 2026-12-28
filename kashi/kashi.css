@@ -1,0 +1,13 @@
+/* 歌詞 */
+.ksi{text-align:center;max-width:640px;margin:34px auto 38px}
+.ksi .ksiH{font:600 17px/1.6 var(--m);letter-spacing:.12em;margin:0 0 6px}
+.ksi .ksiW{height:150px;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.ksi .ksiP,.ksi .ksiT{flex:none;font-family:var(--m);text-wrap:balance;word-break:auto-phrase;overflow-wrap:anywhere}
+.ksi .ksiP{font-size:15px;line-height:1.7;color:var(--sub);opacity:.6;min-height:1.7em;margin-bottom:8px}
+.ksi .ksiT{font-size:25px;line-height:1.6;letter-spacing:.03em;min-height:3.2em;animation:ksiIn 1.1s ease both}
+@keyframes ksiIn{from{opacity:0;filter:blur(3px)}to{opacity:1;filter:none}}
+.ksi .ksiF{font-size:14px;line-height:1.9;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 18px}
+.ksi .ksiB{font:inherit;font-size:13px;color:var(--sub);background:none;border:0;padding:6px 4px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:560px){.ksi .ksiW{height:170px}.ksi .ksiT{font-size:21px}.ksi .ksiP{font-size:14px}}
+@media(max-width:350px){.ksi .ksiW{height:192px}}
+@media(prefers-reduced-motion:reduce){.ksi .ksiT{animation:none}}
