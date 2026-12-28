@@ -4,7 +4,7 @@
   font-style: normal;
   font-weight: 400;
   src: url('regular.eot'); /* IE9 Compat Modes */
-  src: url('regular.eot%3F') format('embedded-opentype'), /* IE6-IE8 */
+  src: url('regular.eot') format('embedded-opentype'), /* IE6-IE8 */
        url('regular.woff2') format('woff2'), /* Super Modern Browsers */
        url('regular.woff') format('woff'), /* Modern Browsers */
        url('regular.ttf') format('truetype'); /* Safari, Android, iOS */
@@ -15,7 +15,7 @@
   font-style: normal;
   font-weight: 700;
   src: url('bold.eot'); /* IE9 Compat Modes */
-  src: url('bold.eot%3F') format('embedded-opentype'), /* IE6-IE8 */
+  src: url('bold.eot') format('embedded-opentype'), /* IE6-IE8 */
        url('bold.woff2') format('woff2'), /* Super Modern Browsers */
        url('bold.woff') format('woff'), /* Modern Browsers */
        url('bold.ttf') format('truetype'); /* Safari, Android, iOS */
