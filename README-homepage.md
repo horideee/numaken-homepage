@@ -8,7 +8,7 @@
 - `words.json`: wordsページの一覧。1行が1件。`date` を書くと日付つきの行、書かないと一行だけの行になる。`note` は小さい説明、`"new": true` で「あたらしい」が付く。
 - `words.css` / `words.js`: wordsページのデザインと、読み込み役
 - `past.js`: 過去のライブ（past-live.html）の末尾に、終わったライブを schedule.json から出す。2026年12月23日までの分はWeeblyに直接書いてある。
-- `index.html`: GitHub Pages単体プレビュー。題字とメニュー（home/words/about）はここにある。Weeblyでは元のヘッダーが出るので top-content.html には入れない。
+- `index.html`: GitHub Pages単体プレビュー。題字とメニュー（home/music/words/about）はここにある。Weeblyでは元のヘッダーが出るので top-content.html には入れない。
 
 Weeblyトップに入っているコード（2026-12-26に切替済み。普段は触らない）:
 
@@ -42,7 +42,7 @@ words（words.html）:
 
 ## 音源（music/）
 
-トップの「音源と本」で、ライブ録音をそのまま聴けるところ。写真の下の「聴く」のボタンも同じものを鳴らす。
+トップの「音源と本」で、ライブ録音をそのまま聴けるところ。写真の下の「聴く」のボタンは、同じものを鳴らして、ここまで画面をすべらせる。
 
 - `music/music.json`: 出す録音と曲。1曲が1行。`t` 題、`f` 音のファイル（`dir` の中）、`d` 秒、`kashi` 歌詞のページ。曲だけで、話は入れない（話まで聴くのは `live/` のページ）。
 - `music/index.html` と `page.js`: 音源だけのページ（https://horideee.github.io/numaken-homepage/music/ ）。Weeblyに置くときは、ページに `<div id="numaken-music"></div><script src="https://horideee.github.io/numaken-homepage/music/page.js"></script>` を入れる。

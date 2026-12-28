@@ -4,7 +4,7 @@
  var base="https://horideee.github.io/numaken-homepage/";
  var el=document.getElementById("numaken-music");
  function get(f){return fetch(base+f+"?v="+Date.now()).then(function(r){if(!r.ok)throw new Error(r.status);return r.text();});}
- var js=new Promise(function(ok,ng){var s=document.createElement("script");s.src=base+"music/player.js?v=1";s.onload=ok;s.onerror=ng;document.head.appendChild(s);});
+ var js=new Promise(function(ok,ng){var s=document.createElement("script");s.src=base+"music/player.js?v=2";s.onload=ok;s.onerror=ng;document.head.appendChild(s);});
  Promise.all([get("words.css"),get("music/player.css"),get("music/music.json"),js]).then(function(a){
   var st=document.createElement("style");
   st.textContent=a[0]+a[1]+".nk .h3{font:600 21px/1.5 var(--m);letter-spacing:.06em;margin:0 0 4px}.nk .mpl{margin-bottom:0}"+

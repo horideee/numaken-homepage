@@ -1,5 +1,5 @@
 /* ライブ録音 */
-.mpl{margin:4px 0 34px}
+.mpl{margin:4px 0 34px;scroll-margin-top:84px}
 .mpl button,.nk .mplTop{font:inherit;color:inherit;background:none;border:0;border-radius:0;padding:0;margin:0;cursor:pointer;text-align:left;-webkit-appearance:none;appearance:none}
 .mpl button:focus-visible,.mplTop:focus-visible{outline:3px solid var(--r);outline-offset:2px}
 .mpl .mplSub{font-size:13px;color:var(--sub)}
@@ -16,12 +16,12 @@
 .mpl .mplSong span{flex:1;min-width:0;font:17px/1.5 var(--m)}
 .mpl .mplSong i{font-style:normal;font-size:12.5px;color:var(--sub);font-variant-numeric:tabular-nums}
 .mpl .mplSong i:first-child{flex:0 0 1.6em}
-.mpl .mplSong:hover span,.mpl .mplRow.on span{color:var(--r)}
+.mpl .mplRow.on span{color:var(--r)}
+@media(hover:hover){.mpl .mplSong:hover span{color:var(--r)}}
 .mpl .mplRow.on .mplSong span{font-weight:600}
 .mpl .mplK{flex:0 0 52px;display:flex;align-items:center;justify-content:center;font-size:13px}
 .mpl .mplFoot{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;margin-top:12px;font-size:14px}
 .mpl .mplFoot a{padding:8px 0}
 .mpl .mplMore{padding:8px 18px;border:1px solid var(--ink);font-size:14px}
-.nk .mplTop{display:flex;flex-wrap:wrap;justify-content:center;gap:0 14px;align-items:baseline;width:100%;min-height:52px;padding:12px 16px;margin:14px 0 0;background:#151310;color:#fff;text-align:center;font-size:16px}
-.nk .mplTop span{font-family:var(--m)}
+.nk .mplTop{display:block;width:100%;min-height:52px;padding:12px 16px;margin:14px 0 0;background:#151310;color:#fff;text-align:center;font-size:16px;font-weight:bold}
 @media(max-width:640px){.mpl .mplList{columns:1}.mpl .mplBar{flex-wrap:wrap;gap:8px 14px;padding:12px}.mpl .mplMid{flex:1 1 55%}.mpl .mplTime{width:100%;text-align:right}}
