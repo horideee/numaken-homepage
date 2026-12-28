@@ -127,32 +127,29 @@ ed.addEventListener('click', async e => {
     let old = w.dataset.z ? await unpack(w.dataset.z) : [], text = plain(old), ps = null, note = '';
     const mk = (t, id) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; if (id) b.id = id; return b; };
     // 渡す音は先に用意しておく。押してから読みに行くと、iPhoneでは共有の画面が開かない
-    let file = null; const ready = sound().then(([buf, type]) => { file = new File([buf], (w.dataset.title.replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 40) || '声') + (/mp4|m4a/.test(type) ? '.m4a' : /webm/.test(type) ? '.webm' : '.mp3'), { type: /mp4|m4a/.test(type) ? 'audio/mp4' : /webm/.test(type) ? 'audio/webm' : 'audio/mpeg' }); });
+    let file = null; const ready = sound().then(([buf, type]) => { file = namedFile(buf, type, w.dataset.title); });
     for (;;) {
-      const t = document.createElement('textarea'); t.id = 'mj-t'; t.rows = 10; t.placeholder = 'Geminiから返ってきた文を、ここに貼る'; t.setAttribute('aria-label', '声の文字'); t.value = text;
-      const g = mk('音をいつものGeminiへ渡す', 'mj-g'), k = mk('「僕」「俺」をひらがなにする'), o = mk('よく使う言葉', 'mj-w'), c = mk('頼み文だけ、もう一度コピー', 'mj-c'), tip = document.createElement('div'); tip.id = 'mj-n'; tip.textContent = note; tip.hidden = c.hidden = !note;
-      const see = () => { const none = !t.value.trim(); g.hidden = !none && !song; o.hidden = !none; k.hidden = kana(t.value) === t.value; };
+      const t = document.createElement('textarea'); t.id = 'mj-t'; t.rows = 10; t.placeholder = song ? 'ここに詩を貼る' : 'ここに文字を貼る'; t.setAttribute('aria-label', '声の文字'); t.value = text;
+      const g = mk('', 'mj-g'), e = mk('いつものGeminiへ、音を渡してやる', 'mj-h'), k = mk('「僕」「俺」をひらがなにする'), o = mk('よく使う言葉', 'mj-w'), c = mk('頼み文だけ、もう一度コピー', 'mj-c'), tip = document.createElement('div'); tip.id = 'mj-n'; tip.textContent = note; tip.hidden = c.hidden = !note;
+      const see = () => { const none = !t.value.trim(); g.hidden = e.hidden = !none && !song; g.textContent = none ? 'Geminiで文字にする' : 'Geminiで歌と合わせる'; o.hidden = !none; k.hidden = kana(t.value) === t.value; };
       const tell = x => { tip.textContent = note = x; tip.hidden = c.hidden = false; };
       const h = await hint(), order = () => song ? orderSong(t.value.trim(), h) : orderTalk(h);
       const copy = () => navigator.clipboard.writeText(order()).then(() => true, () => false);
       k.onclick = () => { t.value = kana(t.value); see(); }; o.onclick = () => $('dlg').pick('words'); t.oninput = see; see();
       c.onclick = async () => { c.textContent = await copy() ? 'コピーしました' : 'コピーできませんでした'; };
-      g.disabled = !file; ready.then(() => { g.disabled = false; }, () => tell('音を読めませんでした。電波のあるところで、開きなおしてください。'));
-      g.onclick = async () => {
-        const phone = matchMedia('(pointer:coarse)').matches && navigator.canShare && navigator.canShare({ files: [file] }), copied = copy();
-        if (phone) {
-          const sent = await navigator.share({ files: [file] }).then(() => true, e => e.name !== 'AbortError' && null);
-          if (sent === false) return; if (sent) { await copied; tell('頼み文はコピーしてあります。Geminiに音をつけて、頼み文を貼って送ってください。返ってきた文を、下に貼ります。'); return; }
-        }
-        const a = document.createElement('a'), u = URL.createObjectURL(file); a.href = u; a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 60000);
-        const b = document.createElement('a'); b.href = 'https://gemini.google.com/app'; b.target = '_blank'; b.rel = 'noopener'; b.click();
-        await copied; tell(`Geminiを開きました。ダウンロードに入った「${file.name}」をGeminiに入れ、コピーずみの頼み文を貼って送ってください。返ってきた文を、下に貼ります。`);
-      };
-      const v = await ask(song ? '歌の詩。空にして保存すると、消えます。' : '声の文字。空にして保存すると、消えます。', { yes: '保存', body: [g, tip, c, t, k, o] });
+      e.disabled = !file; ready.then(() => { e.disabled = false; }, () => tell('音を読めませんでした。電波のあるところで、開きなおしてください。'));
+      e.onclick = () => handoff(file, order(), tell);
+      g.onclick = () => $('dlg').pick('gem');
+      const v = await ask(song ? '歌の詩。空にして保存すると、消えます。' : '声の文字。空にして保存すると、消えます。', { yes: '保存', body: [g, t, k, e, tip, c, o] });
       if (!v) return;
       text = t.value.replace(/\r/g, '').trim();
-      if (v !== 'words') break;
-      await editWords();
+      if (v === 'words') { await editWords(); continue; }
+      if (v !== 'gem') break;
+      try {
+        if (text) { const x = carry(old, lines(text)); if (await timeSong(x, ...await sound(), len())) { old = x; break; } }
+        else { const x = song ? await hearSong(...await sound(), len()) : await hear(...await sound()); if (x) { old = x; text = plain(x); } }
+      } catch (e) { if (!e.told) throw e; if (!e.halted) await ask(e.message, { no: '' }); }
+      state('');
     }
     text = text.replace(/^```\w*\n|\n?```$/g, '').trim();
     if (!text) setMoji(w, '');
@@ -168,6 +165,19 @@ ed.addEventListener('click', async e => {
   } catch { await ask('文字をつけられませんでした。電波のあるところで、もう一度ためしてください。', { no: '' }); }
   finally { busy = false; lock(false); state(''); }
 });
+const namedFile = (buf, type, title) => { const [x, t] = /mp4|m4a/.test(type) ? ['.m4a', 'audio/mp4'] : /webm/.test(type) ? ['.webm', 'audio/webm'] : ['.mp3', 'audio/mpeg']; return new File([buf], ((title || '').replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 40) || '声') + x, { type: t }); };
+/* 音と頼み文を、いつものGemini（別の窓かアプリ）へ渡す。押してすぐに呼ぶ */
+async function handoff(file, order, tell) {
+  const copied = navigator.clipboard.writeText(order).catch(() => {});
+  if (matchMedia('(pointer:coarse)').matches && navigator.canShare && navigator.canShare({ files: [file] })) {
+    const sent = await navigator.share({ files: [file] }).then(() => true, e => e.name !== 'AbortError' && null);
+    if (sent === false) return;
+    if (sent) { await copied; tell('頼み文はコピーしてあります。Geminiに音をつけて、頼み文を貼って送ってください。返ってきた文を、上の欄に貼ります。'); return; }
+  }
+  const a = document.createElement('a'), u = URL.createObjectURL(file); a.href = u; a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 60000);
+  const b = document.createElement('a'); b.href = 'https://gemini.google.com/app'; b.target = '_blank'; b.rel = 'noopener'; b.click();
+  await copied; tell(`Geminiを開きました。ダウンロードに入った「${file.name}」をGeminiに入れ、コピーずみの頼み文を貼って送ってください。返ってきた文を、上の欄に貼ります。`);
+}
 /* いつものGeminiへの頼み文 */
 const orderTalk = h => `つけた音は、日本語の話し声です。話した言葉を、そのまま文字に起こしてください。
 ・要約しない。言いかえない。きれいな書き言葉に直さない。「まあ」「なんか」「うーん」や言いなおしも、口調として残す。
@@ -216,7 +226,7 @@ async function gemini(buf, type, prompt, schema) {
   if (buf.byteLength > 14e6) throw oops('この音は長すぎて、Geminiに送れません。');
   const key = await gemKey(); if (!key) return null;
   const data = await new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result.split(',')[1]); f.onerror = no; f.readAsDataURL(new Blob([buf])); });
-  return JSON.parse(await post(key, { contents: [{ parts: [{ inlineData: { mimeType: /webm|mp4|m4a/.exec(type || '') ? type.split(';')[0] : 'audio/mp3', data } }, { text: prompt }] }], generationConfig: { responseMimeType: 'application/json', responseSchema: schema, ...QUICK } }, s => { JSON.parse(s); }, { say: 'Geminiが聞いています', slow: 12 + buf.byteLength / 1e5, limit: 120, models: MODELS.slice(0, 2) }));
+  return JSON.parse(await post(key, { contents: [{ parts: [{ inlineData: { mimeType: /webm|mp4|m4a/.exec(type || '') ? type.split(';')[0] : 'audio/mp3', data } }, { text: prompt }] }], generationConfig: { responseMimeType: 'application/json', responseSchema: schema } }, s => { JSON.parse(s); }, { say: 'Geminiが聞いています', slow: 25 + buf.byteLength / 1e5, limit: 180, models: MODELS.slice(0, 2) }));
 }
 const QUICK = { thinkingConfig: { thinkingLevel: 'low' } }; // 長く考えこませない
 let halt = null; // 待っているあいだだけ、やめるための関数が入る
@@ -292,18 +302,17 @@ async function editWords() {
 const hint = async () => { const w = (await words()).split('\n').map(x => x.trim()).filter(Boolean); return w.length ? `
 ・つぎの言葉がよく出てくる。（ ）の中は読み。音が近く、話の流れに合うときは、この字で書く。読みは書かない。言っていないのに入れない。
 ${w.join('、')}` : ''; };
-/* 声で書く：日記の本文にする。口ぐせの音と言いなおしだけ取って、言葉は変えない */
-async function dictate(buf, type) {
-  const r = await gemini(buf, type, `日記の本文を、声で口述したものです。話したとおりの言葉で、文字にしてください。
-・取っていいのは、「えー」「あのー」のような意味のないつなぎの音と、言いまちがえてすぐ言いなおした、まちがえたほうだけ。
-・それ以外は変えない。要約しない。言いかえない。です・ます、だ・である、話し口調は、話したまま。文を足して整えない。
-・句読点をつける。人の言葉や会話、題名は「」でくくる。
-・話が変わるところで段落を分ける。短い話なら分けない。
-・声が入っていないときは、paragraphs を空にする。聞きとれないところは、想像で埋めずに（聞きとれず）と書く。
+/* しゃべり：段落の並び */
+async function hear(buf, type) {
+  const r = await gemini(buf, type, `日本語の話し声です。話した言葉を、そのまま文字にしてください。
+・要約しない。言いかえない。きれいな書き言葉に直さない。「まあ」「なんか」「うーん」や言いなおしも、口調として残す。
+・句読点をつける。人の言葉や会話は「」でくくる。
+・話が変わるところで段落を分ける。
+・聞きとれないところは、想像で埋めずに（聞きとれず）と書く。
 ・${RULE}${await hint()}`, S('OBJECT', { properties: { paragraphs: list(STR) }, required: ['paragraphs'] }));
   if (!r) return null;
-  const p = (r.paragraphs || []).map(x => kana(String(x)).replace(/\s*\n\s*/g, '').trim()).filter(Boolean); if (!p.length) throw oops('声が聞きとれませんでした。');
-  return p;
+  const p = (r.paragraphs || []).map(x => kana(String(x)).trim()).filter(Boolean); if (!p.length) throw oops('しゃべっている声が見つかりませんでした。');
+  return p.map(x => [[null, x]]);
 }
 /* ---------- 相談：いま書いている日記を読ませて話す。日記に入れるAIの文は、それとわかる引用にする ---------- */
 async function reading() { // 日記を文字だけにする。声は、題名と文字起こしに
@@ -379,7 +388,34 @@ function putAi(ps) {
   let n = q.nextElementSibling; if (!n || !empty(n)) { n = document.createElement('p'); n.append(document.createElement('br')); q.after(n); n.dataset.gap = '1'; } // 続きを書く行。書かなければ送らない
   ed.focus({ preventScroll: true }); setCaret(n); gaps(); q.scrollIntoView({ block: 'center' });
 }
+/* 歌：詩を起こす */
 const sec = t => { const m = String(t ?? '').match(/^(?:(\d+):)?(\d+):(\d+(?:\.\d+)?)$/); return m ? (+m[1] || 0) * 3600 + m[2] * 60 + +m[3] : null; };
+async function hearSong(buf, type, len) {
+  const r = await gemini(buf, type, `日本語の弾き語りの歌です。歌っている詩を文字にしてください。
+・歌の息つぎで行を分ける。伴奏だけのところや、詩のまとまりの変わり目で連を分ける。
+・行の終わりに句読点はつけない。くり返しも、歌ったとおりに書く。
+・time には、その行を歌いはじめる時刻を MM:SS.s の形で書く。
+・聞きとれないところは、想像で埋めずに（聞きとれず）と書く。
+・${RULE}${await hint()}`, S('OBJECT', { properties: { stanzas: list(S('OBJECT', { properties: { lines: list(S('OBJECT', { properties: { time: STR, text: STR }, required: ['time', 'text'] })) }, required: ['lines'] })) }, required: ['stanzas'] }));
+  if (!r) return null;
+  const ps = (r.stanzas || []).map(p => (p.lines || []).filter(x => String(x.text || '').trim()).map((x, i, a) => [sec(x.time), kana(String(x.text)).trim() + (i < a.length - 1 ? '\n' : '')])).filter(p => p.length);
+  if (!ps.length) throw oops('歌っている声が見つかりませんでした。');
+  sane(ps.flat(), len); return ps;
+}
+/* 歌：できている詩に、歌いはじめる時間だけをつける。詩は一字も変えない */
+async function timeSong(ps, buf, type, len) {
+  const rows = ps.flat();
+  const r = await gemini(buf, type, `日本語の弾き語りの歌と、その詩です。詩の行ごとに、歌いはじめる時刻を聞いて MM:SS.s の形で答えてください。n は行の番号です。
+・前奏や間奏では、歌いだすまで待つ。くり返しの行は、歌われる順番どおりに合わせる。
+・歌われていない行は、答えに入れない。
+${rows.map((x, i) => `${i + 1}: ${x[1].trim()}`).join('\n')}`, S('OBJECT', { properties: { lines: list(S('OBJECT', { properties: { n: S('INTEGER'), time: STR }, required: ['n', 'time'] })) }, required: ['lines'] }));
+  if (!r) return false;
+  rows.forEach(x => { x[0] = null; });
+  for (const x of r.lines || []) if (rows[x.n - 1]) rows[x.n - 1][0] = sec(x.time);
+  sane(rows, len);
+  if (!rows.some(x => x[0] != null)) throw oops('歌と詩を、うまく合わせられませんでした。詩だけつけておきます。');
+  return true;
+}
 /* 順番が前後した時間と、歌より長い時間は捨てる。いちばん多く残る並びをえらぶ */
 function sane(rows, len) {
   const c = rows.filter(x => { if (x[0] == null || x[0] >= len) x[0] = null; return x[0] != null; }), best = c.map(() => 1), from = c.map(() => -1);
@@ -650,34 +686,27 @@ ed.addEventListener('paste', e => { // 貼りつけは文字だけ
 
 /* ---------- 録る ---------- */
 $('b-rec').addEventListener('click', () => start(false));
-$('b-koe').addEventListener('click', async () => { // 声で書く。声は残さず、文字だけを本文に入れる
+/* 声で書く。声の聞きとりは、いつものAI（別の窓）にまかせ、できた文を受けとってカーソルのところに入れる */
+$('b-koe').addEventListener('click', async () => {
   if (rec || busy || moving) return;
-  busy = true; let go = false;
+  busy = true; lock(true); let text = '', gave = false;
   try {
-    if (!await gemKey()) return;
-    if (await get('kv', 'spoken')) { // 前に文字にできなかった声
-      const b = document.createElement('button'); b.type = 'button'; b.textContent = '捨てて、新しくしゃべる'; b.onclick = () => $('dlg').pick('new');
-      const v = await ask('まだ文字にしていない声があります。', { yes: '文字にする', body: [b] });
-      if (!v) return;
-      if (v !== 'new') { await write(); return; }
-      await store('kv', 'readwrite', o => o.delete('spoken'));
+    const t = document.createElement('textarea'), row = document.createElement('div'), body = [row, t]; t.id = 'say-t'; t.rows = 9; t.placeholder = 'できた文を、ここに貼る'; t.setAttribute('aria-label', '声で書いた文'); t.value = await get('kv', 'said') || ''; row.className = 'go';
+    t.oninput = () => store('kv', 'readwrite', x => x.put(t.value, 'said')); // 窓を行き来するあいだに読み直されても、消えないように
+    for (const [name, url] of [['Claude', 'https://claude.ai/new'], ['Gemini', 'https://gemini.google.com/app']]) { const a = document.createElement('a'); a.textContent = `${name}をひらく`; a.href = url; a.target = '_blank'; a.rel = 'noopener'; row.append(a); }
+    const v = await get('kv', 'spoken');
+    if (v) { // 前の作りのときに、文字にできずに残った声
+      const b = document.createElement('button'), n = document.createElement('div'), h = await hint(); b.type = 'button'; b.id = 'say-old'; b.textContent = '前にしゃべって残っている声を、Geminiへ渡す'; n.className = 'tip'; n.hidden = true;
+      b.onclick = () => { gave = true; handoff(namedFile(v.buf, v.type, 'しゃべった声'), orderTalk(h), x => { n.textContent = x; n.hidden = false; }); };
+      body.push(b, n);
     }
-    go = true;
-  } finally { busy = false; }
-  if (go) await start(false, true);
+    if (!await ask('別の窓のAIの音声入力でしゃべって、できた文を貼ってください。いまカーソルのあるところに入ります。', { yes: '日記に入れる', body })) return;
+    text = kana(t.value.replace(/\r/g, '')).trim();
+    if (text && v && gave) await store('kv', 'readwrite', x => x.delete('spoken'));
+  } finally { busy = false; lock(false); }
+  if (!text) return;
+  put1(text.split(/\n+/).map(x => x.trim()).filter(Boolean)); await save(); await store('kv', 'readwrite', x => x.delete('said'));
 });
-async function write() { // しゃべった声を文字にして、カーソルのところへ
-  const v = await get('kv', 'spoken'); if (!v) return;
-  lock(true); ed.contentEditable = 'false'; titleEl.readOnly = true; for (const b of $('tools').children) b.disabled = true; $('b-koe').disabled = $('b-ai').disabled = true;
-  const free = () => { state(''); lock(false); ed.contentEditable = 'true'; titleEl.readOnly = false; for (const b of $('tools').children) b.disabled = false; $('b-koe').disabled = $('b-ai').disabled = false; };
-  for (;;) {
-    let ps = null, why = '';
-    try { ps = await dictate(v.buf.slice(0), v.type); } catch (e) { why = e.told ? e.message : '文字にできませんでした。'; }
-    if (ps) { free(); put1(ps); await store('kv', 'readwrite', o => o.delete('spoken')); await save(); return; }
-    state('');
-    if (!await ask(why ? why + '\nしゃべった声は、この端末に残してあります。' : 'しゃべった声は、この端末に残してあります。', { yes: 'もう一度', no: 'あとで' })) { free(); return; }
-  }
-}
 /* 段落の並びを、カーソルのところに入れる。中黒の中なら、段落ごとに中黒にする */
 function put1(ps) {
   const mk = (tag, t) => { const e = document.createElement(tag); e.append(t); return e; }, nodes = ps.map(t => document.createTextNode(t));
@@ -702,7 +731,7 @@ function put1(ps) {
   gaps(); last.parentElement.scrollIntoView({ block: 'center' });
 }
 $('b-uta').addEventListener('click', () => start(true)); // 弾き語り
-async function start(song, write) {
+async function start(song) {
   if (rec || busy) return;
   busy = true;
   try {
@@ -710,14 +739,14 @@ async function start(song, write) {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: song ? { echoCancellation: false, noiseSuppression: false, autoGainControl: false } : true }); // 歌は、通話用の雑音消しを切る
     const type = ['audio/mp4', 'audio/webm'].find(t => MediaRecorder.isTypeSupported(t)) || '';
     const m = new MediaRecorder(stream, { ...(type && { mimeType: type }), ...(song && { audioBitsPerSecond: 256000 }) });
-    rec = { m, stream, song, write, chunks: [], t0: Date.now() };
+    rec = { m, stream, song, chunks: [], t0: Date.now() };
     m.ondataavailable = e => { if (e.data.size) rec.chunks.push(e.data); };
     m.onstop = () => done();
     stream.getTracks()[0].onended = () => finish(true); // 電話などで切れても、そこまでを残す
     m.start(1000);
     ed.contentEditable = 'false'; titleEl.readOnly = true; // 本文は読みながら録れる。録っている間は書きかえない
     document.activeElement.blur();
-    $('tools').hidden = $('pen').hidden = true; $('recbar').hidden = false; lock(true); $('b-stop').textContent = write ? '■ 止めて文字にする' : '■ 止めて貼る';
+    $('tools').hidden = $('pen').hidden = true; $('recbar').hidden = false; lock(true);
     const tick = () => { const s = Math.floor((Date.now() - rec.t0) / 1000); $('clock').textContent = `${Math.floor(s / 60)}:${p2(s % 60)}`; if (s >= MAX_SEC) finish(true); };
     tick(); rec.timer = setInterval(tick, 500);
     if (navigator.wakeLock) navigator.wakeLock.request('screen').then(w => { if (rec) rec.wake = w; else w.release(); }).catch(() => {});
@@ -739,16 +768,9 @@ async function done() {
   const r = rec; if (!r || r.closed) return; r.closed = true;
   clearInterval(r.timer); r.stream.getTracks().forEach(t => { t.onended = null; t.stop(); });
   if (r.wake) r.wake.release().catch(() => {});
-  let got = false, say = false;
+  let got = false;
   try {
-    if (r.keep !== false && r.chunks.length && r.write) {
-      const raw = new Blob(r.chunks, { type: r.m.mimeType });
-      await put('kv', 'spoken', { buf: await raw.arrayBuffer(), type: 'audio/' + (/webm/.test(raw.type) ? 'webm' : 'm4a') }); // まず残してから
-      state('声を整えています');
-      const mp3 = await toMp3(raw, false).catch(() => null);
-      if (mp3) await put('kv', 'spoken', { buf: await mp3.arrayBuffer(), type: 'audio/mpeg' });
-      say = true;
-    } else if (r.keep !== false && r.chunks.length) {
+    if (r.keep !== false && r.chunks.length) {
       got = true;
       const id = newId(), raw = new Blob(r.chunks, { type: r.m.mimeType });
       const type = raw.type.split(';')[0] || 'audio/mp4';
@@ -761,8 +783,7 @@ async function done() {
   } catch { ask('声を残せませんでした。端末の空きを見てください。', { no: '' }); }
   finally {
     rec = null; state(''); ed.contentEditable = 'true'; titleEl.readOnly = false;
-    $('tools').hidden = $('pen').hidden = false; $('recbar').hidden = true; lock(false);
-    if (say) { busy = true; try { await write(); } finally { busy = false; } } else await save(got);
+    $('tools').hidden = $('pen').hidden = false; $('recbar').hidden = true; lock(false); await save(got);
   }
 }
 

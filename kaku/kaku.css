@@ -32,7 +32,7 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 16px 4
 .koe input{flex:1 0 100%;width:100%;font:inherit;font-weight:700;font-size:16px;color:#111;background:#fff;border:1px solid #bbb;border-radius:8px;padding:6px 10px}
 .koe button{background:#eee}
 .koe .mj.has{background:#fff3a6}
-#mj-t,#wd-t{width:100%;font:inherit;font-size:16px;line-height:1.7;padding:8px;border:1px solid #999;border-radius:8px;resize:vertical}
+#mj-t,#wd-t,#say-t{width:100%;font:inherit;font-size:16px;line-height:1.7;padding:8px;border:1px solid #999;border-radius:8px;resize:vertical}
 #mvbar{background:#e8effc;justify-content:space-between;font-size:14px;line-height:1.5}
 .moving #ed :is(li,p,h2,h3,h4,h5,h6){background:#f1f5fd;cursor:pointer}
 .moving .koe{pointer-events:none;opacity:.5}
@@ -76,4 +76,6 @@ dialog.sodan[open]{display:flex;flex-direction:column;width:min(96vw,560px);max-
 .asking #b-halt{display:block}
 .asking :is(#b-draft,#b-pub){display:none}
 .log .wait{font-variant-numeric:tabular-nums}
-#mj-n{font-size:14px;line-height:1.6;background:#fffbe0;border-radius:8px;padding:8px 10px}
+#mj-n,.tip{font-size:14px;line-height:1.6;background:#fffbe0;border-radius:8px;padding:8px 10px}
+.go{display:flex;gap:8px}
+#dlg-body .go a{flex:1;text-align:center;padding:12px 8px;border-radius:12px;background:#111;color:#fff;text-decoration:none;font-size:15px;line-height:1.3}
