@@ -28,6 +28,9 @@ li.h button{padding-block:11px}li.h b{font-weight:500;font-size:15px;color:var(-
 li.on>button{background:var(--on)}li.on i,li.on b{color:#111}
 li.kl>button{padding-bottom:9px}.ka summary{display:inline-block;list-style:none;cursor:pointer;padding:7px 12px 11px calc(2em + 20px);font-size:15px;color:var(--ink)}.ka summary::after{content:"＋";content:"＋"/"";margin-left:6px;font-weight:900}.ka[open] summary::after{content:"−";content:"−"/"";display:inline-block;width:1em;text-align:center}.ka summary::-webkit-details-marker{display:none}.ka p{margin:0;padding:8px 12px 28px;font-size:clamp(14px,4.1vw,16px);line-height:1.9}
 .only li.h{display:none}
+figure{margin:20px 0}figure img{display:block;width:100%;height:auto}figcaption{margin-top:6px;font-size:14px;color:var(--sub)}li.h figure{margin:4px 12px 14px}figure.kan{max-width:440px}
+li.gap figure{margin:12px 0 8px}.un{margin:0;color:var(--ink);font-size:16px}.un div{padding:8px 0}.un dt{font-weight:900;font-size:18px;line-height:1.4}.un dd{margin:2px 0 0;color:var(--sub);font-size:15px}.un a,.st a,.ato a{color:inherit}
+.st{margin:0 12px 14px;font-size:15px;color:var(--sub)}.st a{display:inline-block;color:var(--ink);padding:9px 16px 9px 0}.ato{margin:0;font-weight:900;font-size:20px}.ato a{display:inline-block;padding:8px 0}
 #links{margin:24px 0}#links a{color:inherit;display:inline-block;padding:10px 0}
 #bar{position:fixed;inset:auto 0 0;background:#111;color:#fff;padding:12px 16px max(12px,env(safe-area-inset-bottom))}
 #bar>div{max-width:828px;margin:auto}
@@ -44,7 +47,10 @@ li.kl>button{padding-bottom:9px}.ka summary{display:inline-block;list-style:none
 <img id="ph" src="anga.jpg" alt="千葉ANGAの客席から見たステージで歌う沼田謙二朗">
 <header><h1>仮埋葬</h1><p id="day">沼田謙二朗ワンマンライブ<br>2026年12月18日　千葉ANGA</p><p>Photo: Genki Motoyama</p>
 <label for="only"><input type="checkbox" id="only">曲だけつづけて聴く</label></header>
-<main><ol id="list"></ol><p id="links"><a href="https://numaken.weebly.com/">ヌマケン</a>　<a href="https://x.com/numata_kenjirou">X</a>　<a href="https://www.instagram.com/numata_kenjirou/">Instagram</a></p></main>
+<main><ol id="list"></ol><figure><img src="utau.jpg" alt="マイクの前で笑って歌う沼田謙二朗" width="1300" height="868" loading="lazy"><figcaption>Photo: Genki Motoyama</figcaption></figure>
+<p class="ato"><a href="https://numaken.weebly.com/karimaisou.html">仮埋葬のあとがき</a></p>
+<figure class="kan"><img src="kanban.jpg" alt="千葉ANGAの赤い看板に貼られた「仮埋葬」のポスター" width="768" height="1024" loading="lazy"></figure>
+<p id="links"><a href="https://numaken.weebly.com/">ヌマケン</a>　<a href="https://x.com/numata_kenjirou">X</a>　<a href="https://www.instagram.com/numata_kenjirou/">Instagram</a></p></main>
 <div id="bar"><div><div id="now"><b id="nt"></b><span id="tm"></span></div><div id="wave" role="slider" tabindex="0" aria-label="再生位置" aria-valuemin="0"></div>
 <div id="ctl"><button id="prev">前</button><button id="b10">10秒もどる</button><button id="play">聴く</button><button id="next">次</button><button id="rep" aria-label="リピート　なし"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l3 3-3 3M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 0 1-4 4H4"/><text x="12" y="16.3">1</text></svg></button></div></div></div>
 <audio id="a" preload="metadata"></audio>
@@ -81,12 +87,18 @@ const T=[{"k":"話","t":"イントロ","p":1,"d":128,"s":0.0,"e":127.5,"w":"1668
 {"k":"曲","t":"横で聞いた言葉","p":2,"d":262,"s":3350.0,"e":3612.5,"w":"202021233334344345243544553665523643103231222532553544553534033557889787888888898863453100"},
 {"k":"話","t":"アンコール","p":2,"d":310,"s":3612.5,"e":3922.5,"w":"774333332323423754050439698330608556678657766656584655666087738766666777647574677745230665"},
 {"k":"曲","t":"小さな歌","n":"en.","p":2,"d":410,"s":3922.5,"w":"634222434545555555686777998888887754435310312132331587444688888898898899889888988882000014"}];
+// 休憩のところの物販と、式辞の前の話のところの写真（録音のその場所に置く）
+const GAP=`<li class="gap">休憩<figure><img src="buppan.jpg" alt="千葉ANGAの物販の机。CDと日記本" width="1024" height="768" loading="lazy"></figure>
+<dl class="un"><div><dt><a href="../../hon/">日記本『墓穴と石　避難日記二〇二六』</a></dt><dd>612ページ　約57万字　3,000円</dd></div>
+<div><dt><a href="../../cd/">CD『ローカルフォーク』</a></dt><dd>町の家　整備士編／パークハイツからくりだして／父への弔辞／横で聞いた言葉　1,500円</dd></div></dl></li>`,
+SHA=`<figure><img src="suraido.jpg" alt="スクリーンに横浜・保土ヶ谷の英連邦戦死者墓地を映して話す沼田謙二朗" width="1300" height="868" loading="lazy"><figcaption>Photo: Genki Motoyama</figcaption></figure>
+<p class="st">スクリーンに映したサイト<br><a href="https://200.zona.media/">ロシア</a><a href="https://seohae55.org/">韓国</a><a href="https://memorial.ua/">ウクライナ</a><a href="https://vwma.org.au/explore/people/624545">ダグラス・クレイグ</a></p>`;
 const $=i=>document.getElementById(i),a=$('a'),F=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 // 一晩を切れ目のない音（休憩の前 zenhan、後 kohan）で鳴らし、いまどの曲かは時刻（s から e）で決める
 const A=['','zenhan.mp3?v=5','kohan.mp3?v=6'],spot=i=>({f:A[T[i].p],s:T[i].s,e:T[i].e});
 let c=0,n=0,X=null,src='',want=null,blob=null,drag=false,rep=0,tid=0;
 const name=x=>x.t||'話';
-$('list').innerHTML=T.map((x,i)=>(i&&T[i-1].p!==x.p?'<li class="gap">休憩</li>':'')+`<li class="${x.k==='話'?'h':''}" id="r${i}"><button data-i="${i}"><i>${x.k==='話'?'':x.n||++n}</i><b>${name(x)}</b><i>${F(x.d)}</i></button></li>`).join('');
+$('list').innerHTML=T.map((x,i)=>(i&&T[i-1].p!==x.p?GAP:'')+`<li class="${x.k==='話'?'h':''}" id="r${i}"><button data-i="${i}"><i>${x.k==='話'?'':x.n||++n}</i><b>${name(x)}</b><i>${F(x.d)}</i></button>${x.s===440.5&&x.p===2?SHA:''}</li>`).join('');
 // 歌詞：kashi.json（題ごと）にある曲だけ、曲の下に「歌詞」を出す。jikan.json は行ごとの時刻（部品は live/kashi.js）
 const J=f=>fetch(f,{cache:'no-cache'}).then(r=>r.json());
 Promise.all([J('kashi.json'),J('jikan.json').catch(()=>({}))]).then(([K,Z])=>T.forEach((x,i)=>{const l=x.k!=='話'&&K[x.t];if(!l)return;$('r'+i).classList.add('kl');$('r'+i).insertAdjacentHTML('beforeend',`<details class="ka"><summary>${x.k==='朗読'?'全文':'歌詞'}</summary><p>${Kashi.html(l,Z[x.t])}</p></details>`)})).catch(()=>{});
