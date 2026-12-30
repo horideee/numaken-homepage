@@ -63,6 +63,7 @@ words（words.html）:
 『ローカルフォーク』のページ（https://horideee.github.io/numaken-homepage/cd/ ）。トップの「音源と本」と、musicページから入る。
 
 - 値段と買い方は `cd/page.js`、試聴の曲は `cd/shicho.json`。`01.mp3`〜`03.mp3` は連の切れ目までの試聴、`04.mp3` は全曲。音を差しかえたら shicho.json の `f` に `?v=2` をつける。
+- `jitsu1.jpg` などは実物の写真（`_s` は小さい画像）。
 - 歌詞カードの画像は、住所と人の名前が出ないページだけを使う。
 
 ## 覗き穴（nozoki/）
