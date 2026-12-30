@@ -33,6 +33,9 @@ li.h b{font-weight:500;font-size:15px;color:var(--sub)}
 li.on{background:var(--on)}li.on i,li.on b{color:#111}
 .only li.h{display:none}
 figure{margin:20px 0 0}figure img{display:block;width:100%;height:auto}figcaption{margin-top:6px;font-size:14px;color:var(--sub)}
+#end{display:grid;gap:12px;margin-top:40px}#end img{display:block;width:100%;height:auto}
+@media(min-width:700px){#end{grid-template-columns:1910fr 591fr}}
+#mem{margin:0}#mem div{padding:14px 12px;border-bottom:1px solid var(--line)}#mem dt{font-weight:900;font-size:20px;line-height:1.3}#mem small{font-weight:500;font-size:14px;color:var(--sub);margin-left:10px}#mem dd{margin:4px 0 0}
 #links{margin:28px 0}#links a{color:inherit;display:inline-block;padding:10px 0}
 #bar{display:none;position:fixed;inset:auto 0 0;background:#111;color:#fff;padding:12px 16px max(12px,env(safe-area-inset-bottom))}.has #bar{display:block}
 #bar>div{max-width:828px;margin:auto}
@@ -47,7 +50,13 @@ figure{margin:20px 0 0}figure img{display:block;width:100%;height:auto}figcaptio
 <img id="ph" src="ushiro.jpg" alt="舞台のうしろから見た定住ボーイズの三人と客席。2026年2月17日、千葉ANGA">
 <header><h1>定住ボーイズ</h1><p>ギターボーカル　沼田謙二朗<br>ベース　五十嵐しょうへい<br>ドラム　上鈴木ダイゴ</p>
 <label for="only"><input type="checkbox" id="only">曲だけつづけて聴く</label></header>
-<main><div id="list"></div><p id="links"><a href="https://numaken.weebly.com/">ヌマケン</a></p></main>
+<main><div id="list"></div>
+<div id="end"><img src="ki.jpg" alt="大きな木の下の定住ボーイズの三人" width="1280" height="670" loading="lazy"><img src="totem.jpg" alt="トーテムポールの前の定住ボーイズの三人" width="988" height="1672" loading="lazy"></div>
+<h2>メンバーのその後</h2>
+<dl id="mem"><div><dt>沼田謙二朗<small>ギターボーカル</small></dt><dd>ソロ</dd></div>
+<div><dt>五十嵐しょうへい<small>ベース</small></dt><dd>いろいろバンド活動</dd></div>
+<div><dt>上鈴木ダイゴ<small>ドラム</small></dt><dd>千葉 八柱SUNLIT BURGERとサンリットパーク</dd></div></dl>
+<p id="links"><a href="https://numaken.weebly.com/">ヌマケン</a></p></main>
 <div id="bar"><div><div id="now"><b id="nt"></b><span id="tm"></span></div><div id="wave" role="slider" tabindex="0" aria-label="再生位置" aria-valuemin="0"></div>
 <div id="ctl"><button id="prev">前</button><button id="b10">10秒もどる</button><button id="play">聴く</button><button id="next">次</button></div></div></div>
 <audio id="a" preload="none"></audio>
