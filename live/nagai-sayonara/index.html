@@ -31,7 +31,7 @@ button:focus-visible,input:focus-visible,#wave:focus-visible{outline:3px solid #
 li b{font-weight:900;font-size:18px;line-height:1.3}
 li i{font-style:normal;color:var(--sub);font-variant-numeric:tabular-nums;font-size:15px}
 li.h b{font-weight:500;font-size:15px;color:var(--sub)}
-li.on>button{background:var(--on)}li.kl>button{padding-bottom:9px}.ka summary{display:inline-block;list-style:none;cursor:pointer;padding:7px 12px 11px calc(2em + 20px);font-size:15px;color:var(--ink)}.ka summary::after{content:"＋";content:"＋"/"";margin-left:6px;font-weight:900}.ka[open] summary::after{content:"−";content:"−"/"";display:inline-block;width:1em;text-align:center}.ka summary::-webkit-details-marker{display:none}.ka p span{display:inline-block}.ka p{margin:0;padding:8px 12px 28px;font-size:clamp(14px,4.1vw,16px);white-space:pre-line;line-height:1.9}li.on i,li.on b{color:#111}
+li.on>button{background:var(--on)}li.kl>button{padding-bottom:9px}.ka summary{display:inline-block;list-style:none;cursor:pointer;padding:7px 12px 11px calc(2em + 20px);font-size:15px;color:var(--ink)}.ka summary::after{content:"＋";content:"＋"/"";margin-left:6px;font-weight:900}.ka[open] summary::after{content:"−";content:"−"/"";display:inline-block;width:1em;text-align:center}.ka summary::-webkit-details-marker{display:none}.ka p{margin:0;padding:8px 12px 28px;font-size:clamp(14px,4.1vw,16px);line-height:1.9}li.on i,li.on b{color:#111}
 .only li.h{display:none}
 figure{margin:20px 0}figure.v{max-width:440px}figure.v img{border:1px solid var(--line)}figure img{display:block;width:100%;height:auto}figcaption{margin-top:6px;font-size:14px;color:var(--sub)}
 #past h2{margin-top:48px;border-bottom:0;padding-bottom:0}#past h2 span{font-weight:500;font-size:15px;color:var(--sub);margin-left:12px}#past h3{font-weight:900;font-size:22px;line-height:1.1;margin:28px 0 0;padding-bottom:8px;border-bottom:2px solid var(--ink)}#past h2+h3{margin-top:20px}
@@ -64,6 +64,7 @@ figure{margin:20px 0}figure.v{max-width:440px}figure.v img{border:1px solid var(
 <div id="bar"><div><div id="now"><b id="nt"></b><span id="tm"></span></div><div id="wave" role="slider" tabindex="0" aria-label="再生位置" aria-valuemin="0"></div>
 <div id="ctl"><button id="prev">前</button><button id="b10">10秒もどる</button><button id="play">聴く</button><button id="next">次</button><button id="rep" aria-label="リピート　なし"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l3 3-3 3M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 0 1-4 4H4"/><text x="12" y="16.3">1</text></svg></button></div></div></div>
 <audio id="a" preload="metadata"></audio>
+<script src="../kashi.js"></script>
 <script>{
 // 録音は nights.json の tracks に足す。{"k":"曲"か"話","t":題,"d":秒,"f":音のファイル,"w":波形90文字,"s":all のなかの始まりの秒}
 const $=i=>document.getElementById(i),a=$('a'),F=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
@@ -74,7 +75,7 @@ $('wave').innerHTML='<s></s>'.repeat(90);const bars=[...$('wave').children];
 // 一晩を切れ目のない1本（nights.json の all）で鳴らし、いまどの曲かは時刻（s から次の s まで）で決める
 const len=()=>{const x=T[c];return x.e?x.e-x.s:isFinite(a.duration)&&a.duration?a.duration-x.s:x.d};
 const pos=()=>Math.max(0,(want??a.currentTime)-T[c].s);
-function draw(){const d=len(),t=Math.min(pos(),d),k=t/d*90;bars.forEach((s,i)=>s.classList.toggle('p',i<k));$('tm').textContent=F(t)+' / '+F(d);$('wave').setAttribute('aria-valuemax',Math.round(d));$('wave').setAttribute('aria-valuenow',Math.round(t));$('wave').setAttribute('aria-valuetext',F(t))}
+function draw(){const d=len(),t=Math.min(pos(),d),k=t/d*90;bars.forEach((s,i)=>s.classList.toggle('p',i<k));$('tm').textContent=F(t)+' / '+F(d);$('wave').setAttribute('aria-valuemax',Math.round(d));$('wave').setAttribute('aria-valuenow',Math.round(t));$('wave').setAttribute('aria-valuetext',F(t));Kashi.hikaru(document.querySelector('#r'+c+' .ka[open] p'),t,$('bar').offsetHeight)}
 function state(){try{navigator.mediaSession.setPositionState({duration:len(),position:Math.min(pos(),len()),playbackRate:1})}catch(e){}}
 function mark(i){c=i;const x=T[i];$('nt').textContent=name(x);
  bars.forEach((s,j)=>s.style.height=8+((x.w||'').charCodeAt(j)-48||3)/9*92+'%');
@@ -95,7 +96,8 @@ function over(end){const x=T[c];let i=rep===2?c:step(1);if(i<0&&rep===1){c=-1;i=
 function tick(){if(want!==null||a.seeking||!T[c])return;const x=T[c],r=x.e?x.e-a.currentTime:9;clearTimeout(tid);if(r<=.01)over();else if(r<1.5&&!a.paused)tid=setTimeout(tick,r*1000);if(!drag)draw()}
 function step(k){let i=c+k;while(T[i]&&$('only').checked&&T[i].k==='話')i+=k;return T[i]?i:-1}
 const go=(k,p)=>{const i=step(k);if(i>=0)load(i,p)};
-$('list').onclick=$('past').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(i===c&&!a.paused)a.pause();else if(i===c)play();else load(i,true)};
+$('list').onclick=$('past').onclick=e=>{const g=Kashi.osu(e);if(g!==null){const i=+e.target.closest('li').id.slice(1);if(i!==c)load(i,false);seek(g);return play()}const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(i===c&&!a.paused)a.pause();else if(i===c)play();else load(i,true)};
+$('list').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.gy')){e.preventDefault();e.target.click()}};$('list').addEventListener('toggle',()=>draw(),true);
 $('play').onclick=()=>a.paused?play():a.pause();
 $('prev').onclick=()=>pos()>4?seek(0):go(-1,!a.paused);$('next').onclick=()=>go(1,!a.paused);$('b10').onclick=()=>seek(pos()-10);
 a.onplay=a.onpause=()=>{$('play').textContent=a.paused?'聴く':'とめる'};a.ontimeupdate=a.onseeked=tick;a.onended=()=>over(true);
@@ -107,8 +109,8 @@ $('wave').onkeydown=e=>{const k={ArrowLeft:-5,ArrowRight:5}[e.key];if(k){e.preve
 $('only').onchange=()=>{const o=$('only').checked;document.body.classList.toggle('only',o);if(o&&a.paused&&T[c].k==='話')go(1,false)}; // 止まっているときに「曲だけ」にしたら、話から次の曲へ移す
 if('mediaSession'in navigator){const m=navigator.mediaSession;m.setActionHandler('nexttrack',()=>go(1,true));m.setActionHandler('previoustrack',()=>go(-1,true));m.setActionHandler('seekto',d=>seek(d.seekTime))}
 const J=f=>fetch(f,{cache:'no-cache'}).then(r=>r.json());
-Promise.all([J('nights.json'),J('kashi.json').catch(()=>({}))]).then(([N,K])=>{ // kashi.json＝題ごとの歌詞。あれば曲の下に「歌詞」が出る
- const songs=n=>{let q=0;return n.tracks.length?'<ol>'+n.tracks.map((x,j)=>{const i=T.push({...x,date:n.date,place:n.place,src:n.all||x.f,s:n.all?x.s:0,e:n.all&&n.tracks[j+1]?.s})-1;const l=x.k==='曲'&&K[x.t];return `<li class="${x.k==='話'?'h':l?'kl':''}" id="r${i}"><button data-i="${i}"><i>${x.k==='曲'?(x.n?E(x.n):++q):''}</i><b>${E(name(x))}</b><i>${F(x.d)}</i></button>${l?`<details class="ka"><summary>歌詞</summary><p>${E(l).replace(/[^\s]+/g,'<span>$&</span>')}</p></details>`:''}</li>`}).join('')+'</ol>':''};
+Promise.all([J('nights.json'),J('kashi.json').catch(()=>({})),J('jikan.json').catch(()=>({}))]).then(([N,K,Z])=>{ // kashi.json＝題ごとの歌詞、jikan.json＝行ごとの時刻（live/kashi.js）。あれば曲の下に「歌詞」が出る
+ const songs=n=>{let q=0;return n.tracks.length?'<ol>'+n.tracks.map((x,j)=>{const i=T.push({...x,date:n.date,place:n.place,src:n.all||x.f,s:n.all?x.s:0,e:n.all&&n.tracks[j+1]?.s})-1;const l=x.k==='曲'&&K[x.t];return `<li class="${x.k==='話'?'h':l?'kl':''}" id="r${i}"><button data-i="${i}"><i>${x.k==='曲'?(x.n?E(x.n):++q):''}</i><b>${E(name(x))}</b><i>${F(x.d)}</i></button>${l?`<details class="ka"><summary>歌詞</summary><p>${Kashi.html(l,Z[x.t])}</p></details>`:''}</li>`}).join('')+'</ol>':''};
  const photos=n=>(n.photos||[]).map(p=>`<figure${p.h>p.w?' class="v"':''}><img src="${E(p.f)}" alt="${E(p.alt)}" width="${p.w}" height="${p.h}" loading="lazy">${p.t?`<figcaption>${E(p.t)}</figcaption>`:''}</figure>`).join('');
  const last=N.pop();let y='',t=last.tracks.at(-1),d=Math.floor(t.s+t.d),h=songs(last)+photos(last);$('all').textContent=`${Math.floor(d/60)}分${d%60}秒`; // いちばん新しい日＝ラストライブが主役
  $('list').innerHTML=h;h=`<h2>これまでのライブ<span>${N.length}回</span></h2>`;
