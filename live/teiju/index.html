@@ -33,7 +33,6 @@ li.h b{font-weight:500;font-size:15px;color:var(--sub)}
 li.on{background:var(--on)}li.on i,li.on b{color:#111}
 .only li.h{display:none}
 figure{margin:20px 0}figure.v{max-width:440px}figure.v img{border:1px solid var(--line)}figure img{display:block;width:100%;height:auto}figcaption{margin-top:6px;font-size:14px;color:var(--sub)}
-#fly{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-items:end;margin-top:40px;padding-top:24px;border-top:2px solid var(--ink)}#fly figure{margin:0}#fly img{border:1px solid var(--line)}#fly figcaption{font-size:12px;min-height:6em}#fly b{font-weight:900;color:var(--ink)}@media(min-width:600px){#fly{gap:20px}#fly figcaption{font-size:14px}}
 details{margin-top:48px;border-block:2px solid var(--ink)}summary{display:flex;align-items:center;gap:12px;min-height:60px;cursor:pointer;font-weight:900;font-size:20px;list-style:none}summary::-webkit-details-marker{display:none}summary span{font-weight:500;font-size:15px;color:var(--sub)}summary::after{content:"＋";margin-left:auto}details[open] summary::after{content:"－"}details h2{font-size:22px;margin-top:24px}details>:last-child{border-bottom:0}
 #end{margin-top:40px}#end img{display:block;width:100%;max-width:440px;height:auto}
 #mem{margin:0}#mem div{padding:14px 12px;border-bottom:1px solid var(--line)}#mem dt{font-weight:900;font-size:20px;line-height:1.3}#mem small{font-weight:500;font-size:14px;color:var(--sub);margin-left:10px}#mem dd{margin:4px 0 0}
@@ -52,8 +51,6 @@ details{margin-top:48px;border-block:2px solid var(--ink)}summary{display:flex;a
 <header><h1>定住ボーイズ<br>ラストライブ</h1><p id="day">2026年2月17日　千葉ANGA「DSF 45」</p><p>ギターボーカル　沼田謙二朗<br>ベース　五十嵐しょうへい<br>ドラム　上鈴木ダイゴ</p>
 <label for="only"><input type="checkbox" id="only">曲だけつづけて聴く</label></header>
 <main><div id="list"></div>
-<div id="fly"><figure><a href="2022-05-30.jpg"><img src="2022-05-30.jpg" alt="2022年5月30日 MUSIC &amp; ART 緊急開催篇のフライヤー" width="1459" height="2048" loading="lazy"></a><figcaption>2022年5月30日<br><b>初ライブ<br>新松戸FIREBIRD</b></figcaption></figure><figure><a href="2025-05-09.jpg"><img src="2025-05-09.jpg" alt="2025年5月9日 day dreamingのフライヤー" width="1080" height="1350" loading="lazy"></a><figcaption>2025年5月9日<br><b>改名ライブ<br>越谷EASYGOINGS</b></figcaption></figure><figure><a href="2026-02-17.jpg"><img src="2026-02-17.jpg" alt="2026年2月17日 DSF 45のフライヤー" width="1448" height="2048" loading="lazy"></a><figcaption>2026年2月17日<br><b>ラストライブ<br>千葉ANGA</b></figcaption></figure></div>
-<figure><img src="2022-05-30-shuen.jpg" alt="FIREBIRDの壁の前の四人。Tシャツに「ぬ」「しょ」「だ」と描いてある" width="1477" height="1108" loading="lazy"><figcaption>2022年5月30日　初ライブの終演後　なかがわ寛奈さんと</figcaption></figure>
 <div id="past"></div>
 <div id="end"><img src="totem.jpg" alt="トーテムポールの前の定住ボーイズの三人" width="988" height="1672" loading="lazy"></div>
 <h2>メンバーのその後</h2>
@@ -93,7 +90,7 @@ $('wave').onpointerdown=e=>{drag=true;$('wave').setPointerCapture(e.pointerId)};
 $('wave').onkeydown=e=>{const k={ArrowLeft:-5,ArrowRight:5}[e.key];if(k){e.preventDefault();seek(a.currentTime+k)}};
 $('only').onchange=()=>document.body.classList.toggle('only',$('only').checked);
 if('mediaSession'in navigator){const m=navigator.mediaSession;m.setActionHandler('nexttrack',()=>go(1,true));m.setActionHandler('previoustrack',()=>go(-1,true))}
-fetch('nights.json').then(r=>r.json()).then(N=>{
+fetch('nights.json',{cache:'no-cache'}).then(r=>r.json()).then(N=>{
  const songs=n=>{let q=0;return n.tracks.length?'<ol>'+n.tracks.map(x=>{const i=T.push({...x,date:n.date,place:n.place})-1;return `<li class="${x.k==='話'?'h':''}" id="r${i}"><button data-i="${i}"><i>${x.k==='曲'?++q:''}</i><b>${E(name(x))}</b><i>${F(x.d)}</i></button></li>`}).join('')+'</ol>':''};
  const photos=n=>(n.photos||[]).map(p=>`<figure${p.h>p.w?' class="v"':''}><img src="${E(p.f)}" alt="${E(p.alt)}" width="${p.w}" height="${p.h}" loading="lazy">${p.t?`<figcaption>${E(p.t)}</figcaption>`:''}</figure>`).join('');
  const last=N.pop();let y='',h=songs(last)+photos(last); // いちばん新しい日＝ラストライブが主役
