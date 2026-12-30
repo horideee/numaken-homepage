@@ -11,16 +11,17 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;overflow-x:clip;padding-bottom:150px}
 header,main{max-width:860px;margin:auto;padding-inline:16px}
-header{padding-top:32px}
+#ph{display:block;width:100%;height:min(56vw,460px);object-fit:cover;object-position:50% 70%}
+header{padding-top:24px}
 h1{font-weight:900;font-size:clamp(40px,9vw,64px);line-height:1.05;margin:0 0 8px}
-header p{margin:0 0 20px;color:var(--sub)}
+header p{margin:0 0 10px;color:var(--sub)}header #all{color:var(--ink);font-weight:900;font-size:clamp(26px,6vw,40px);line-height:1.1;margin-bottom:18px}header #day{color:var(--ink);font-weight:900;font-size:18px}
 label{display:inline-flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
 input{width:22px;height:22px;accent-color:var(--ink)}
 ol{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
 li{border-bottom:1px solid var(--line)}
 li.gap{padding:14px 12px;color:var(--sub);font-size:14px}
 li button{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:2px 8px;align-items:baseline;padding:14px 12px;cursor:pointer}
-button:focus-visible,input:focus-visible{outline:3px solid #06f;outline-offset:-3px}
+button:focus-visible,input:focus-visible,#wave:focus-visible{outline:3px solid #06f;outline-offset:-3px}
 li b{font-weight:900;font-size:20px;line-height:1.3}
 li i{font-style:normal;color:var(--sub);font-variant-numeric:tabular-nums;font-size:15px}
 li.h button{padding-block:11px}li.h b{font-weight:500;font-size:15px;color:var(--sub)}
@@ -34,18 +35,21 @@ li.kl>button{padding-bottom:9px}.ka summary,.ka>a{display:inline-block;list-styl
 #now b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #wave{display:flex;align-items:center;gap:1px;height:36px;margin:6px 0;cursor:pointer;touch-action:none}
 #wave s{flex:1;background:#666;border-radius:1px}#wave s.p{background:var(--on)}
-#ctl{display:flex;justify-content:center;gap:8px}
-#ctl button{font:inherit;font-weight:900;font-size:15px;color:#fff;background:none;border:1px solid #666;border-radius:22px;min-height:44px;padding:0 14px;cursor:pointer}
-#ctl #play{background:var(--on);color:#111;border-color:var(--on);min-width:92px}
+#ctl{display:flex;justify-content:center;gap:6px}
+#ctl button{font:inherit;font-weight:900;font-size:15px;color:#fff;background:none;border:1px solid #666;border-radius:22px;min-height:44px;min-width:44px;padding:0 13px;white-space:nowrap;cursor:pointer}
+#ctl #play{background:var(--on);color:#111;border-color:var(--on);min-width:84px}
+#ctl #rep{padding:0;flex:none;display:grid;place-items:center}#rep svg{display:block;width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#rep text{display:none;fill:currentColor;stroke:none;font-size:12px;font-weight:900;text-anchor:middle}#ctl #rep.on{background:var(--on);color:#111;border-color:var(--on)}#rep.one text{display:block}
+@media(max-width:350px){#ctl button{font-size:12px;padding:0 7px;min-width:40px}#ctl #play{min-width:70px}}
 </style></head><body>
-<header><h1>仮埋葬</h1><p>沼田謙二朗　2026年12月18日　千葉ANGA</p>
+<img id="ph" src="anga.jpg" alt="千葉ANGAの客席から見たステージで歌う沼田謙二朗">
+<header><h1>仮埋葬</h1><p id="all">1時間55分45秒</p><p id="day">沼田謙二朗　ワンマン<br>2026年12月18日　千葉ANGA</p><p>Photo: Genki Motoyama</p>
 <label for="only"><input type="checkbox" id="only">曲だけつづけて聴く</label></header>
 <main><ol id="list"></ol><p id="links"><a href="https://numaken.weebly.com/">ヌマケン</a>　<a href="https://x.com/numata_kenjirou">X</a>　<a href="https://www.instagram.com/numata_kenjirou/">Instagram</a></p></main>
 <div id="bar"><div><div id="now"><b id="nt"></b><span id="tm"></span></div><div id="wave" role="slider" tabindex="0" aria-label="再生位置" aria-valuemin="0"></div>
-<div id="ctl"><button id="prev">前</button><button id="b10">10秒もどる</button><button id="play">聴く</button><button id="next">次</button></div></div></div>
+<div id="ctl"><button id="prev">前</button><button id="b10">10秒もどる</button><button id="play">聴く</button><button id="next">次</button><button id="rep" aria-label="リピート　なし"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l3 3-3 3M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 0 1-4 4H4"/><text x="12" y="16.3">1</text></svg></button></div></div></div>
 <audio id="a" preload="metadata"></audio>
 <script>{
-const T=[{"k":"話","t":"","p":1,"d":122,"s":0.0,"e":121.5,"w":"997993320000005789142775557507775664664245523704244044306563754887367887666778555353116002"},
+const T=[{"k":"話","t":"イントロ","p":1,"d":122,"s":0.0,"e":121.5,"w":"997993320000005789142775557507775664664245523704244044306563754887367887666778555353116002"},
 {"k":"曲","t":"町の家　整備士編","p":1,"d":324,"s":121.5,"e":445.0,"w":"666666677787673558888866777777788887888873404435454646668888889899651024335533266786055400"},
 {"k":"話","t":"","p":1,"d":5,"s":445.0,"e":450.0,"w":"000000000000000000000000000010000431156547697886699865678765759756578786588656878777769566"},
 {"k":"曲","t":"パークハイツからくりだして","p":1,"d":177,"s":450.0,"e":627.0,"w":"313420112104434856435686877777788787767922234466666677768505465685666679888778853445566000"},
@@ -74,15 +78,15 @@ const T=[{"k":"話","t":"","p":1,"d":122,"s":0.0,"e":121.5,"w":"9979933200000057
 {"k":"曲","t":"父への弔辞","p":2,"d":317,"s":2991.5,"e":3308.5,"w":"004456455744684466556623764454334343655675457587778888803355998999898888897788754344242100"},
 {"k":"話","t":"","p":2,"d":42,"s":3308.5,"e":3350.0,"w":"333332322332310078853433233223379988633000147878889987433336878523101102567766682644898764"},
 {"k":"曲","t":"横で聞いた言葉","p":2,"d":262,"s":3350.0,"e":3612.5,"w":"202021233334344345243544553665523643103231222532553544553534033557889787888888898863453100"},
-{"k":"話","t":"","p":2,"d":331,"s":3612.5,"e":3943.5,"w":"763122111113127420403878911050735678656664645583643752587286664567753557356663421364977765"},
-{"k":"曲","t":"小さな歌","p":2,"d":390,"s":3943.5,"w":"324455656555656877778988888887754445430312323333368845457897889989988998998989888870000025"}];
+{"k":"話","t":"アンコール","p":2,"d":331,"s":3612.5,"e":3943.5,"w":"763122111113127420403878911050735678656664645583643752587286664567753557356663421364977765"},
+{"k":"曲","t":"小さな歌","n":"en.","p":2,"d":389,"s":3943.5,"w":"324455656555656877778988888887754445430312323333368845457897889989988998998989888870000025"}];
 const $=i=>document.getElementById(i),a=$('a'),F=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 // 一晩を切れ目のない音（休憩の前 zenhan、後 kohan）で鳴らし、いまどの曲かは時刻（s から e）で決める
 const A=['','zenhan.mp3?v=4','kohan.mp3?v=4'],spot=i=>({f:A[T[i].p],s:T[i].s,e:T[i].e});
-let c=0,n=0,X=null,src='',want=null,blob=null,drag=false,tid=0;
+let c=0,n=0,X=null,src='',want=null,blob=null,drag=false,rep=0,tid=0;
 const SHIKIJI='https://numaken.weebly.com/karimaisou.html#shikiji'; // 朗読の全文はHPのページへ
-const name=x=>x.k==='話'?'話':x.t;
-$('list').innerHTML=T.map((x,i)=>(i&&T[i-1].p!==x.p?'<li class="gap">休憩</li>':'')+`<li class="${x.k==='話'?'h':x.k==='朗読'?'kl':''}" id="r${i}"><button data-i="${i}"><i>${x.k!=='話'?++n:''}</i><b>${name(x)}</b><i>${F(x.d)}</i></button>${x.k==='朗読'?`<div class="ka"><a href="${SHIKIJI}">全文</a></div>`:''}</li>`).join('');
+const name=x=>x.t||'話';
+$('list').innerHTML=T.map((x,i)=>(i&&T[i-1].p!==x.p?'<li class="gap">休憩</li>':'')+`<li class="${x.k==='話'?'h':x.k==='朗読'?'kl':''}" id="r${i}"><button data-i="${i}"><i>${x.k==='話'?'':x.n||++n}</i><b>${name(x)}</b><i>${F(x.d)}</i></button>${x.k==='朗読'?`<div class="ka"><a href="${SHIKIJI}">全文</a></div>`:''}</li>`).join('');
 // 歌詞：kashi.json（題ごと）にある曲だけ、曲の下に「歌詞」を出す
 fetch('kashi.json').then(r=>r.json()).then(K=>T.forEach((x,i)=>{const l=x.k==='曲'&&K[x.t];if(!l)return;const d=document.createElement('details'),p=document.createElement('p');d.className='ka';d.innerHTML='<summary>歌詞</summary>';l.split(/(\s+)/).forEach(w=>{if(!w.trim())return p.append(w);const e=document.createElement('span');e.textContent=w;p.append(e)});d.append(p);$('r'+i).classList.add('kl');$('r'+i).append(d)})).catch(()=>{});
 $('wave').innerHTML='<s></s>'.repeat(90);const bars=[...$('wave').children];
@@ -101,9 +105,10 @@ a.onloadedmetadata=a.oncanplay=jump;
 // そのまま鳴らせない・飛べないときは、まるごと読んでから鳴らす
 async function whole(go){if(blob)return;const f=src;$('tm').textContent='読みこみ中';try{const r=await fetch(f);if(!r.ok)throw 0;const u=URL.createObjectURL(await r.blob());if(f!==src)return URL.revokeObjectURL(u);blob=u;want??=a.currentTime;a.src=u;if(go)a.play().catch(()=>{})}catch(e){if(f===src)$('tm').textContent='読めませんでした'}}
 function seek(t){want=X.s+Math.min(Math.max(0,t),len()-.5);draw();jump()}
-// 曲の終わり：つぎがそのまま続きなら表示だけ変える（音は途切れない）。話をとばすときと休憩だけ飛ぶ
-function over(){const i=step(1);if(i<0){a.pause();want=X.s;jump();return draw()}
- const y=spot(i);if(y.f===src&&y.s===X.e&&!a.ended)mark(i);else load(i,true)}
+// 曲の終わり：つぎがそのまま続きなら表示だけ変える（音は途切れない）。話をとばす、くりかえす、休憩のときだけ飛ぶ
+function over(){const o=c,x=X;let i=rep===2?c:step(1);if(i<0&&rep===1){c=-1;i=step(1);c=o}
+ if(i<0){a.pause();want=x.s;jump();return draw()}
+ const y=spot(i);if(y.f===src&&y.s===x.e&&!a.ended)mark(i);else load(i,true)}
 function tick(){if(want!==null||a.seeking)return;const r=X.e?X.e-a.currentTime:9;clearTimeout(tid);if(r<=.01)over();else if(r<1.5&&!a.paused)tid=setTimeout(tick,r*1000);if(!drag)draw()}
 function step(k){let i=c+k;while(T[i]&&$('only').checked&&T[i].k==='話')i+=k;return T[i]?i:-1}
 const go=(k,p)=>{const i=step(k);if(i>=0)load(i,p)};
@@ -111,11 +116,14 @@ $('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b
 $('play').onclick=()=>a.paused?play():a.pause();
 $('prev').onclick=()=>pos()>4?seek(0):go(-1,!a.paused);$('next').onclick=()=>go(1,!a.paused);$('b10').onclick=()=>seek(pos()-10);
 a.onplay=a.onpause=()=>{$('play').textContent=a.paused?'聴く':'とめる'};a.ontimeupdate=a.onseeked=tick;a.onended=over;
+// リピート：なし→全曲→1曲→なし
+$('rep').onclick=()=>{rep=(rep+1)%3;const b=$('rep');b.classList.toggle('on',rep>0);b.classList.toggle('one',rep===2);b.setAttribute('aria-label','リピート　'+['なし','全曲','1曲'][rep])};
+
 const at=e=>{const r=$('wave').getBoundingClientRect();return Math.min(1,Math.max(0,(e.clientX-r.left)/r.width))*len()};
 $('wave').onpointerdown=e=>{drag=true;$('wave').setPointerCapture(e.pointerId)};$('wave').onpointerup=e=>{drag=false;seek(at(e))};$('wave').onpointercancel=()=>{drag=false};
 $('wave').onkeydown=e=>{const k={ArrowLeft:-5,ArrowRight:5}[e.key];if(k){e.preventDefault();seek(pos()+k)}};
-$('only').onchange=()=>{document.body.classList.toggle('only',$('only').checked);try{localStorage.only=$('only').checked?1:''}catch(e){}};
+$('only').onchange=()=>{const o=$('only').checked;document.body.classList.toggle('only',o);if(o&&a.paused&&T[c].k==='話')go(1,false);try{localStorage.only=$('only').checked?1:''}catch(e){}};
 try{if(localStorage.only){$('only').checked=true;document.body.classList.add('only')}}catch(e){}
 if('mediaSession'in navigator){const m=navigator.mediaSession;m.setActionHandler('nexttrack',()=>go(1,true));m.setActionHandler('previoustrack',()=>go(-1,true));m.setActionHandler('seekto',d=>seek(d.seekTime))}
-load(T.findIndex(x=>x.k==='曲'),false);
+load($('only').checked?1:0,false);
 }</script></body></html>
