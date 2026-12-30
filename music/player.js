@@ -5,7 +5,7 @@ window.NumakenPlayer=(function(){
  // opt.few：はじめに見せる曲の数（書かなければ全部）　opt.button：写真の下の「聴く」を置く場所　opt.kashi：歌詞へのリンクを出す
  function mount(box,data,opt){
   var S=data.songs,cur=0,drag=false,want=null,tid=0,a=new Audio(),dir=opt.base+data.dir;
-  a.preload="none";
+  a.preload="metadata";a.src=dir+data.f;  // 押してすぐ鳴るように、頭だけ先に読んでおく
   box.textContent="";box.className="mpl";
   var bar=el("div","mplBar"),big=el("button","mplBig"),mid=el("div","mplMid"),name=el("div","mplName"),seek=el("input","mplSeek"),time=el("div","mplTime");
   big.type="button";seek.type="range";seek.min=0;seek.step=1;seek.setAttribute("aria-label","再生位置");
