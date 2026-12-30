@@ -3,7 +3,7 @@
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" type="image/svg+xml" href="../../favicon.svg"><link rel="apple-touch-icon" href="../../apple-touch-icon.png">
 <meta property="og:title" content="定住ボーイズ ライブ録音"><meta property="og:type" content="website">
-<meta property="og:image" content="https://horideee.github.io/numaken-homepage/live/teiju/anga.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://horideee.github.io/numaken-homepage/live/teiju/ushiro.jpg"><meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;900&display=swap">
 <style>
@@ -32,6 +32,7 @@ li i{font-style:normal;color:var(--sub);font-variant-numeric:tabular-nums;font-s
 li.h b{font-weight:500;font-size:15px;color:var(--sub)}
 li.on{background:var(--on)}li.on i,li.on b{color:#111}
 .only li.h{display:none}
+figure{margin:20px 0 0}figure img{display:block;width:100%;height:auto}figcaption{margin-top:6px;font-size:14px;color:var(--sub)}
 #links{margin:28px 0}#links a{color:inherit;display:inline-block;padding:10px 0}
 #bar{display:none;position:fixed;inset:auto 0 0;background:#111;color:#fff;padding:12px 16px max(12px,env(safe-area-inset-bottom))}.has #bar{display:block}
 #bar>div{max-width:828px;margin:auto}
@@ -43,7 +44,7 @@ li.on{background:var(--on)}li.on i,li.on b{color:#111}
 #ctl button{font:inherit;font-weight:900;font-size:15px;color:#fff;background:none;border:1px solid #666;border-radius:22px;min-height:44px;padding:0 14px;cursor:pointer}
 #ctl #play{background:var(--on);color:#111;border-color:var(--on);min-width:92px}
 </style></head><body>
-<img id="ph" src="anga.jpg" alt="千葉ANGAの舞台で演奏する定住ボーイズの三人。2026年2月17日">
+<img id="ph" src="ushiro.jpg" alt="舞台のうしろから見た定住ボーイズの三人と客席。2026年2月17日、千葉ANGA">
 <header><h1>定住ボーイズ</h1><p>ギターボーカル　沼田謙二朗<br>ベース　五十嵐しょうへい<br>ドラム　上鈴木ダイゴ</p>
 <label for="only"><input type="checkbox" id="only">曲だけつづけて聴く</label></header>
 <main><div id="list"></div><p id="links"><a href="https://numaken.weebly.com/">ヌマケン</a></p></main>
@@ -82,7 +83,8 @@ if('mediaSession'in navigator){const m=navigator.mediaSession;m.setActionHandler
 fetch('nights.json').then(r=>r.json()).then(N=>{let y='',h='';for(const n of N.reverse()){ // 新しい日が上
  if(n.date.slice(0,4)!==y){y=n.date.slice(0,4);h+=`<h2>${y}年</h2>`}
  h+=`<div class="n${n.tracks.length?' rec':''}"><span>${md(n.date)}</span><b>${E(n.place)}</b>${n.note?`<small>${E(n.note)}</small>`:''}</div>`;
- if(n.tracks.length){let q=0;h+='<ol>'+n.tracks.map(x=>{const i=T.push({...x,date:n.date,place:n.place})-1;return `<li class="${x.k==='話'?'h':''}" id="r${i}"><button data-i="${i}"><i>${x.k==='曲'?++q:''}</i><b>${E(name(x))}</b><i>${F(x.d)}</i></button></li>`}).join('')+'</ol>'}}
+ if(n.tracks.length){let q=0;h+='<ol>'+n.tracks.map(x=>{const i=T.push({...x,date:n.date,place:n.place})-1;return `<li class="${x.k==='話'?'h':''}" id="r${i}"><button data-i="${i}"><i>${x.k==='曲'?++q:''}</i><b>${E(name(x))}</b><i>${F(x.d)}</i></button></li>`}).join('')+'</ol>'}
+ if(n.photo)h+=`<figure><img src="${E(n.photo.f)}" alt="${E(n.photo.alt)}" width="1600" height="1200" loading="lazy"><figcaption>${E(n.photo.t)}</figcaption></figure>`}
  $('list').innerHTML=h;if(T.length){document.body.classList.add('has');load(Math.max(0,T.findIndex(x=>x.k==='曲')),false)}
 }).catch(()=>{$('list').textContent='読めませんでした'});
 }</script></body></html>
