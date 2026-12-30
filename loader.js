@@ -38,7 +38,7 @@
  // ライブ録音（music/）。読めなくても、ほかの表示には影響しない
  function music(){
   var box=el.querySelector("#nkPlayer");if(!box)return;
-  var js=new Promise(function(ok,ng){var s=document.createElement("script");s.src=base+"music/player.js?v=3";s.onload=ok;s.onerror=ng;document.head.appendChild(s);});
+  var js=new Promise(function(ok,ng){var s=document.createElement("script");s.src=base+"music/player.js?v=4";s.onload=ok;s.onerror=ng;document.head.appendChild(s);});
   Promise.all([
    fetch(base+"music/player.css?v=2").then(function(r){if(!r.ok)throw new Error(r.status);return r.text();}),
    fetch(base+"music/music.json?v="+Date.now()).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}),
