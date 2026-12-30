@@ -26,7 +26,7 @@ li b{font-weight:900;font-size:20px;line-height:1.3}
 li i{font-style:normal;color:var(--sub);font-variant-numeric:tabular-nums;font-size:15px}
 li.h button{padding-block:11px}li.h b{font-weight:500;font-size:15px;color:var(--sub)}
 li.on>button{background:var(--on)}li.on i,li.on b{color:#111}
-li.kl>button{padding-bottom:9px}.ka summary,.ka>a{display:inline-block;list-style:none;cursor:pointer;padding:7px 12px 11px calc(2em + 20px);font-size:15px;color:var(--ink)}.ka summary::after{content:"＋";content:"＋"/"";margin-left:6px;font-weight:900}.ka[open] summary::after{content:"−";content:"−"/"";display:inline-block;width:1em;text-align:center}.ka summary::-webkit-details-marker{display:none}.ka p span{display:inline-block}.ka p{margin:0;padding:8px 12px 28px;font-size:clamp(14px,4.1vw,16px);white-space:pre-line;line-height:1.9}
+li.kl>button{padding-bottom:9px}.ka summary,.ka>a{display:inline-block;list-style:none;cursor:pointer;padding:7px 12px 11px calc(2em + 20px);font-size:15px;color:var(--ink)}.ka summary::after{content:"＋";content:"＋"/"";margin-left:6px;font-weight:900}.ka[open] summary::after{content:"−";content:"−"/"";display:inline-block;width:1em;text-align:center}.ka summary::-webkit-details-marker{display:none}.ka p{margin:0;padding:8px 12px 28px;font-size:clamp(14px,4.1vw,16px);line-height:1.9}
 .only li.h{display:none}
 #links{margin:24px 0}#links a{color:inherit;display:inline-block;padding:10px 0}
 #bar{position:fixed;inset:auto 0 0;background:#111;color:#fff;padding:12px 16px max(12px,env(safe-area-inset-bottom))}
@@ -48,6 +48,7 @@ li.kl>button{padding-bottom:9px}.ka summary,.ka>a{display:inline-block;list-styl
 <div id="bar"><div><div id="now"><b id="nt"></b><span id="tm"></span></div><div id="wave" role="slider" tabindex="0" aria-label="再生位置" aria-valuemin="0"></div>
 <div id="ctl"><button id="prev">前</button><button id="b10">10秒もどる</button><button id="play">聴く</button><button id="next">次</button><button id="rep" aria-label="リピート　なし"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l3 3-3 3M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 0 1-4 4H4"/><text x="12" y="16.3">1</text></svg></button></div></div></div>
 <audio id="a" preload="metadata"></audio>
+<script src="../kashi.js"></script>
 <script>{
 const T=[{"k":"話","t":"イントロ","p":1,"d":122,"s":0.0,"e":121.5,"w":"997993320000005789142775557507775664664245523704244044306563754887367887666778555353116002"},
 {"k":"曲","t":"町の家　整備士編","p":1,"d":324,"s":121.5,"e":445.0,"w":"666666677787673558888866777777788887888873404435454646668888889899651024335533266786055400"},
@@ -87,11 +88,12 @@ let c=0,n=0,X=null,src='',want=null,blob=null,drag=false,rep=0,tid=0;
 const SHIKIJI='https://numaken.weebly.com/karimaisou.html#shikiji'; // 朗読の全文はHPのページへ
 const name=x=>x.t||'話';
 $('list').innerHTML=T.map((x,i)=>(i&&T[i-1].p!==x.p?'<li class="gap">休憩</li>':'')+`<li class="${x.k==='話'?'h':x.k==='朗読'?'kl':''}" id="r${i}"><button data-i="${i}"><i>${x.k==='話'?'':x.n||++n}</i><b>${name(x)}</b><i>${F(x.d)}</i></button>${x.k==='朗読'?`<div class="ka"><a href="${SHIKIJI}">全文</a></div>`:''}</li>`).join('');
-// 歌詞：kashi.json（題ごと）にある曲だけ、曲の下に「歌詞」を出す
-fetch('kashi.json').then(r=>r.json()).then(K=>T.forEach((x,i)=>{const l=x.k==='曲'&&K[x.t];if(!l)return;const d=document.createElement('details'),p=document.createElement('p');d.className='ka';d.innerHTML='<summary>歌詞</summary>';l.split(/(\s+)/).forEach(w=>{if(!w.trim())return p.append(w);const e=document.createElement('span');e.textContent=w;p.append(e)});d.append(p);$('r'+i).classList.add('kl');$('r'+i).append(d)})).catch(()=>{});
+// 歌詞：kashi.json（題ごと）にある曲だけ、曲の下に「歌詞」を出す。jikan.json は行ごとの時刻（部品は live/kashi.js）
+const J=f=>fetch(f,{cache:'no-cache'}).then(r=>r.json());
+Promise.all([J('kashi.json'),J('jikan.json').catch(()=>({}))]).then(([K,Z])=>T.forEach((x,i)=>{const l=x.k==='曲'&&K[x.t];if(!l)return;$('r'+i).classList.add('kl');$('r'+i).insertAdjacentHTML('beforeend',`<details class="ka"><summary>歌詞</summary><p>${Kashi.html(l,Z[x.t])}</p></details>`)})).catch(()=>{});
 $('wave').innerHTML='<s></s>'.repeat(90);const bars=[...$('wave').children];
 const len=()=>X.e?X.e-X.s:T[c].d,pos=()=>Math.max(0,(want??a.currentTime)-X.s);
-function draw(){const d=len(),t=Math.min(pos(),d),k=t/d*90;bars.forEach((s,i)=>s.classList.toggle('p',i<k));$('tm').textContent=F(t)+' / '+F(d);$('wave').setAttribute('aria-valuemax',Math.round(d));$('wave').setAttribute('aria-valuenow',Math.round(t));$('wave').setAttribute('aria-valuetext',F(t))}
+function draw(){const d=len(),t=Math.min(pos(),d),k=t/d*90;bars.forEach((s,i)=>s.classList.toggle('p',i<k));$('tm').textContent=F(t)+' / '+F(d);$('wave').setAttribute('aria-valuemax',Math.round(d));$('wave').setAttribute('aria-valuenow',Math.round(t));$('wave').setAttribute('aria-valuetext',F(t));Kashi.hikaru(document.querySelector('#r'+c+' .ka[open] p'),t,$('bar').offsetHeight)}
 function state(){try{navigator.mediaSession.setPositionState({duration:len(),position:Math.min(pos(),len()),playbackRate:1})}catch(e){}}
 function mark(i){c=i;X=spot(i);$('nt').textContent=name(T[i]);
  bars.forEach((s,j)=>s.style.height=8+(T[i].w.charCodeAt(j)-48)/9*92+'%');
@@ -112,7 +114,8 @@ function over(){const o=c,x=X;let i=rep===2?c:step(1);if(i<0&&rep===1){c=-1;i=st
 function tick(){if(want!==null||a.seeking)return;const r=X.e?X.e-a.currentTime:9;clearTimeout(tid);if(r<=.01)over();else if(r<1.5&&!a.paused)tid=setTimeout(tick,r*1000);if(!drag)draw()}
 function step(k){let i=c+k;while(T[i]&&$('only').checked&&T[i].k==='話')i+=k;return T[i]?i:-1}
 const go=(k,p)=>{const i=step(k);if(i>=0)load(i,p)};
-$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(i===c&&!a.paused)a.pause();else if(i===c)play();else load(i,true)};
+$('list').onclick=e=>{const g=Kashi.osu(e);if(g!==null){const i=+e.target.closest('li').id.slice(1);if(i!==c)load(i,false);seek(g);return play()}const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(i===c&&!a.paused)a.pause();else if(i===c)play();else load(i,true)};
+$('list').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.gy')){e.preventDefault();e.target.click()}};$('list').addEventListener('toggle',()=>draw(),true);
 $('play').onclick=()=>a.paused?play():a.pause();
 $('prev').onclick=()=>pos()>4?seek(0):go(-1,!a.paused);$('next').onclick=()=>go(1,!a.paused);$('b10').onclick=()=>seek(pos()-10);
 a.onplay=a.onpause=()=>{$('play').textContent=a.paused?'聴く':'とめる'};a.ontimeupdate=a.onseeked=tick;a.onended=over;
