@@ -1,10 +1,13 @@
+:root{--bg:#fff;--fg:#111;--line:#ddd;--edge:#bbb;--box:#999;--key:#eee;--soft:#555;--memo:#fff3a6;--note:#fffbe0;--me:#e8effc;--row:#f1f5fd;--red:#fbe9ea;--link:#1a5fd0}
+/* 黒い画面。日記そのものの色は変わらない */
+:root.kuro{color-scheme:dark;--bg:#0b0b0b;--fg:#e6e5e1;--line:#2e2e2e;--edge:#555;--box:#666;--key:#262626;--soft:#a5a5a0;--memo:#574b10;--note:#2b270f;--me:#1b2a47;--row:#151d2c;--red:#3a1416;--link:#8ab4ff}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html,body{margin:0;height:100%;overflow:hidden;background:#fff;color:#111;font:17px/1.8 -apple-system,"Hiragino Sans",sans-serif}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--fg);font:17px/1.8 -apple-system,"Hiragino Sans",sans-serif}
 #app{position:fixed;left:0;right:0;top:0;height:100%;display:flex;flex-direction:column}
 header,footer{display:flex;gap:8px;align-items:center;padding:8px 12px;flex:none}
-header{padding-top:max(8px,env(safe-area-inset-top));border-bottom:1px solid #ddd}
-footer{border-top:1px solid #ddd;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+header{padding-top:max(8px,env(safe-area-inset-top));border-bottom:1px solid var(--line)}
+footer{border-top:1px solid var(--line);padding-bottom:max(8px,env(safe-area-inset-bottom))}
 #tools{gap:5px;padding-left:8px;padding-right:8px}
 #tools button{padding:0 8px;min-width:36px}
 #tools .rec{padding:0 10px}
@@ -12,15 +15,15 @@ footer{border-top:1px solid #ddd;padding-bottom:max(8px,env(safe-area-inset-bott
 @media(max-width:599px){.wide{display:none}}
 @media(max-width:379px){#tools{gap:3px;padding-left:6px;padding-right:6px}#tools button{padding:0 6px;min-width:32px}#tools .rec{padding:0 8px}}
 .drop #ed{outline:3px dashed #2f6fe0;outline-offset:4px}
-#ed blockquote{margin:.6em 0;padding-left:12px;border-left:4px solid #bbb}
+#ed blockquote{margin:.6em 0;padding-left:12px;border-left:4px solid var(--edge)}
 .kb footer{padding-bottom:8px}
-button{font:inherit;font-size:15px;line-height:1.2;min-height:44px;padding:0 14px;border:0;border-radius:22px;background:#eee;color:#111;white-space:nowrap}
+button{font:inherit;font-size:15px;line-height:1.2;min-height:44px;padding:0 14px;border:0;border-radius:22px;background:var(--key);color:var(--fg);white-space:nowrap}
 button:disabled{opacity:.4}
 .main{background:#2f6fe0;color:#fff}
 .rec{background:#c8232c;color:#fff;margin-left:auto}
-#state{flex:1;min-width:0;font-size:13px;line-height:1.3;color:#555;text-align:center}
+#state{flex:1;min-width:0;font-size:13px;line-height:1.3;color:var(--soft);text-align:center}
 main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 16px 40px}
-#title{width:100%;font:inherit;font-weight:700;font-size:20px;border:0;border-bottom:1px solid #ddd;border-radius:0;padding:6px 0;outline:0;background:#fff;color:#111}
+#title{width:100%;font:inherit;font-weight:700;font-size:20px;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:6px 0;outline:0;background:var(--bg);color:var(--fg)}
 #ed{outline:0;min-height:60vh;padding:8px 0 25vh;overflow-wrap:anywhere}
 #ed ul{padding-left:1.4em}
 #ed h2,#ed h3,#ed h4,#ed h5,#ed h6{font-size:18px;margin:1em 0 .3em}
@@ -29,32 +32,33 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 16px 4
 .koe{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px 8px;align-items:center;margin:6px 0;user-select:none;-webkit-user-select:none}
 .koe audio{flex:1 0 100%;width:100%;height:44px}
 
-.koe input{flex:1 0 100%;width:100%;font:inherit;font-weight:700;font-size:16px;color:#111;background:#fff;border:1px solid #bbb;border-radius:8px;padding:6px 10px}
-.koe button{background:#eee}
-.koe .mj.has{background:#fff3a6}
-#mj-t,#wd-t{width:100%;font:inherit;font-size:16px;line-height:1.7;padding:8px;border:1px solid #999;border-radius:8px;resize:vertical}
-#mvbar{background:#e8effc;justify-content:space-between;font-size:14px;line-height:1.5}
-.moving #ed :is(li,p,h2,h3,h4,h5,h6){background:#f1f5fd;cursor:pointer}
+.koe input{flex:1 0 100%;width:100%;font:inherit;font-weight:700;font-size:16px;color:var(--fg);background:var(--bg);border:1px solid var(--edge);border-radius:8px;padding:6px 10px}
+.koe button{background:var(--key)}
+.koe .mj.has{background:var(--memo)}
+#mj-t,#wd-t{width:100%;font:inherit;font-size:16px;line-height:1.7;padding:8px;border:1px solid var(--box);border-radius:8px;resize:vertical}
+#mvbar{background:var(--me);justify-content:space-between;font-size:14px;line-height:1.5}
+.moving #ed :is(li,p,h2,h3,h4,h5,h6){background:var(--row);cursor:pointer}
 .moving .koe{pointer-events:none;opacity:.5}
 .moving .koe.going{opacity:1;outline:3px solid #2f6fe0;border-radius:12px}
-#recbar{background:#fbe9ea}
+#recbar{background:var(--red)}
 .dot{width:12px;height:12px;border-radius:50%;background:#c8232c}
 #clock{font-variant-numeric:tabular-nums;font-size:20px}
-dialog{border:0;border-radius:16px;width:min(92vw,420px);max-height:80vh;overflow:auto;padding:20px;color:#111;background:#fff}
+dialog{border:0;border-radius:16px;width:min(92vw,420px);max-height:80vh;overflow:auto;padding:20px;color:var(--fg);background:var(--bg)}
 dialog::backdrop{background:rgba(0,0,0,.4)}
 #dlg-msg{margin:0 0 12px;white-space:pre-line}
 #dlg-body{display:grid;gap:8px}
 #dlg-body button{white-space:normal;text-align:left;padding:10px 14px;border-radius:12px}
 #dlg-body label{font-size:14px}
-#dlg-body input{width:100%;font:inherit;font-size:16px;padding:8px;border:1px solid #999;border-radius:8px}
+#dlg-body input{width:100%;font:inherit;font-size:16px;padding:8px;border:1px solid var(--box);border-radius:8px}
 .row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
 @media(prefers-reduced-motion:no-preference){.dot{animation:b 1.2s infinite}@keyframes b{50%{opacity:.2}}}
-#dlg-body #mj-g{background:#fff3a6;text-align:center}
-#dlg-body a{color:#1a5fd0}
+#dlg-body #mj-g{background:var(--memo);text-align:center}
+#dlg-body a{color:var(--link)}
 #pen{align-self:flex-end;flex:none;display:flex;gap:8px;margin:-52px 12px 8px;position:relative;z-index:1}
-#pen button{background:#111;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25)}
-#pen #b-ai{background:#fff;color:#111;border:1px solid #111}
-#pen button:disabled,#pen #b-ai:disabled{opacity:1;color:#888}
+#pen button{box-shadow:0 2px 8px rgba(0,0,0,.25)}
+#pen button{background:var(--bg);color:var(--fg);border:1px solid var(--fg)}
+#pen button:disabled{opacity:1;color:#888}
+#pen #b-kuro{padding:0;width:44px}
 main{scroll-padding-bottom:60px}
 .moving #pen{display:none}
 /* 相談。キーボードが出ても、書く欄が見える高さにおさめる */
@@ -62,13 +66,13 @@ dialog.sodan[open]{display:flex;flex-direction:column;width:min(96vw,560px);max-
 .sodan #dlg-msg{font-weight:700;margin:0 0 8px}
 .sodan #dlg-body{flex:1;min-height:0;grid-template-rows:1fr auto auto}
 .sodan>.row{position:absolute;top:0;right:8px;margin:6px 0}
-.log{overflow-y:auto;border-top:1px solid #ddd;padding-top:8px}
+.log{overflow-y:auto;border-top:1px solid var(--line);padding-top:8px}
 .log>div{margin:0 0 12px;white-space:pre-line;line-height:1.7;overflow-wrap:anywhere;font-size:16px}
 .log .me{margin-left:15%;text-align:right}
-.log .me>div{display:inline-block;text-align:left;background:#e8effc;border-radius:12px;padding:6px 12px}
-.log .wait{color:#666}
-#dlg-body .in{display:block;margin:2px 0 0 auto;padding:4px 10px;min-height:36px;font-size:13px;background:none;color:#1a5fd0}
-#ai-t{width:100%;font:inherit;font-size:16px;line-height:1.5;padding:8px;border:1px solid #999;border-radius:8px;resize:none}
+.log .me>div{display:inline-block;text-align:left;background:var(--me);border-radius:12px;padding:6px 12px}
+.log .wait{color:var(--soft)}
+#dlg-body .in{display:block;margin:2px 0 0 auto;padding:4px 10px;min-height:36px;font-size:13px;background:none;color:var(--link)}
+#ai-t{width:100%;font:inherit;font-size:16px;line-height:1.5;padding:8px;border:1px solid var(--box);border-radius:8px;resize:none}
 .say{display:flex;gap:8px}
 .say .main{margin-left:auto}
 #dlg-body .say .main{background:#2f6fe0;color:#fff}
@@ -76,4 +80,9 @@ dialog.sodan[open]{display:flex;flex-direction:column;width:min(96vw,560px);max-
 .asking #b-halt{display:block}
 .asking :is(#b-draft,#b-pub){display:none}
 .log .wait{font-variant-numeric:tabular-nums}
-#mj-n{font-size:14px;line-height:1.6;background:#fffbe0;border-radius:8px;padding:8px 10px}
+#mj-n{font-size:14px;line-height:1.6;background:var(--note);border-radius:8px;padding:8px 10px}
+/* 開いた日記に色がついていても、黒い画面では読めるようにする */
+.kuro #ed :not(.koe,.koe *){color:inherit!important;background-color:transparent!important}
+.kuro .moving #ed :is(li,p,h2,h3,h4,h5,h6){background-color:var(--row)!important}
+.kuro dialog{border:1px solid var(--line)}
+.kuro dialog::backdrop{background:rgba(0,0,0,.65)}

@@ -610,9 +610,20 @@ async function show(html) {
   caret = null; gaps();
 }
 const empty = n => !n.textContent.trim() && !n.querySelector('img,audio,iframe,video,.koe,hr,embed,object');
+/* 行をつなぐと、ブラウザが画面の色を文に書きこむことがある。日記に残らないよう、画面の色だけ落とす */
+const INK = ['rgb(17, 17, 17)', 'rgb(230, 229, 225)', 'rgb(11, 11, 11)'];
+function wash(box) {
+  for (const x of box.querySelectorAll('[style*="color"],font[color]')) {
+    if (x.closest('.koe')) continue;
+    for (const k of ['color', 'background-color', 'caret-color']) if (INK.includes(x.style.getPropertyValue(k))) x.style.removeProperty(k);
+    if (/^#(111111|e6e5e1|0b0b0b)$/i.test(x.getAttribute('color') || '')) x.removeAttribute('color');
+    if (!x.getAttribute('style')) x.removeAttribute('style');
+    if (!x.attributes.length && /^(SPAN|FONT)$/.test(x.tagName) && box !== ed) x.replaceWith(...x.childNodes);
+  }
+}
 /* はてなへ送る形にする。urls は {録音のid: 公開アドレス} */
 function output(urls) {
-  const c = ed.cloneNode(true);
+  const c = ed.cloneNode(true); wash(c); for (const x of c.querySelectorAll('span')) if (!x.attributes.length) x.replaceWith(...x.childNodes);
   for (const p of c.querySelectorAll('[data-gap]')) if (empty(p)) p.remove(); else p.removeAttribute('data-gap');
   for (const w of c.querySelectorAll('.koe')) {
     const t = document.createElement('template');
@@ -858,7 +869,7 @@ function gaps() {
   }
   const f = ed.firstElementChild; if (f && only(f)) f.before(gap());
 }
-ed.addEventListener('input', () => { for (const p of ed.querySelectorAll('[data-gap]')) if (!empty(p)) p.removeAttribute('data-gap'); });
+ed.addEventListener('input', () => { wash(ed); for (const p of ed.querySelectorAll('[data-gap]')) if (!empty(p)) p.removeAttribute('data-gap'); });
 // 本文より下の余白を押したら、最後の行へ
 document.querySelector('main').addEventListener('click', e => {
   if (moving || rec || busy || (e.target !== ed && e.target !== e.currentTarget)) return;
@@ -1034,6 +1045,7 @@ async function send(draft) {
 }
 $('b-draft').addEventListener('click', () => send(true));
 $('b-pub').addEventListener('click', () => send(false));
+kuro.show(kuro.on); $('b-kuro').addEventListener('mousedown', e => e.preventDefault()); $('b-kuro').addEventListener('click', kuro.turn); // キーボードは出したまま
 
 /* ---------- はじめ ---------- */
 const vv = window.visualViewport;
