@@ -9,7 +9,7 @@
 .nk .buy{display:inline-block;margin-top:14px;padding:8px 38px;border:1px solid var(--ink);text-decoration:none!important}
 .nk .bun p{font:16.5px/2.1 var(--m)!important;color:var(--ink);margin:0 0 .5em}.nk .nt{font-size:13px;color:var(--sub)!important;margin:18px 0 0}
 
-.nk .ji{display:grid;grid-template-columns:1fr 1.52fr;gap:10px;margin:14px 0 6px;align-items:start}.nk .ji img{display:block;width:100%;height:auto}.nk .jt{grid-template-columns:1fr 1fr!important;margin:0 0 40px!important}.nk .jt a{border:0!important}.nk .ji a{border:1px solid var(--l)!important;text-decoration:none!important}
+.nk .ji{display:grid;grid-template-columns:1fr 1.52fr;gap:10px;margin:14px 0 6px;align-items:start}.nk .ji img{display:block;width:100%;height:auto}.nk .ji a{border:1px solid var(--l)!important;text-decoration:none!important}
 .nk .kr{display:flex;gap:16px;padding:12px 0;border-top:1px solid var(--l)}.nk .kr>b{flex:0 0 92px;font-weight:600}.nk .kr small{display:block;font-size:13px;color:var(--sub)}
 .nk .h3{font:600 21px/1.5 var(--m);letter-spacing:.06em;margin:0 0 4px}.nk .mpl{margin-bottom:0}.nk .mpl .h3,.nk .mplFoot{display:none!important}
 @media(max-width:600px){.nk .top1{gap:20px;margin:14px 0 30px;align-items:flex-start}.nk .hy{width:42%}.nk .top1 .ttl{font-size:21px;letter-spacing:.04em;white-space:nowrap}.nk .sub{font-size:14px;letter-spacing:.06em}.nk .sp{font-size:12px}.nk .buy{padding:7px 26px}.nk .ji{grid-template-columns:1fr;margin-bottom:0}}`;
@@ -25,7 +25,6 @@
 <a class="buy" href="#kau">買う</a>
 </div>
 </div>
-<div class="ji jt"><a href="{B}jitsu1.jpg" target="_blank" rel="noopener"><img src="{B}jitsu1_s.jpg" alt="ケースに入ったCD"></a><a href="{B}jitsu2.jpg" target="_blank" rel="noopener"><img src="{B}jitsu2_s.jpg" alt="CDと、日記本『墓穴と石』と、アクリルのストラップ三つ"></a></div>
 <div class="blk"><div class="h2">試聴</div><div id="nkCdPlayer"></div></div>
 <div class="blk"><div class="h2">歌詞カード<small>押すと大きくなります</small></div>
 <div class="ji"><img src="{B}ato.jpg" alt="裏表紙の写真。実家のあった敷地"><a href="{B}kashi67.jpg" target="_blank" rel="noopener"><img src="{B}kashi67_s.jpg" alt="歌詞カードの6、7ページ。父への弔辞の後半と、横で聞いた言葉"></a></div></div>
