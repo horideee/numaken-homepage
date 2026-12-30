@@ -17,7 +17,7 @@ body.has{padding-bottom:150px}
 header,main{max-width:860px;margin:auto;padding-inline:16px}
 header{padding-top:24px}
 h1{word-break:keep-all;font-weight:900;font-size:clamp(40px,9vw,64px);line-height:1.05;margin:0 0 10px}
-header p{margin:0;color:var(--sub)}header #day{color:var(--ink);font-weight:900;font-size:18px;margin-bottom:10px}#all{margin:18px 12px 0;text-align:right;font-weight:900;font-size:20px;line-height:1.3;font-variant-numeric:tabular-nums}#list>ol{border-top:2px solid var(--ink);margin-top:8px}#list>ol li:first-child{border-top:0}
+header p{margin:0;color:var(--sub)}header #day{color:var(--ink);font-weight:900;font-size:18px;margin-bottom:10px}#all{margin:2px 12px 0;text-align:right;font-weight:900;font-size:20px;line-height:1.3;font-variant-numeric:tabular-nums}#list>ol{border-top:2px solid var(--ink);margin-top:8px}#list>ol li:first-child{border-top:0}
 label{display:none;gap:10px;align-items:center;min-height:44px;cursor:pointer}.has label{display:inline-flex}
 input{width:22px;height:22px;accent-color:var(--ink)}
 h2{font-weight:900;font-size:28px;line-height:1.1;margin:36px 0 0;padding-bottom:8px;border-bottom:2px solid var(--ink)}
@@ -76,7 +76,7 @@ const len=()=>{const x=T[c];return x.e?x.e-x.s:isFinite(a.duration)&&a.duration?
 const pos=()=>Math.max(0,(want??a.currentTime)-T[c].s);
 function draw(){const d=len(),t=Math.min(pos(),d),k=t/d*90;bars.forEach((s,i)=>s.classList.toggle('p',i<k));$('tm').textContent=F(t)+' / '+F(d);$('wave').setAttribute('aria-valuemax',Math.round(d));$('wave').setAttribute('aria-valuenow',Math.round(t));$('wave').setAttribute('aria-valuetext',F(t))}
 function state(){try{navigator.mediaSession.setPositionState({duration:len(),position:Math.min(pos(),len()),playbackRate:1})}catch(e){}}
-function mark(i){c=i;const x=T[i];$('nt').textContent=name(x)+'　'+x.date.slice(0,4)+'年'+md(x.date);
+function mark(i){c=i;const x=T[i];$('nt').textContent=name(x);
  bars.forEach((s,j)=>s.style.height=8+((x.w||'').charCodeAt(j)-48||3)/9*92+'%');
  document.querySelectorAll('li.on').forEach(e=>e.classList.remove('on'));$('r'+i).classList.add('on');draw();
  if('mediaSession'in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:name(x),artist:'定住ボーイズ',album:x.date.replaceAll('-','.')+' '+x.place});state()}}
