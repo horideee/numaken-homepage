@@ -4,8 +4,8 @@ window.NumakenPlayer=(function(){
  function mmss(s){s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+":"+("0"+s%60).slice(-2);}
  // opt.few：はじめに見せる曲の数（書かなければ全部）　opt.button：写真の下の「聴く」を置く場所　opt.kashi：歌詞へのリンクを出す
  function mount(box,data,opt){
-  var S=data.songs,cur=0,drag=false,want=null,tid=0,a=new Audio(),dir=opt.base+data.dir;
-  a.preload="metadata";a.src=dir+data.f;  // 押してすぐ鳴るように、頭だけ先に読んでおく
+  var S=data.songs,cur=0,drag=false,want=S[0].s,src="",tid=0,a=new Audio(),dir=opt.base+data.dir;
+  a.preload="metadata";  // 押してすぐ鳴るように、頭だけ先に読んでおく
   box.textContent="";box.className="mpl";
   var bar=el("div","mplBar"),big=el("button","mplBig"),mid=el("div","mplMid"),name=el("div","mplName"),seek=el("input","mplSeek"),time=el("div","mplTime");
   big.type="button";seek.type="range";seek.min=0;seek.step=1;seek.setAttribute("aria-label","再生位置");
@@ -36,7 +36,7 @@ window.NumakenPlayer=(function(){
     box.scrollIntoView({behavior:still?"auto":"smooth",block:"start"});
    });
   }
-  // 話を抜いてつないだ1本の音を鳴らし、いまどの曲かは時刻（s から e）で決める。曲の変わり目で音は途切れない
+  // 一晩をつないだ音（f）を鳴らし、いまどの曲かは時刻（s から e）で決める。話のところは飛ばす
   function len(){return S[cur].e?S[cur].e-S[cur].s:S[cur].d;}
   function pos(){return Math.max(0,(want===null?a.currentTime:want)-S[cur].s);}
   function draw(){
@@ -49,17 +49,18 @@ window.NumakenPlayer=(function(){
    time.textContent=mmss(+seek.value)+" / "+mmss(len());
    rows.forEach(function(r,i){r.classList.toggle("on",i===cur);});
   }
-  function play(){if(!a.src){a.src=dir+data.f;if(want===null)want=S[cur].s;}a.play().catch(function(e){if(e.name!=="AbortError"){time.textContent="鳴らせませんでした";console.error(e);}});}
+  function play(){a.play().catch(function(e){if(e.name!=="AbortError"){time.textContent="鳴らせませんでした";console.error(e);}});}
   function jump(){if(want!==null&&a.readyState){a.currentTime=want;want=null;draw();}}
   function mark(i){
    cur=i;rows[i].hidden=false;
    if("mediaSession" in navigator&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:S[i].t,artist:"沼田謙二朗",album:data.title});
    draw();
   }
-  function load(i,go){want=S[i].s;mark(i);jump();if(go)play();}
+  function open(i){if(S[i].f!==src){src=S[i].f;a.src=dir+src;}}
+  function load(i,go){open(i);want=S[i].s;mark(i);jump();if(go)play();}
   function over(){
    if(cur+1>=S.length){a.pause();load(0,false);}
-   else if(S[cur+1].s===S[cur].e&&!a.ended)mark(cur+1);
+   else if(S[cur+1].f===src&&S[cur+1].s===S[cur].e&&!a.ended)mark(cur+1);
    else load(cur+1,true);
   }
   function tick(){
@@ -81,7 +82,7 @@ window.NumakenPlayer=(function(){
    navigator.mediaSession.setActionHandler("nexttrack",function(){if(cur+1<S.length)load(cur+1,true);});
    navigator.mediaSession.setActionHandler("previoustrack",function(){load(pos()>4||!cur?cur:cur-1,true);});
   }
-  draw();
+  open(0);draw();
   return{audio:a};
  }
  return{mount:mount};
