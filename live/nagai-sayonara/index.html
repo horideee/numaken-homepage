@@ -17,7 +17,7 @@ body.has{padding-bottom:150px}
 header,main{max-width:860px;margin:auto;padding-inline:16px}
 header{padding-top:24px}
 h1{word-break:keep-all;font-weight:900;font-size:clamp(40px,9vw,64px);line-height:1.05;margin:0 0 10px}
-header p{margin:0;color:var(--sub)}header #day{color:var(--ink);font-weight:900;font-size:18px;margin-bottom:10px}#all{margin:2px 12px 0;text-align:right;font-weight:900;font-size:20px;line-height:1.3;font-variant-numeric:tabular-nums}#list>ol{border-top:2px solid var(--ink);margin-top:8px}#list>ol li:first-child{border-top:0}
+header p{margin:0;color:var(--sub)}header #day{color:var(--ink);font-weight:900;font-size:18px;margin-bottom:10px}header #all{color:var(--ink);font-weight:900;font-size:clamp(26px,6vw,40px);line-height:1.1;min-height:1.1em;margin-bottom:18px}#list>ol{border-top:2px solid var(--ink);margin-top:8px}#list>ol li:first-child{border-top:0}
 label{display:none;gap:10px;align-items:center;min-height:44px;cursor:pointer}.has label{display:inline-flex}
 input{width:22px;height:22px;accent-color:var(--ink)}
 h2{font-weight:900;font-size:28px;line-height:1.1;margin:36px 0 0;padding-bottom:8px;border-bottom:2px solid var(--ink)}
@@ -51,7 +51,7 @@ figure{margin:20px 0}figure.v{max-width:440px}figure.v img{border:1px solid var(
 @media(max-width:350px){#ctl button{font-size:12px;padding:0 7px;min-width:40px}#ctl #play{min-width:70px}}
 </style></head><body>
 <img id="ph" src="ushiro-zentai.jpg" alt="舞台のうしろから見た定住ボーイズの三人と客席。2026年2月17日、千葉ANGA">
-<header><h1>長い<wbr>さよなら</h1><p id="day">定住ボーイズ　ラストライブ<br>2026年2月17日　千葉ANGA「DSF 45」</p><p>ギターボーカル　沼田謙二朗<br>ベース　五十嵐しょうへい<br>ドラム　ダイゴ</p>
+<header><h1>長い<wbr>さよなら</h1><p id="all"></p><p id="day">定住ボーイズ　ラストライブ<br>2026年2月17日　千葉ANGA「DSF 45」</p><p>ギターボーカル　沼田謙二朗<br>ベース　五十嵐しょうへい<br>ドラム　ダイゴ</p>
 <label for="only"><input type="checkbox" id="only">曲だけつづけて聴く</label></header>
 <main><div id="list"></div>
 <div id="past"></div>
@@ -109,7 +109,7 @@ if('mediaSession'in navigator){const m=navigator.mediaSession;m.setActionHandler
 fetch('nights.json',{cache:'no-cache'}).then(r=>r.json()).then(N=>{
  const songs=n=>{let q=0;return n.tracks.length?'<ol>'+n.tracks.map((x,j)=>{const i=T.push({...x,date:n.date,place:n.place,src:n.all||x.f,s:n.all?x.s:0,e:n.all&&n.tracks[j+1]?.s})-1;return `<li class="${x.k==='話'?'h':''}" id="r${i}"><button data-i="${i}"><i>${x.k==='曲'?(x.n?E(x.n):++q):''}</i><b>${E(name(x))}</b><i>${F(x.d)}</i></button></li>`}).join('')+'</ol>':''};
  const photos=n=>(n.photos||[]).map(p=>`<figure${p.h>p.w?' class="v"':''}><img src="${E(p.f)}" alt="${E(p.alt)}" width="${p.w}" height="${p.h}" loading="lazy">${p.t?`<figcaption>${E(p.t)}</figcaption>`:''}</figure>`).join('');
- const last=N.pop();let y='',t=last.tracks.at(-1),d=Math.floor(t.s+t.d),h=`<p id="all">${Math.floor(d/60)}分${d%60}秒</p>`+songs(last)+photos(last); // いちばん新しい日＝ラストライブが主役
+ const last=N.pop();let y='',t=last.tracks.at(-1),d=Math.floor(t.s+t.d),h=songs(last)+photos(last);$('all').textContent=`${Math.floor(d/60)}分${d%60}秒`; // いちばん新しい日＝ラストライブが主役
  $('list').innerHTML=h;h=`<h2>これまでのライブ<span>${N.length}回</span></h2>`;
  for(const n of N.reverse()){
  if(n.date.slice(0,4)!==y){y=n.date.slice(0,4);h+=`<h3>${y}年</h3>`}
