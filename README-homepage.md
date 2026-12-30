@@ -49,6 +49,15 @@ words（words.html）:
 - `music/index.html` と `page.js`: 音源だけのページ（https://horideee.github.io/numaken-homepage/music/ ）。Weeblyに置くときは、ページに `<div id="numaken-music"></div><script src="https://horideee.github.io/numaken-homepage/music/page.js"></script>` を入れる。
 - `player.js` か `player.css` を直したら、`loader.js` と `page.js` の中の `?v=` を上げる。
 
+## 日記本（hon/）
+
+『墓穴と石　避難日記二〇二六』のページ（https://horideee.github.io/numaken-homepage/hon/ ）。トップの「音源と本」から入る。
+
+- 文、値段、買い方は `hon/page.js` の中。「はじめに」と「あとがき」は本の原文のまま。会場で買えるライブは schedule.json から三つ自動で出る。
+- `hyoshi.jpg` は表紙、`jitsu1.jpg` などは実物の写真、`p5.jpg` などは立ち読みのページ（`_s` は小さい画像）。
+- BOOTHができたら、`page.js` の「準備中」をリンクに替える。
+- Weeblyに置くときは `<div id="numaken-hon"></div><script src="https://horideee.github.io/numaken-homepage/hon/page.js"></script>`。
+
 ## 覗き穴（nozoki/）
 
 トップの黒い穴。毎日、日記の一節が変わる。手もAIもいらない。
