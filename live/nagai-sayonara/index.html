@@ -31,7 +31,7 @@ button:focus-visible,input:focus-visible,#wave:focus-visible{outline:3px solid #
 li b{font-weight:900;font-size:18px;line-height:1.3}
 li i{font-style:normal;color:var(--sub);font-variant-numeric:tabular-nums;font-size:15px}
 li.h b{font-weight:500;font-size:15px;color:var(--sub)}
-li.on{background:var(--on)}li.on i,li.on b{color:#111}
+li.on>button{background:var(--on)}li.kl>button{padding-bottom:9px}.ka summary{display:inline-block;list-style:none;cursor:pointer;padding:7px 12px 11px calc(2em + 20px);font-size:15px;color:var(--sub);text-decoration:underline;text-underline-offset:4px}.ka summary::-webkit-details-marker{display:none}.ka p{margin:0;padding:8px 12px 28px;font-size:clamp(14px,4.1vw,16px);white-space:pre-line;line-height:1.9}li.on i,li.on b{color:#111}
 .only li.h{display:none}
 figure{margin:20px 0}figure.v{max-width:440px}figure.v img{border:1px solid var(--line)}figure img{display:block;width:100%;height:auto}figcaption{margin-top:6px;font-size:14px;color:var(--sub)}
 #past h2{margin-top:48px;border-bottom:0;padding-bottom:0}#past h2 span{font-weight:500;font-size:15px;color:var(--sub);margin-left:12px}#past h3{font-weight:900;font-size:22px;line-height:1.1;margin:28px 0 0;padding-bottom:8px;border-bottom:2px solid var(--ink)}#past h2+h3{margin-top:20px}
@@ -106,8 +106,9 @@ $('wave').onpointerdown=e=>{drag=true;$('wave').setPointerCapture(e.pointerId)};
 $('wave').onkeydown=e=>{const k={ArrowLeft:-5,ArrowRight:5}[e.key];if(k){e.preventDefault();seek(pos()+k)}};
 $('only').onchange=()=>{const o=$('only').checked;document.body.classList.toggle('only',o);if(o&&a.paused&&T[c].k==='話')go(1,false)}; // 止まっているときに「曲だけ」にしたら、話から次の曲へ移す
 if('mediaSession'in navigator){const m=navigator.mediaSession;m.setActionHandler('nexttrack',()=>go(1,true));m.setActionHandler('previoustrack',()=>go(-1,true));m.setActionHandler('seekto',d=>seek(d.seekTime))}
-fetch('nights.json',{cache:'no-cache'}).then(r=>r.json()).then(N=>{
- const songs=n=>{let q=0;return n.tracks.length?'<ol>'+n.tracks.map((x,j)=>{const i=T.push({...x,date:n.date,place:n.place,src:n.all||x.f,s:n.all?x.s:0,e:n.all&&n.tracks[j+1]?.s})-1;return `<li class="${x.k==='話'?'h':''}" id="r${i}"><button data-i="${i}"><i>${x.k==='曲'?(x.n?E(x.n):++q):''}</i><b>${E(name(x))}</b><i>${F(x.d)}</i></button></li>`}).join('')+'</ol>':''};
+const J=f=>fetch(f,{cache:'no-cache'}).then(r=>r.json());
+Promise.all([J('nights.json'),J('kashi.json').catch(()=>({}))]).then(([N,K])=>{ // kashi.json＝題ごとの歌詞。あれば曲の下に「歌詞」が出る
+ const songs=n=>{let q=0;return n.tracks.length?'<ol>'+n.tracks.map((x,j)=>{const i=T.push({...x,date:n.date,place:n.place,src:n.all||x.f,s:n.all?x.s:0,e:n.all&&n.tracks[j+1]?.s})-1;const l=x.k==='曲'&&K[x.t];return `<li class="${x.k==='話'?'h':l?'kl':''}" id="r${i}"><button data-i="${i}"><i>${x.k==='曲'?(x.n?E(x.n):++q):''}</i><b>${E(name(x))}</b><i>${F(x.d)}</i></button>${l?`<details class="ka"><summary>歌詞</summary><p>${E(l)}</p></details>`:''}</li>`}).join('')+'</ol>':''};
  const photos=n=>(n.photos||[]).map(p=>`<figure${p.h>p.w?' class="v"':''}><img src="${E(p.f)}" alt="${E(p.alt)}" width="${p.w}" height="${p.h}" loading="lazy">${p.t?`<figcaption>${E(p.t)}</figcaption>`:''}</figure>`).join('');
  const last=N.pop();let y='',t=last.tracks.at(-1),d=Math.floor(t.s+t.d),h=songs(last)+photos(last);$('all').textContent=`${Math.floor(d/60)}分${d%60}秒`; // いちばん新しい日＝ラストライブが主役
  $('list').innerHTML=h;h=`<h2>これまでのライブ<span>${N.length}回</span></h2>`;
