@@ -69,7 +69,7 @@ details{margin-top:48px;border-block:2px solid var(--ink)}summary{display:flex;a
 const $=i=>document.getElementById(i),a=$('a'),F=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 let T=[],c=0,want=0,blob=null,drag=false;
-const name=x=>x.k==='話'?'話'+(x.t?'　'+x.t:''):x.t,md=d=>+d.slice(5,7)+'月'+ +d.slice(8)+'日';
+const name=x=>x.t||'話',md=d=>+d.slice(5,7)+'月'+ +d.slice(8)+'日';
 $('wave').innerHTML='<s></s>'.repeat(90);const bars=[...$('wave').children];
 const len=()=>isFinite(a.duration)&&a.duration?a.duration:T[c].d;
 function draw(){const t=a.currentTime||0,d=len(),k=t/d*90;bars.forEach((s,i)=>s.classList.toggle('p',i<k));$('tm').textContent=F(t)+' / '+F(d);$('wave').setAttribute('aria-valuemax',Math.round(d));$('wave').setAttribute('aria-valuenow',Math.round(t));$('wave').setAttribute('aria-valuetext',F(t))}
