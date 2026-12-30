@@ -34,7 +34,7 @@ li.h b{font-weight:500;font-size:15px;color:var(--sub)}
 li.on{background:var(--on)}li.on i,li.on b{color:#111}
 .only li.h{display:none}
 figure{margin:20px 0}figure.v{max-width:440px}figure.v img{border:1px solid var(--line)}figure img{display:block;width:100%;height:auto}figcaption{margin-top:6px;font-size:14px;color:var(--sub)}
-details{margin-top:48px;border-block:2px solid var(--ink)}summary{display:flex;align-items:center;gap:12px;min-height:60px;cursor:pointer;font-weight:900;font-size:20px;list-style:none}summary::-webkit-details-marker{display:none}summary span{font-weight:500;font-size:15px;color:var(--sub)}summary::after{content:"＋";margin-left:auto}details[open] summary::after{content:"－"}details h2{font-size:22px;margin-top:24px}details>:last-child{border-bottom:0}
+#past h2{margin-top:48px;border-bottom:0;padding-bottom:0}#past h2 span{font-weight:500;font-size:15px;color:var(--sub);margin-left:12px}#past h3{font-weight:900;font-size:22px;line-height:1.1;margin:28px 0 0;padding-bottom:8px;border-bottom:2px solid var(--ink)}#past h2+h3{margin-top:20px}
 #end{margin-top:40px}#end img{display:block;width:100%;max-width:440px;height:auto}
 #mem{margin:0}#mem div{padding:14px 12px;border-bottom:1px solid var(--line)}#mem dt{font-weight:900;font-size:20px;line-height:1.3}#mem small{font-weight:500;font-size:14px;color:var(--sub);margin-left:10px}#mem dd{margin:4px 0 0}
 #mem{margin-bottom:28px}#mem a{color:inherit;display:inline-block;padding:7px 0}
@@ -110,11 +110,10 @@ fetch('nights.json',{cache:'no-cache'}).then(r=>r.json()).then(N=>{
  const songs=n=>{let q=0;return n.tracks.length?'<ol>'+n.tracks.map((x,j)=>{const i=T.push({...x,date:n.date,place:n.place,src:n.all||x.f,s:n.all?x.s:0,e:n.all&&n.tracks[j+1]?.s})-1;return `<li class="${x.k==='話'?'h':''}" id="r${i}"><button data-i="${i}"><i>${x.k==='曲'?(x.n?E(x.n):++q):''}</i><b>${E(name(x))}</b><i>${F(x.d)}</i></button></li>`}).join('')+'</ol>':''};
  const photos=n=>(n.photos||[]).map(p=>`<figure${p.h>p.w?' class="v"':''}><img src="${E(p.f)}" alt="${E(p.alt)}" width="${p.w}" height="${p.h}" loading="lazy">${p.t?`<figcaption>${E(p.t)}</figcaption>`:''}</figure>`).join('');
  const last=N.pop();let y='',h=songs(last)+photos(last); // いちばん新しい日＝ラストライブが主役
- $('list').innerHTML=h;h=`<details><summary>これまでのライブ<span>${N.length}回</span></summary>`;
+ $('list').innerHTML=h;h=`<h2>これまでのライブ<span>${N.length}回</span></h2>`;
  for(const n of N.reverse()){
- if(n.date.slice(0,4)!==y){y=n.date.slice(0,4);h+=`<h2>${y}年</h2>`}
+ if(n.date.slice(0,4)!==y){y=n.date.slice(0,4);h+=`<h3>${y}年</h3>`}
  h+=`<div class="n${n.tracks.length?' rec':''}"><span>${md(n.date)}</span><b>${E(n.place)}</b>${n.note?`<small>${E(n.note)}</small>`:''}${n.with?`<small>${E(n.with)}</small>`:''}</div>`+songs(n)+photos(n)}
- h+='</details>';
  $('past').innerHTML=h;if(T.length){document.body.classList.add('has');load(Math.max(0,T.findIndex(x=>x.k==='曲')),false)}
 }).catch(()=>{$('list').textContent='読めませんでした'});
 }</script></body></html>
