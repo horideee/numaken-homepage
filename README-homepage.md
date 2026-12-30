@@ -45,6 +45,7 @@ words（words.html）:
 - 音を差しかえたら、`index.html` と `music/music.json` のファイル名のうしろの `?v=` を上げる。
 - 2本で約140MB。GitHub Pagesは全部で1GBまでなので、増やすときは置き場所を先に考える。GitHubに置けるのは1本100MBまで。
 - 曲のあいだの話も入っている（2026-12-29 本人の希望）。休憩のBGMだけ切ってある。
+- 仮埋葬の歌詞は `live/2026-12-18/kashi.json` に題ごとに書く（形は定住ボーイズの `live/teiju/kashi.json` と同じ。題は `index.html` の `T` の `t` と同じ字にする）。文は本人の原稿とHPの歌詞ページから。HPの歌詞ページを直したら、ここも直す。朗読の全文はHPの仮埋葬のページへリンクする。
 
 ### 定住ボーイズ「長いさよなら」（live/nagai-sayonara/）
 
