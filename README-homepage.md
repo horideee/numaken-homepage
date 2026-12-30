@@ -61,7 +61,7 @@ words（words.html）:
 
 トップの「音源と本」で、ライブ録音をそのまま聴けるところ。写真の下の「聴く」のボタンは、同じものを鳴らして、ここまで画面をすべらせる。
 
-- `music/music.json`: 出す録音と曲。上の `f` が全曲をつないだ1本の音（`dir` の中）。1曲が1行で、`t` 題、`d` 長さ、`s` 始まりの秒、`e` 終わりの秒、`kashi` 歌詞のページ。曲だけで、話は入れない（話まで聴くのは `live/` のページ）。
+- `music/music.json`: 出す録音と曲。上の `f` が全曲をつないだ1本の音（`dir` の中）。1曲が1行で、`t` 題、`d` 長さ、`s` 始まりの秒、`e` 終わりの秒、`kashi` 歌詞のページ。曲と朗読（追悼式辞も曲として扱う。2026-12-31 本人）だけで、話は入れない（話まで聴くのは `live/` のページ）。
 - `music/index.html` と `page.js`: 音源だけのページ（https://horideee.github.io/numaken-homepage/music/ ）。Weeblyに置くときは、ページに `<div id="numaken-music"></div><script src="https://horideee.github.io/numaken-homepage/music/page.js"></script>` を入れる。
 - `player.js` か `player.css` を直したら、`loader.js` と `page.js` の中の `?v=` を上げる。
 
