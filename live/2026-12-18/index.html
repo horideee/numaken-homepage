@@ -26,7 +26,7 @@ li b{font-weight:900;font-size:20px;line-height:1.3}
 li i{font-style:normal;color:var(--sub);font-variant-numeric:tabular-nums;font-size:15px}
 li.h button{padding-block:11px}li.h b{font-weight:500;font-size:15px;color:var(--sub)}
 li.on>button{background:var(--on)}li.on i,li.on b{color:#111}
-li.kl>button{padding-bottom:9px}.ka summary,.ka>a{display:inline-block;list-style:none;cursor:pointer;padding:7px 12px 11px calc(2em + 20px);font-size:15px;color:var(--ink)}.ka summary::after{content:"＋";content:"＋"/"";margin-left:6px;font-weight:900}.ka[open] summary::after{content:"−";content:"−"/"";display:inline-block;width:1em;text-align:center}.ka summary::-webkit-details-marker{display:none}.ka p{margin:0;padding:8px 12px 28px;font-size:clamp(14px,4.1vw,16px);line-height:1.9}
+li.kl>button{padding-bottom:9px}.ka summary{display:inline-block;list-style:none;cursor:pointer;padding:7px 12px 11px calc(2em + 20px);font-size:15px;color:var(--ink)}.ka summary::after{content:"＋";content:"＋"/"";margin-left:6px;font-weight:900}.ka[open] summary::after{content:"−";content:"−"/"";display:inline-block;width:1em;text-align:center}.ka summary::-webkit-details-marker{display:none}.ka p{margin:0;padding:8px 12px 28px;font-size:clamp(14px,4.1vw,16px);line-height:1.9}
 .only li.h{display:none}
 #links{margin:24px 0}#links a{color:inherit;display:inline-block;padding:10px 0}
 #bar{position:fixed;inset:auto 0 0;background:#111;color:#fff;padding:12px 16px max(12px,env(safe-area-inset-bottom))}
@@ -85,12 +85,11 @@ const $=i=>document.getElementById(i),a=$('a'),F=s=>{s=Math.max(0,Math.floor(s))
 // 一晩を切れ目のない音（休憩の前 zenhan、後 kohan）で鳴らし、いまどの曲かは時刻（s から e）で決める
 const A=['','zenhan.mp3?v=5','kohan.mp3?v=4'],spot=i=>({f:A[T[i].p],s:T[i].s,e:T[i].e});
 let c=0,n=0,X=null,src='',want=null,blob=null,drag=false,rep=0,tid=0;
-const SHIKIJI='https://numaken.weebly.com/karimaisou.html#shikiji'; // 朗読の全文はHPのページへ
 const name=x=>x.t||'話';
-$('list').innerHTML=T.map((x,i)=>(i&&T[i-1].p!==x.p?'<li class="gap">休憩</li>':'')+`<li class="${x.k==='話'?'h':x.k==='朗読'?'kl':''}" id="r${i}"><button data-i="${i}"><i>${x.k==='話'?'':x.n||++n}</i><b>${name(x)}</b><i>${F(x.d)}</i></button>${x.k==='朗読'?`<div class="ka"><a href="${SHIKIJI}">全文</a></div>`:''}</li>`).join('');
+$('list').innerHTML=T.map((x,i)=>(i&&T[i-1].p!==x.p?'<li class="gap">休憩</li>':'')+`<li class="${x.k==='話'?'h':''}" id="r${i}"><button data-i="${i}"><i>${x.k==='話'?'':x.n||++n}</i><b>${name(x)}</b><i>${F(x.d)}</i></button></li>`).join('');
 // 歌詞：kashi.json（題ごと）にある曲だけ、曲の下に「歌詞」を出す。jikan.json は行ごとの時刻（部品は live/kashi.js）
 const J=f=>fetch(f,{cache:'no-cache'}).then(r=>r.json());
-Promise.all([J('kashi.json'),J('jikan.json').catch(()=>({}))]).then(([K,Z])=>T.forEach((x,i)=>{const l=x.k==='曲'&&K[x.t];if(!l)return;$('r'+i).classList.add('kl');$('r'+i).insertAdjacentHTML('beforeend',`<details class="ka"><summary>歌詞</summary><p>${Kashi.html(l,Z[x.t])}</p></details>`)})).catch(()=>{});
+Promise.all([J('kashi.json'),J('jikan.json').catch(()=>({}))]).then(([K,Z])=>T.forEach((x,i)=>{const l=x.k!=='話'&&K[x.t];if(!l)return;$('r'+i).classList.add('kl');$('r'+i).insertAdjacentHTML('beforeend',`<details class="ka"><summary>${x.k==='朗読'?'全文':'歌詞'}</summary><p>${Kashi.html(l,Z[x.t])}</p></details>`)})).catch(()=>{});
 $('wave').innerHTML='<s></s>'.repeat(90);const bars=[...$('wave').children];
 const len=()=>X.e?X.e-X.s:T[c].d,pos=()=>Math.max(0,(want??a.currentTime)-X.s);
 function draw(){const d=len(),t=Math.min(pos(),d),k=t/d*90;bars.forEach((s,i)=>s.classList.toggle('p',i<k));$('tm').textContent=F(t)+' / '+F(d);$('wave').setAttribute('aria-valuemax',Math.round(d));$('wave').setAttribute('aria-valuenow',Math.round(t));$('wave').setAttribute('aria-valuetext',F(t));Kashi.hikaru(document.querySelector('#r'+c+' .ka[open] p'),t,$('bar').offsetHeight)}
