@@ -29,3 +29,9 @@ hikaru(p,t,shita=0){let g=null;const G=p?[...p.querySelectorAll('.gy[data-t]')].
  if(!g)return;g.classList.add('ima');g.setAttribute('aria-current','true');
  const r=g.getBoundingClientRect();if(ok&&r.height&&r.bottom>innerHeight-shita-20)scrollBy({top:r.top-(innerHeight-shita)*.35,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 }})();
+// スペースキーで再生と停止。Tabキーでボタンを選んでいるときと、字を打つ欄では、いつものスペースのまま
+{let tab=false;addEventListener('pointerdown',()=>{tab=false},true);
+const sp=e=>{if(e.code!=='Space'||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;const f=document.activeElement;
+ if(f?.matches('textarea,select,input:not([type=checkbox])')||tab&&f!==document.body)return;
+ e.preventDefault();e.stopPropagation();if(e.type==='keydown'&&!e.repeat)document.getElementById('play')?.click()};
+addEventListener('keydown',e=>{if(e.key==='Tab')tab=true;sp(e)},true);addEventListener('keyup',sp,true)}
