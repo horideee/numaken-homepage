@@ -691,7 +691,9 @@ function timeHead() {
   if (html) {
     const n = new DOMParser().parseFromString(html, 'text/html').body.firstElementChild;
     let x = n; while (x.firstElementChild && x.textContent === x.firstElementChild.textContent) x = x.firstElementChild;
-    x.textContent = text; n.removeAttribute('id'); return n;
+    if (x.closest('b,strong,h1,h2,h3,h4,h5,h6')) x.textContent = text;
+    else { const b = document.createElement('strong'); b.textContent = text; x.replaceChildren(b); } // まねた▼が太字でなくても、かならず太字
+    n.removeAttribute('id'); return n;
   }
   const h = document.createElement('p'), b = document.createElement('strong'); b.textContent = text; h.append(b); return h; // 本人の書き方：太字の一行
 }
