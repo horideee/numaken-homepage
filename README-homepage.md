@@ -56,7 +56,7 @@ words（words.html）:
 
 ### 定住ボーイズ「長いさよなら」（live/nagai-sayonara/）
 
-どこからもリンクしない、検索にも出さない（noindex）ページ。リンクは本人が言うまで足さない。
+トップの写真のすぐ下と、「仮埋葬」の段の上からリンクしている（2026-12-31 17時から、本人）。検索には出さない（noindex）まま。
 
 - ページは `live/nagai-sayonara/index.html`。音、写真、`nights.json` は `live/teiju/` に置いたまま（`<base>` で読む）。`live/teiju/` を開くと新しいほうへ移る。先に送ったアドレスなので消さない。
 - `live/teiju/nights.json`: 1行が1回のライブ。`tracks` に曲を足すと、その日が聴けるようになる。音は `live/teiju/日付/` に置く。
