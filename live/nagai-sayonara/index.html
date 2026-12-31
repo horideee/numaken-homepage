@@ -37,8 +37,8 @@ li.on>button{background:var(--on)}li.kl>button{padding-bottom:9px}.ka summary{di
 figure{margin:20px 0}figure.v{max-width:440px}#past figure.v{max-width:280px}figure.v img{border:1px solid var(--line)}figure img{display:block;width:100%;height:auto}#ph,main img{cursor:zoom-in}#oki{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#000;cursor:zoom-out;outline:0}#oki::backdrop{background:#000}#oki img{display:block;width:100%;height:100%;object-fit:contain}figcaption a{color:inherit}figcaption{margin-top:6px;font-size:14px;color:var(--sub)}
 
 .kumi{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0 24px}.kumi figure{margin:0}.kumi .y,.kumi p{grid-column:1/-1}.kumi p{margin:0;font-size:14px;color:var(--sub)}
-#kotowari{margin:10px 0 0;font-size:14px;line-height:1.7;color:var(--sub)}#kotowari a{color:inherit}#past h2{margin-top:48px;border-bottom:0;padding-bottom:0}#past h2 span{font-weight:500;font-size:15px;color:var(--sub);margin-left:12px}#past h3{font-weight:900;font-size:22px;line-height:1.1;margin:28px 0 0;padding-bottom:8px;border-bottom:2px solid var(--ink)}#past h2+h3{margin-top:20px}
-#end{margin-top:40px}#end img{display:block;width:100%;max-width:440px;height:auto}
+.dg{list-style:none;margin:16px 0 24px;padding:0;font-size:14px;color:var(--sub)}.dg li{padding:3px 0}.dg a{display:inline-block;margin-right:12px;padding:5px 12px;border:1px solid currentColor;border-radius:99px;color:var(--ink,inherit);text-decoration:none}.dg a::before{content:'';display:inline-block;margin-right:7px;border:5px solid transparent;border-left:8px solid;border-right:0;vertical-align:-1px}#kotowari{margin:10px 0 0;font-size:14px;line-height:1.7;color:var(--sub)}#kotowari a{color:inherit}#past h2{margin-top:48px;border-bottom:0;padding-bottom:0}#past h2 span{font-weight:500;font-size:15px;color:var(--sub);margin-left:12px}#past h3{font-weight:900;font-size:22px;line-height:1.1;margin:28px 0 0;padding-bottom:8px;border-bottom:2px solid var(--ink)}#past h2+h3{margin-top:20px}
+#minna{margin:64px 0 56px}#minna p{margin:0 0 14px;font-weight:900;font-size:clamp(26px,6.6vw,42px);line-height:1.35;text-indent:-.5em;padding-left:.5em;word-break:auto-phrase}#minna button{padding:7px 14px;border:1px solid currentColor;border-radius:99px;background:none;color:inherit;font:inherit;font-size:14px;cursor:pointer}#end{margin-top:40px}#end img{display:block;width:100%;max-width:440px;height:auto}
 #mem{margin:0}#mem div{padding:14px 12px;border-bottom:1px solid var(--line)}#mem dt{font-weight:900;font-size:20px;line-height:1.3}#mem small{font-weight:500;font-size:14px;color:var(--sub);margin-left:10px}#mem dd{margin:4px 0 0}
 #mem{margin-bottom:28px}#mem a{color:inherit;display:inline-block;padding:7px 0}
 #bar{display:none;position:fixed;inset:auto 0 0;background:#111;color:#fff;padding:12px 16px max(12px,env(safe-area-inset-bottom))}.has #bar{display:block}
@@ -58,6 +58,7 @@ figure{margin:20px 0}figure.v{max-width:440px}#past figure.v{max-width:280px}fig
 <label for="only"><input type="checkbox" id="only">曲だけつづけて聴く</label></header>
 <main><div id="list"></div>
 <div id="past"></div>
+<div id="minna"><p>「バンドってみんなのもんだなって思ってます」</p><button id="kiku">アンコールの話から　聴く</button></div>
 <div id="end"><img src="totem.jpg" alt="トーテムポールの前の定住ボーイズの三人" width="988" height="1672" loading="lazy"></div>
 <h2>メンバーのその後</h2>
 <dl id="mem"><div><dt>沼田謙二朗<small>ギターボーカル</small></dt><dd>ソロ</dd><dd><a href="https://numaken.weebly.com/">ヌマケン</a></dd></div>
@@ -103,6 +104,7 @@ const go=(k,p)=>{const i=step(k);if(i>=0)load(i,p)};
 $('list').onclick=$('past').onclick=e=>{const g=Kashi.osu(e);if(g!==null){const i=+e.target.closest('li').id.slice(1);if(i===c){seek(g);return play()}return load(i,true,g)} // 別の曲の行は、曲の頭を読まずに、その行へじかに飛ぶ
  const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(i===c&&!a.paused)a.pause();else if(i===c)play();else load(i,true)};
 $('list').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.gy')){e.preventDefault();e.target.click()}};$('list').addEventListener('toggle',()=>draw(),true);
+$('kiku').onclick=()=>{const i=T.findIndex(x=>x.t==='アンコール');if(i>=0)load(i,true,136.8)}; // 「バンドってみんなのもんだな」と話すところ
 $('play').onclick=()=>a.paused?play():a.pause();
 $('prev').onclick=()=>pos()>4?seek(0):go(-1,!a.paused);$('next').onclick=()=>go(1,!a.paused);$('b10').onclick=()=>seek(pos()-10);
 a.onplay=a.onpause=()=>{$('play').textContent=a.paused?'聴く':'とめる'};a.ontimeupdate=a.onseeked=tick;a.onended=()=>over(true);
@@ -118,7 +120,7 @@ Promise.all([J('nights.json'),J('kashi.json').catch(()=>({})),J('jikan.json').ca
  const songs=n=>{let q=0;return n.tracks.length?'<ol>'+n.tracks.map((x,j)=>{const i=T.push({...x,date:n.date,place:n.place,src:n.all||x.f,s:n.all?x.s:0,e:n.all&&n.tracks[j+1]?.s})-1;const l=x.k==='曲'&&K[x.t];return `<li class="${x.k==='話'?'h':l?'kl':''}" id="r${i}"><button data-i="${i}"><i>${x.k==='曲'?(x.n?E(x.n):++q):''}</i><b>${E(name(x))}</b><i>${F(x.d)}</i></button>${l?`<details class="ka"><summary>歌詞</summary><p>${Kashi.html(l,Z[x.t])}</p></details>`:''}</li>`}).join('')+'</ol>':''};
  // 写真。{"by":撮った人,"kumi":[…]} と書くと、二列に組んで名前を一回だけ出す（"y":1 は横いっぱい）
  const pic=p=>p.kumi?`<div class="kumi">${p.kumi.map(pic).join('')}<p>${E(p.by)}</p></div>`:`<figure class="${p.h>p.w?'v':p.y?'y':''}"><img src="${E(p.f)}" alt="${E(p.alt)}" width="${p.w}" height="${p.h}" loading="lazy">${p.t?`<figcaption>${E(p.t)}${p.u?`　<a href="${E(p.u)}">動画</a>`:''}</figcaption>`:''}</figure>`;
- const photos=n=>(n.photos||[]).map(pic).join('');
+ const photos=n=>(n.photos||[]).map(pic).join('')+(n.douga?`<ul class="dg">${n.douga.map(v=>`<li><a href="${E(v.u)}">動画</a>${E(v.t)}</li>`).join('')}</ul>`:''); // 動画はXへのリンク
  const last=N.pop();let y='',t=last.tracks.at(-1),d=Math.floor(t.s+t.d),h=songs(last)+photos(last);$('all').textContent=`${Math.floor(d/60)}分${d%60}秒`; // いちばん新しい日＝ラストライブが主役
  $('list').innerHTML=h;h=`<h2>これまでのライブ<span>${N.length}回</span></h2><p id="kotowari">ネットに上げていただいていた写真を使わせていただきました。「使うな！」という人いましたら、沼田（<a href="https://x.com/numata_kenjirou">DM</a>）に連絡ください。</p>`;
  for(const n of N.reverse()){
