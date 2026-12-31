@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><base href="../teiju/"><title>長いさよなら　定住ボーイズ ラストライブ</title>
-<meta name="robots" content="noindex,nofollow">
 <link rel="icon" type="image/png" sizes="48x48" href="../nagai-sayonara/icon.png?v=2"><link rel="icon" type="image/svg+xml" href="../nagai-sayonara/icon.svg?v=2"><link rel="apple-touch-icon" href="../nagai-sayonara/apple-touch-icon.png?v=2">
 <meta property="og:title" content="長いさよなら　定住ボーイズ ラストライブ"><meta property="og:type" content="website">
 <meta name="description" content="2026年2月17日　千葉ANGA「DSF 45」"><meta property="og:description" content="2026年2月17日　千葉ANGA「DSF 45」"><meta property="og:url" content="https://horideee.github.io/numaken-homepage/live/nagai-sayonara/">
@@ -51,10 +50,12 @@ figure{margin:20px 0}figure.v{max-width:440px}#past figure.v{max-width:280px}fig
 #ctl button{font:inherit;font-weight:900;font-size:15px;color:#fff;background:none;border:1px solid #666;border-radius:22px;min-height:44px;min-width:44px;padding:0 13px;white-space:nowrap;cursor:pointer}
 #ctl #play{background:var(--on);color:#fff;border-color:var(--on);min-width:84px}
 #ctl #rep{padding:0;flex:none;display:grid;place-items:center}#rep svg{display:block;width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#rep text{display:none;fill:currentColor;stroke:none;font-size:12px;font-weight:900;text-anchor:middle}#ctl #rep.on{background:var(--on);color:#fff;border-color:var(--on)}#rep.one text{display:block}
+#kiku,#ctl #play{display:inline-flex;align-items:center;justify-content:center;gap:9px}#kiku::before,#play::before{content:"";flex:none;width:.8em;height:.95em;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}#kiku.naru::before,#play.naru::before{clip-path:polygon(0 0,34% 0,34% 100%,66% 100%,66% 0,100% 0,100% 100%,0 100%)}
+#kiku{margin:6px 0 14px;min-width:168px;min-height:56px;padding:0 30px;border:0;border-radius:28px;background:var(--on);color:#fff;font:900 20px/1 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;cursor:pointer}body:not(.has) #kiku{visibility:hidden}
 @media(max-width:350px){#ctl button{font-size:12px;padding:0 7px;min-width:40px}#ctl #play{min-width:70px}}
 </style></head><body>
 <img id="ph" src="ushiro-zentai.jpg" alt="舞台のうしろから見た定住ボーイズの三人と客席。2026年2月17日、千葉ANGA">
-<header><h1>長い<wbr>さよなら</h1><p id="all"></p><p id="day"><b>定住ボーイズ　ラストライブ</b>2026年2月17日　千葉ANGA「DSF 45」</p><p>ギターボーカル　沼田謙二朗<br>ベース　五十嵐しょうへい<br>ドラム　ダイゴ</p>
+<header><h1>長い<wbr>さよなら</h1><p id="all"></p><p id="day"><b>定住ボーイズ　ラストライブ</b>2026年2月17日　千葉ANGA「DSF 45」</p><button id="kiku" type="button">聴く</button><p>ギターボーカル　沼田謙二朗<br>ベース　五十嵐しょうへい<br>ドラム　ダイゴ</p>
 <label for="only"><input type="checkbox" id="only">曲だけつづけて聴く</label></header>
 <main><div id="list"></div>
 <div id="past"></div>
@@ -69,6 +70,7 @@ figure{margin:20px 0}figure.v{max-width:440px}#past figure.v{max-width:280px}fig
 <div id="ctl"><button id="prev">前</button><button id="b10">10秒もどる</button><button id="play">聴く</button><button id="next">次</button><button id="rep" aria-label="リピート　なし"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l3 3-3 3M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 0 1-4 4H4"/><text x="12" y="16.3">1</text></svg></button></div></div></div>
 <audio id="a" preload="metadata"></audio>
 <script src="../kashi.js?v=8"></script>
+<script src="../kazu.js?v=1" data-dai="長いさよなら"></script>
 <script>{
 // 録音は nights.json の tracks に足す。{"k":"曲"か"話","t":題,"d":秒,"f":音のファイル,"w":波形90文字,"s":all のなかの始まりの秒}
 const $=i=>document.getElementById(i),a=$('a'),F=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
@@ -105,7 +107,9 @@ $('list').onclick=$('past').onclick=e=>{const g=Kashi.osu(e);if(g!==null){const 
 $('list').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.gy')){e.preventDefault();e.target.click()}};$('list').addEventListener('toggle',()=>draw(),true);
 $('play').onclick=()=>a.paused?play():a.pause();
 $('prev').onclick=()=>pos()>4?seek(0):go(-1,!a.paused);$('next').onclick=()=>go(1,!a.paused);$('b10').onclick=()=>seek(pos()-10);
-a.onplay=a.onpause=()=>{$('play').textContent=a.paused?'聴く':'とめる'};a.ontimeupdate=a.onseeked=tick;a.onended=()=>over(true);
+// 題の下の「聴く」は、下の「聴く／とめる」と同じ。イントロから鳴る
+$('kiku').onclick=()=>$('play').click();
+a.onplay=a.onpause=()=>{['play','kiku'].forEach(i=>{$(i).textContent=a.paused?'聴く':'とめる';$(i).classList.toggle('naru',!a.paused)})};a.ontimeupdate=a.onseeked=tick;a.onended=()=>over(true);
 // リピート：なし→全曲→1曲→なし
 $('rep').onclick=()=>{rep=(rep+1)%3;const b=$('rep');b.classList.toggle('on',rep>0);b.classList.toggle('one',rep===2);b.setAttribute('aria-label','リピート　'+['なし','全曲','1曲'][rep])};
 const at=e=>{const r=$('wave').getBoundingClientRect();return Math.min(1,Math.max(0,(e.clientX-r.left)/r.width))*len()};
@@ -113,6 +117,10 @@ $('wave').onpointerdown=e=>{drag=true;$('wave').setPointerCapture(e.pointerId)};
 $('wave').onkeydown=e=>{const k={ArrowLeft:-5,ArrowRight:5}[e.key];if(k){e.preventDefault();seek(pos()+k)}};
 $('only').onchange=()=>{const o=$('only').checked;document.body.classList.toggle('only',o);if(o&&a.paused&&T[c].k==='話')go(1,false)}; // 止まっているときに「曲だけ」にしたら、話から次の曲へ移す
 if('mediaSession'in navigator){const m=navigator.mediaSession;m.setActionHandler('nexttrack',()=>go(1,true));m.setActionHandler('previoustrack',()=>go(-1,true));m.setActionHandler('seekto',d=>seek(d.seekTime))}
+// アドレスのうしろに #5 と付けると五つめの曲（朗読、アンコールの曲も数える）、#w3 と付けると三つめの話を選んでひらく。鳴らすのは押してから
+const sashi=()=>{const m=/^#(w?)([1-9]\d*)$/.exec(location.hash);if(!m)return;const x=T.filter(x=>(x.k==='話')===!!m[1])[m[2]-1];if(!x)return;
+ if(m[1]){$('only').checked=false;document.body.classList.remove('only')}
+ const i=T.indexOf(x),mi=()=>$('r'+i).scrollIntoView({block:'center'});load(i,false);mi();if(document.readyState!=='complete')addEventListener('load',mi,{once:true})};
 const J=f=>fetch(f,{cache:'no-cache'}).then(r=>r.json());
 Promise.all([J('nights.json'),J('kashi.json').catch(()=>({})),J('jikan.json').catch(()=>({}))]).then(([N,K,Z])=>{ // kashi.json＝題ごとの歌詞、jikan.json＝行ごとの時刻（live/kashi.js）。あれば曲の下に「歌詞」が出る
  const songs=n=>{let q=0;return n.tracks.length?'<ol>'+n.tracks.map((x,j)=>{const i=T.push({...x,date:n.date,place:n.place,src:n.all||x.f,s:n.all?x.s:0,e:n.all&&n.tracks[j+1]?.s})-1;const l=x.k==='曲'&&K[x.t];return `<li class="${x.k==='話'?'h':l?'kl':''}" id="r${i}"><button data-i="${i}"><i>${x.k==='曲'?(x.n?E(x.n):++q):''}</i><b>${E(name(x))}</b><i>${F(x.d)}</i></button>${l?`<details class="ka"><summary>歌詞</summary><p>${Kashi.html(l,Z[x.t])}</p></details>`:''}</li>`}).join('')+'</ol>':''};
@@ -126,7 +134,7 @@ Promise.all([J('nights.json'),J('kashi.json').catch(()=>({})),J('jikan.json').ca
  for(const n of N.reverse()){
  if(n.date.slice(0,4)!==y){h+=y?'</section>':'';y=n.date.slice(0,4);h+=`<section class="nen" id="y${y}"><h3>${y}年<span>${[...N,last].filter(m=>m.date.slice(0,4)===y&&!m.bangai).length}回</span></h3>`;if(last.date.slice(0,4)===y)h+=row(last)}
  h+=row(n)+songs(n)+photos(n)}
- $('past').innerHTML=h+'</section>';$('past').querySelectorAll('nav button').forEach(b=>b.onclick=()=>$('y'+b.dataset.y).scrollIntoView());if(T.length){document.body.classList.add('has');load(0,false)}
+ $('past').innerHTML=h+'</section>';$('past').querySelectorAll('nav button').forEach(b=>b.onclick=()=>$('y'+b.dataset.y).scrollIntoView());if(T.length){document.body.classList.add('has');load(0,false);sashi()}
 }).catch(()=>{$('list').textContent='読めませんでした'});
 }
 // 写真を押すと大きく出る。もう一度押すか、もどるで閉じる（<base> があるので pushState にいまのアドレスを渡す）
