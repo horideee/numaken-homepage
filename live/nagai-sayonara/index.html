@@ -120,7 +120,7 @@ Promise.all([J('nights.json'),J('kashi.json').catch(()=>({})),J('jikan.json').ca
  const src=(t,u)=>u?E(t).replace(/[^\u3000]+$/,m=>`<a class="de" href="${E(u)}">${m}</a>`):E(t); // u＝元の投稿。「〇〇のXから」だけをリンクにする
  const pic=p=>p.kumi?`<div class="kumi">${p.kumi.map(pic).join('')}<p>${src(p.by,p.u)}</p></div>`:`<figure class="${p.h>p.w?'v':p.y?'y':''}"><img src="${E(p.f)}" alt="${E(p.alt)}" width="${p.w}" height="${p.h}" loading="lazy">${p.t?`<figcaption>${src(p.t,p.u)}</figcaption>`:''}</figure>`;
  const photos=n=>(n.photos||[]).map(pic).join('')+(n.douga?`<ul class="dg">${n.douga.map(v=>`<li><a href="${E(v.u)}">動画</a>${E(v.t)}</li>`).join('')}</ul>`:''); // 動画はXへのリンク
- const row=n=>`<div class="n${n.tracks.length&&n!==last?' rec':''}"><span>${md(n.date)}</span><b>${E(n.place)}</b>${n.note?`<small>${E(n.note)}</small>`:''}${n.with?`<small>${E(n.with)}</small>`:''}</div>`;
+ const row=n=>`<div class="n${n.tracks.length&&n!==last?' rec':''}"><span>${md(n.date)}</span><b>${E(n.place)}</b>${n.note?`<small>${E(n.note)}</small>`:''}${n.with?`<small>${E(n.with)}</small>`:''}${n.x?`<small>${n.x.map(v=>`<a class="de" href="${E(v.u)}">${E(v.t)}</a>`).join('　')}</small>`:''}</div>`;
  const last=N.pop();let y='',t=last.tracks.at(-1),d=Math.floor(t.s+t.d),h=songs(last)+photos(last);$('all').textContent=`${Math.floor(d/60)}分${d%60}秒`; // いちばん新しい日＝ラストライブが主役
  $('list').innerHTML=h;h=`<h2>これまでのライブ<span>${N.filter(m=>!m.reigai).length+1}回</span></h2><p id="kotowari">ネットに上げていただいていた写真を使わせていただきました。「使うな！」という人いましたら、沼田（<a href="https://x.com/numata_kenjirou">DM</a>）に連絡ください。</p><nav aria-label="年">${[...new Set(N.map(m=>m.date.slice(0,4)))].reverse().map(v=>`<button data-y="${v}">${v}</button>`).join('')}</nav>`;
  for(const n of N.reverse()){
