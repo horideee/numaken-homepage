@@ -1,8 +1,8 @@
 // 録音のページがひらかれた数と、曲が押された数をかぞえる（GoatCounter。クッキーは使わない）。
-// NA に GoatCounter の名前（〇〇.goatcounter.com の〇〇）を入れると動きだす。空のあいだは何もしない。
+// NA は GoatCounter の名前（numaken.goatcounter.com）。空にすると何もしない。
 // 曲は、人が押して鳴りはじめたときだけ送る（つづけて流れていった曲は送らない）。止めて、同じ曲をまた鳴らしても送らない。
 // 自分の分をかぞえないようにするには、その端末でページのアドレスのうしろに #toggle-goatcounter を付けて一度ひらく。
-{const NA='';
+{const NA='numaken';
 const s=document.currentScript,dai=s.dataset.dai;
 if(NA){
 window.goatcounter={path:location.pathname};
