@@ -122,9 +122,9 @@ Promise.all([J('nights.json'),J('kashi.json').catch(()=>({})),J('jikan.json').ca
  const photos=n=>(n.photos||[]).map(pic).join('')+(n.douga?`<ul class="dg">${n.douga.map(v=>`<li><a href="${E(v.u)}">動画</a>${E(v.t)}</li>`).join('')}</ul>`:''); // 動画はXへのリンク
  const row=n=>`<div class="n${n.tracks.length&&n!==last?' rec':''}"><span>${md(n.date)}</span><b>${E(n.place)}</b>${n.note?`<small>${E(n.note)}</small>`:''}${n.with?`<small>${E(n.with)}</small>`:''}</div>`;
  const last=N.pop();let y='',t=last.tracks.at(-1),d=Math.floor(t.s+t.d),h=songs(last)+photos(last);$('all').textContent=`${Math.floor(d/60)}分${d%60}秒`; // いちばん新しい日＝ラストライブが主役
- $('list').innerHTML=h;h=`<h2>これまでのライブ<span>${N.length+1}回</span></h2><p id="kotowari">ネットに上げていただいていた写真を使わせていただきました。「使うな！」という人いましたら、沼田（<a href="https://x.com/numata_kenjirou">DM</a>）に連絡ください。</p><nav aria-label="年">${[...new Set(N.map(m=>m.date.slice(0,4)))].reverse().map(v=>`<button data-y="${v}">${v}</button>`).join('')}</nav>`;
+ $('list').innerHTML=h;h=`<h2>これまでのライブ<span>${N.filter(m=>!m.reigai).length+1}回</span></h2><p id="kotowari">ネットに上げていただいていた写真を使わせていただきました。「使うな！」という人いましたら、沼田（<a href="https://x.com/numata_kenjirou">DM</a>）に連絡ください。</p><nav aria-label="年">${[...new Set(N.map(m=>m.date.slice(0,4)))].reverse().map(v=>`<button data-y="${v}">${v}</button>`).join('')}</nav>`;
  for(const n of N.reverse()){
- if(n.date.slice(0,4)!==y){h+=y?'</section>':'';y=n.date.slice(0,4);h+=`<section class="nen" id="y${y}"><h3>${y}年<span>${[...N,last].filter(m=>m.date.slice(0,4)===y).length}回</span></h3>`;if(last.date.slice(0,4)===y)h+=row(last)}
+ if(n.date.slice(0,4)!==y){h+=y?'</section>':'';y=n.date.slice(0,4);h+=`<section class="nen" id="y${y}"><h3>${y}年<span>${[...N,last].filter(m=>m.date.slice(0,4)===y&&!m.reigai).length}回</span></h3>`;if(last.date.slice(0,4)===y)h+=row(last)}
  h+=row(n)+songs(n)+photos(n)}
  $('past').innerHTML=h+'</section>';$('past').querySelectorAll('nav button').forEach(b=>b.onclick=()=>$('y'+b.dataset.y).scrollIntoView());if(T.length){document.body.classList.add('has');load(0,false)}
 }).catch(()=>{$('list').textContent='読めませんでした'});
