@@ -30,7 +30,7 @@ li.on>button{background:var(--on)}li.on i,li.on b{color:#111}
 li.kl>button{padding-bottom:4px}.ka summary{display:inline-block;list-style:none;cursor:pointer;padding:4px 24px 9px 52px;font-size:14px;color:var(--ink)}.ka summary::after{content:"＋";content:"＋"/"";margin-left:6px;font-weight:900}.ka[open] summary::after{content:"−";content:"−"/"";display:inline-block;width:1em;text-align:center}.ka summary::-webkit-details-marker{display:none}.ka p{margin:0;padding:8px 12px 28px;font-size:clamp(14px,4.1vw,16px);line-height:1.9}
 .only li.h{display:none}
 figure{margin:20px 0}figure img{display:block;width:100%;height:auto}figcaption{margin-top:6px;font-size:14px;color:var(--sub)}figcaption a{color:inherit;white-space:nowrap}@media(min-width:640px){.nara{display:grid;grid-template-columns:1fr 1fr;gap:16px}.nara figure{margin-top:0}}figure.kan{max-width:440px}
-.un{margin:0 0 32px;color:var(--ink);font-size:16px}.un div{padding:8px 0}.un dt{font-weight:900;font-size:18px;line-height:1.4}.un dd{margin:2px 0 0;color:var(--sub);font-size:15px}.un a,.st a,.ato a{color:inherit}
+.un{margin:0 0 32px;color:var(--ink);font-size:16px}.un{display:grid;grid-template-columns:1fr 1fr;gap:16px}.un img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;margin-bottom:10px}.un dt{font-weight:900;font-size:18px;line-height:1.4}.un dd{margin:2px 0 0;color:var(--sub);font-size:15px}.un a,.st a,.ato a{color:inherit}
 .st{margin:0 0 32px;font-size:15px;color:var(--sub)}.st a{display:inline-block;color:var(--ink);padding:9px 16px 9px 0}.ato{margin:0;font-weight:900;font-size:20px}.ato a{display:inline-block;padding:8px 0}
 #links{margin:24px 0}#links a{color:inherit;display:inline-block;padding:10px 0}
 #bar{position:fixed;inset:auto 0 0;background:#111;color:#fff;padding:12px 16px max(12px,env(safe-area-inset-bottom))}
@@ -44,7 +44,7 @@ figure{margin:20px 0}figure img{display:block;width:100%;height:auto}figcaption{
 #ctl #play{background:var(--on);color:#111;border-color:var(--on);min-width:84px}
 #ctl #rep{padding:0;flex:none;display:grid;place-items:center}#rep svg{display:block;width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#rep text{display:none;fill:currentColor;stroke:none;font-size:12px;font-weight:900;text-anchor:middle}#ctl #rep.on{background:var(--on);color:#111;border-color:var(--on)}#rep.one text{display:block}
 @media(max-width:350px){#ctl button{font-size:12px;padding:0 7px;min-width:40px}#ctl #play{min-width:70px}}
-#list+.nara{margin-top:24px}#list+.nara>figure:first-child{margin-top:0}.sha{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:36px 0 24px}.sha h2,.sha .cr,.sha .w{grid-column:1/-1}.tei{margin:-8px 0 24px;font-size:14px;color:var(--sub)}.sha .cr{margin:0;border-top:2px solid var(--ink);padding-top:14px;font-size:15px;color:var(--sub)}.sha h2{margin:18px 0 0;font-size:17px;font-weight:900;line-height:1.4}.sha figure{margin:0}.sha a{display:block}@media(min-width:640px){.sha{gap:16px}}figure img{cursor:zoom-in}#oki{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#000;cursor:zoom-out;outline:0}#oki::backdrop{background:#000}#oki img{display:block;width:100%;height:100%;object-fit:contain}</style></head><body>
+#list+.nara{margin-top:24px}#list+.nara>figure:first-child{margin-top:0}.sha{margin:36px 0 24px}.bu{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 72px}.bu:last-child{margin-bottom:0}.sha .cr{margin-bottom:24px!important}.sha h2,.sha .cr,.sha .w{grid-column:1/-1}.tei{margin:-8px 0 24px;font-size:14px;color:var(--sub)}.sha .cr{margin:0;border-top:2px solid var(--ink);padding-top:14px;font-size:15px;color:var(--sub)}.sha h2{position:sticky;top:0;z-index:2;margin:0;padding:8px 0 10px;background:var(--bg);border-top:6px solid var(--ink);font-size:clamp(30px,5vw,44px);font-weight:900;line-height:1.25}.sha figure{margin:0}.sha a{display:block}@media(min-width:640px){.bu{gap:16px}}figure img{cursor:zoom-in}#oki{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#000;cursor:zoom-out;outline:0}#oki::backdrop{background:#000}#oki img{display:block;width:100%;height:100%;object-fit:contain}</style></head><body>
 <img id="ph" src="kao.jpg" alt="千葉ANGAの赤い幕の前に立つ沼田謙二朗">
 <header><h1>仮埋葬</h1><p id="day">沼田謙二朗ワンマンライブ<br>2026年12月18日　千葉ANGA</p><p>Photo: Genki Motoyama</p>
 <label for="only"><input type="checkbox" id="only">曲だけつづけて聴く</label></header>
@@ -54,14 +54,15 @@ figure{margin:20px 0}figure img{display:block;width:100%;height:auto}figcaption{
 <p class="tei">この二枚は、千葉ANGAの定点カメラの映像から</p>
 <p class="st">「戦没者への追悼式辞」の前の話で、スクリーンに映したサイト<br><a href="https://200.zona.media/">ロシア</a><a href="https://seohae55.org/">韓国</a><a href="https://memorial.ua/">ウクライナ</a><a href="https://vwma.org.au/explore/people/624545">ダグラス・クレイグ</a></p>
 <section class="sha"><p class="cr">ここからの写真　Photo: Genki Motoyama</p>
-<h2>リハーサル</h2>
+<div class="bu"><h2>リハーサル</h2>
 <figure class=w><a href="riha.jpg"><img src="riha.jpg" alt="客のいない千葉ANGAのステージでギターを弾いて歌う沼田謙二朗" width="1400" height="935" loading="lazy" fetchpriority="low"></a></figure>
 <figure><a href="hanten.jpg"><img src="hanten.jpg" alt="青いはんてんを着て、机の上のハーモニカを前に手もとを見る沼田謙二朗" width="1100" height="734" loading="lazy" fetchpriority="low"></a></figure>
 <figure><a href="kyokujun.jpg"><img src="kyokujun.jpg" alt="床に置いた第1部と第2部の曲順の紙" width="1100" height="734" loading="lazy" fetchpriority="low"></a></figure>
 <figure class=w><a href="uchiawase.jpg"><img src="uchiawase.jpg" alt="日記本を積んだ机をはさんで話す沼田謙二朗と水口和大さん" width="1400" height="935" loading="lazy" fetchpriority="low"></a><figcaption>物販を手伝ってくれた水口和大さんと打ち合わせ</figcaption></figure>
 <figure><a href="gita.jpg"><img src="gita.jpg" alt="ステージの前に立てたギターと、床に広げた歌詞の紙" width="734" height="1100" loading="lazy" fetchpriority="low"></a></figure>
 <figure><a href="hon.jpg"><img src="hon.jpg" alt="並んだ日記本『墓穴と石』の表紙" width="734" height="1100" loading="lazy" fetchpriority="low"></a></figure>
-<h2>第1部</h2>
+</div>
+<div class="bu"><h2>第1部</h2>
 <figure class=w><a href="mono.jpg"><img src="mono.jpg" alt="ギターを弾いて歌う沼田謙二朗、モノクロ" width="1400" height="935" loading="lazy" fetchpriority="low"></a></figure>
 <figure class=w><a href="sumaho.jpg"><img src="sumaho.jpg" alt="暗い客席で、客のスマートフォンの画面に映る、ギターを弾いて歌う沼田謙二朗" width="1400" height="933" loading="lazy" fetchpriority="low"></a></figure>
 <figure><a href="senaka.jpg"><img src="senaka.jpg" alt="青い光のなかで歌う沼田謙二朗の背中と、光る譜面台" width="1100" height="734" loading="lazy" fetchpriority="low"></a></figure>
@@ -76,7 +77,8 @@ figure{margin:20px 0}figure img{display:block;width:100%;height:auto}figcaption{
 <figure class=w><a href="butai.jpg"><img src="butai.jpg" alt="赤い幕とスクリーンのあいだに立って、ギターを弾いて歌う沼田謙二朗" width="1400" height="935" loading="lazy" fetchpriority="low"></a></figure>
 <figure class=w><a href="niyari.jpg"><img src="niyari.jpg" alt="ギターを弾いて笑う沼田謙二朗" width="1400" height="935" loading="lazy" fetchpriority="low"></a></figure>
 <figure class=w><a href="koe.jpg"><img src="koe.jpg" alt="口を大きくあけて歌う沼田謙二朗" width="1400" height="935" loading="lazy" fetchpriority="low"></a></figure>
-<h2>第2部</h2>
+</div>
+<div class="bu"><h2>第2部</h2>
 <figure class=w><a href="manazashi.jpg"><img src="manazashi.jpg" alt="ギターを弾きながら上を見る沼田謙二朗の横顔" width="1400" height="934" loading="lazy" fetchpriority="low"></a></figure>
 <figure class=w><a href="tokei.jpg"><img src="tokei.jpg" alt="時計の数字を大きく映したスクリーンの横で歌う沼田謙二朗" width="1400" height="935" loading="lazy" fetchpriority="low"></a></figure>
 <figure><a href="masshiro.jpg"><img src="masshiro.jpg" alt="真っ白なスクリーンの横で両手を広げて話す沼田謙二朗" width="1100" height="734" loading="lazy" fetchpriority="low"></a></figure>
@@ -91,7 +93,8 @@ figure{margin:20px 0}figure img{display:block;width:100%;height:auto}figcaption{
 <figure><a href="kata.jpg"><img src="kata.jpg" alt="片手をあげて歌う沼田謙二朗" width="1100" height="734" loading="lazy" fetchpriority="low"></a></figure>
 <figure class=w><a href="hirogeru.jpg"><img src="hirogeru.jpg" alt="ギターを弾き、腕をひろげて笑う沼田謙二朗" width="1400" height="935" loading="lazy" fetchpriority="low"></a></figure>
 <figure class=w><a href="noto.jpg"><img src="noto.jpg" alt="手書きの「能登はおもしろい」の紙を映したスクリーンの横で歌う沼田謙二朗" width="1400" height="935" loading="lazy" fetchpriority="low"></a></figure>
-<h2>アンコール</h2>
+</div>
+<div class="bu"><h2>アンコール</h2>
 <figure><a href="ankoru.jpg"><img src="ankoru.jpg" alt="Tシャツに着がえて、ギターを肩にかけて話す沼田謙二朗" width="1100" height="734" loading="lazy" fetchpriority="low"></a></figure>
 <figure><a href="warau.jpg"><img src="warau.jpg" alt="青い光のなか、ギターを弾いて笑う沼田謙二朗" width="1400" height="935" loading="lazy" fetchpriority="low"></a></figure>
 <figure class=w><a href="yoru.jpg"><img src="yoru.jpg" alt="照明を背に、マイクの前で遠くを見る沼田謙二朗" width="1400" height="934" loading="lazy" fetchpriority="low"></a></figure>
@@ -99,10 +102,13 @@ figure{margin:20px 0}figure img{display:block;width:100%;height:auto}figcaption{
 <figure><a href="aida.jpg"><img src="aida.jpg" alt="ANGAの幕の前で、顔をあげて目をとじる沼田謙二朗" width="1100" height="734" loading="lazy" fetchpriority="low"></a></figure>
 <figure><a href="ojigi.jpg"><img src="ojigi.jpg" alt="拍手をする客の前でおじぎをする沼田謙二朗" width="1100" height="734" loading="lazy" fetchpriority="low"></a></figure>
 <figure class=w><a href="owari.jpg"><img src="owari.jpg" alt="両手をあげる沼田謙二朗と、拍手をする客席" width="1400" height="935" loading="lazy" fetchpriority="low"></a></figure>
+</div>
+<div class="bu"><h2>物販</h2>
 <figure class=w><a href="hondana.jpg"><img src="hondana.jpg" alt="机いっぱいに並んだ日記本『墓穴と石』" width="1400" height="935" loading="lazy" fetchpriority="low"></a></figure>
+</div>
 </section>
-<dl class="un"><div><dt><a href="../../hon/">日記本『墓穴と石　避難日記二〇二六』</a></dt><dd>612ページ　約57万字　3,000円</dd></div>
-<div><dt><a href="../../cd/">CD『ローカルフォーク』</a></dt><dd>町の家　整備士編／パークハイツからくりだして／父への弔辞／横で聞いた言葉　1,500円</dd></div></dl>
+<dl class="un"><div><dt><a href="../../hon/"><img src="../../hon/jitsu1.jpg" alt="日記本『墓穴と石』の実物" width="1400" height="1400" loading="lazy" fetchpriority="low">日記本『墓穴と石　避難日記二〇二六』</a></dt><dd>612ページ　約57万字　3,000円</dd></div>
+<div><dt><a href="../../cd/"><img src="../../cd/hyoshi.jpg" alt="CD『ローカルフォーク』のジャケット。塀にうつる人の影" width="900" height="912" loading="lazy" fetchpriority="low">CD『ローカルフォーク』</a></dt><dd>町の家　整備士編／パークハイツからくりだして／父への弔辞／横で聞いた言葉　1,500円</dd></div></dl>
 <p class="ato"><a href="https://numaken.weebly.com/karimaisou.html">仮埋葬のあとがき</a></p>
 <figure class="kan"><img src="kanban.jpg" alt="千葉ANGAの赤い看板に貼られた「仮埋葬」のポスター" width="768" height="1024" loading="lazy" fetchpriority="low"></figure>
 <p id="links"><a href="https://numaken.weebly.com/">ヌマケン</a>　<a href="https://x.com/numata_kenjirou">X</a>　<a href="https://www.instagram.com/numata_kenjirou/">Instagram</a></p></main>
