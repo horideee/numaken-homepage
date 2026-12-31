@@ -1,7 +1,7 @@
 // wordsページ：words.json と words.css を読んで一覧を出す
 (function(){
  if(window.__numakenWords)return; window.__numakenWords=true;
- (function(){var s=document.createElement("script");s.src="https://horideee.github.io/numaken-homepage/hp-kazu.js?v=1";document.head.appendChild(s);})(); // ひらかれた数（hp-kazu.js）
+ (function(){var s=document.createElement("script");s.src="https://horideee.github.io/numaken-homepage/hp-kazu.js?v=2";document.head.appendChild(s);})(); // ひらかれた数（hp-kazu.js）
  var base="https://horideee.github.io/numaken-homepage/";
  var el=document.getElementById("numaken-words");
  function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}

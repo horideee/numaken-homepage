@@ -8,7 +8,7 @@
 - `words.json`: wordsページの一覧。1行が1件。`date` を書くと日付つきの行、書かないと一行だけの行になる。`note` は小さい説明、`"new": true` で「あたらしい」が付く。
 - `words.css` / `words.js`: wordsページのデザインと、読み込み役
 - `past.js`: 過去のライブ（past-live.html）の末尾に、終わったライブを schedule.json から出す。2026年12月23日までの分はWeeblyに直接書いてある。
-- `hp-kazu.js`: HPがひらかれた数と、HPのプレーヤーで押された曲の数（https://numaken.goatcounter.com/）。`loader.js`、`words.js`、`past.js`、`music/page.js` が読みこむ。Weeblyに直接書いたページ（about、仮埋葬のあとがきなど）は数えない。
+- `hp-kazu.js`: HPがひらかれた数と、HPのプレーヤーで押された曲の数（https://numaken.goatcounter.com/）。`loader.js`、`words.js`、`past.js`、`music/page.js`、`senbazuru/loader.js`、フィールドフォークが読みこむ。Weeblyに直接書いたページ（about、仮埋葬のあとがきなど）は数えない。
 - `index.html`: GitHub Pages単体プレビュー。題字とメニュー（home/music/words/about）はここにある。Weeblyでは元のヘッダーが出るので top-content.html には入れない。
 
 Weeblyトップに入っているコード（2026-12-26に切替済み。普段は触らない）:

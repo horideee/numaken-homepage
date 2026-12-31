@@ -1,7 +1,7 @@
 // 過去のライブページの末尾：schedule.json のうち、日付が過ぎたライブを出す
 (function(){
  if(window.__numakenPast)return; window.__numakenPast=true;
- (function(){var s=document.createElement("script");s.src="https://horideee.github.io/numaken-homepage/hp-kazu.js?v=1";document.head.appendChild(s);})(); // ひらかれた数（hp-kazu.js）
+ (function(){var s=document.createElement("script");s.src="https://horideee.github.io/numaken-homepage/hp-kazu.js?v=2";document.head.appendChild(s);})(); // ひらかれた数（hp-kazu.js）
  var el=document.getElementById("numaken-past");
  function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
  var today=new Date(Date.now()+9*3600*1000).toISOString().slice(0,10); // 日本時間の今日

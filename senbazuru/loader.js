@@ -1,3 +1,4 @@
+(function(){var s=document.createElement("script");s.src="https://horideee.github.io/numaken-homepage/hp-kazu.js?v=2";document.head.appendChild(s);})(); // ひらかれた数（hp-kazu.js）
 (function(){var e=document.getElementById('senba-loader');if(e&&!e.dataset.loaded)e.innerHTML='<p style="text-align:center;color:#8a8478;font-size:14px;margin:0;padding:40vh 0">読み込み中…</p>';})();
 (function(){if(document.getElementById('senba-pc-css'))return;var s=document.createElement('style');s.id='senba-pc-css';s.textContent='@media (min-width:769px){.cento-header,#navmobile,.banner-wrap{display:none!important}.main-wrap{padding-top:0!important;margin-top:0!important}#wsite-content{padding-top:0!important;margin-top:0!important}}';(document.head||document.documentElement).appendChild(s);})();
 (function(){
