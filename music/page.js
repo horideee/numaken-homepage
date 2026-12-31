@@ -1,7 +1,7 @@
 // 音源のページ：いちばん上に music.json のライブ録音、その下にCDとSoundCloud
 (function(){
  if(window.__numakenMusic)return;window.__numakenMusic=true;
- (function(){var s=document.createElement("script");s.src="https://horideee.github.io/numaken-homepage/hp-kazu.js?v=1";document.head.appendChild(s);})(); // ひらかれた数（hp-kazu.js）
+ (function(){var s=document.createElement("script");s.src="https://horideee.github.io/numaken-homepage/hp-kazu.js?v=2";document.head.appendChild(s);})(); // ひらかれた数（hp-kazu.js）
  var base="https://horideee.github.io/numaken-homepage/";
  var el=document.getElementById("numaken-music");
  function get(f){return fetch(base+f+"?v="+Date.now()).then(function(r){if(!r.ok)throw new Error(r.status);return r.text();});}
