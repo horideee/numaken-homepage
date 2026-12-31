@@ -1,5 +1,6 @@
 (function(){
  if(window.__numakenLoader)return; window.__numakenLoader=true;
+ (function(){var s=document.createElement("script");s.src="https://horideee.github.io/numaken-homepage/hp-kazu.js?v=1";document.head.appendChild(s);})(); // ひらかれた数（hp-kazu.js）
  var base="https://horideee.github.io/numaken-homepage/";
  var el=document.getElementById("numaken-content");
  if(!el){el=document.createElement("div");el.id="numaken-content";document.currentScript.parentNode.insertBefore(el,document.currentScript.nextSibling);}
