@@ -34,7 +34,7 @@ li i{font-style:normal;color:var(--sub);font-variant-numeric:tabular-nums;font-s
 li.h b{font-weight:500;font-size:15px;color:var(--sub)}
 li.on>button{background:var(--on)}li.kl>button{padding-bottom:9px}.ka summary{display:inline-block;list-style:none;cursor:pointer;padding:7px 12px 11px calc(2em + 20px);font-size:15px;color:var(--ink)}.ka summary::after{content:"＋";content:"＋"/"";margin-left:6px;font-weight:900}.ka[open] summary::after{content:"−";content:"−"/"";display:inline-block;width:1em;text-align:center}.ka summary::-webkit-details-marker{display:none}.ka p{margin:0;padding:8px 12px 28px;font-size:clamp(14px,4.1vw,16px);line-height:1.9}li.on i,li.on b{color:#111}
 .only li.h{display:none}
-figure{margin:20px 0}figure.v{max-width:440px}figure.v img{border:1px solid var(--line)}figure img{display:block;width:100%;height:auto}figcaption{margin-top:6px;font-size:14px;color:var(--sub)}
+figure{margin:20px 0}figure.v{max-width:440px}figure.v img{border:1px solid var(--line)}figure img{display:block;width:100%;height:auto}#ph,main img{cursor:zoom-in}#oki{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#000;cursor:zoom-out;outline:0}#oki::backdrop{background:#000}#oki img{display:block;width:100%;height:100%;object-fit:contain}figcaption{margin-top:6px;font-size:14px;color:var(--sub)}
 
 .kumi{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0 24px}.kumi figure{margin:0}.kumi .y,.kumi p{grid-column:1/-1}.kumi p{margin:0;font-size:14px;color:var(--sub)}
 #past h2{margin-top:48px;border-bottom:0;padding-bottom:0}#past h2 span{font-weight:500;font-size:15px;color:var(--sub);margin-left:12px}#past h3{font-weight:900;font-size:22px;line-height:1.1;margin:28px 0 0;padding-bottom:8px;border-bottom:2px solid var(--ink)}#past h2+h3{margin-top:20px}
@@ -64,6 +64,7 @@ figure{margin:20px 0}figure.v{max-width:440px}figure.v img{border:1px solid var(
 <div><dt>五十嵐しょうへい<small>ベース</small></dt><dd>いろいろバンド活動</dd><dd>櫂／Harashin.Chino&amp;Friends／無限放送29／SoberBrown／Rocket 88／YOSHIOと遊ぼうブラザーズ／バクオンズ／Pleasure／Pibotto Club　ほか</dd><dd><a href="https://x.com/_shohei_desuyo">X（しょうへいですよ。）</a></dd></div>
 <div><dt>ダイゴ<small>ドラム</small></dt><dd>千葉 八柱<a href="https://x.com/sunlitburger">SUNLIT BURGER</a>と<a href="https://x.com/SUNLITPARK2024">SUNLIT PARK</a></dd><dd>SUNLIT CURRY　ハンバーガー/カレー/イベントなどなど</dd><dd>ドラマー　無限放送29／SoberBrownなど</dd><dd><a href="https://x.com/die5carpaccio">X（ダイゴ）</a></dd></div></dl>
 </main>
+<dialog id="oki" aria-label="大きい写真。押すと閉じる"><img alt=""></dialog>
 <div id="bar"><div><div id="now"><b id="nt"></b><span id="tm"></span></div><div id="wave" role="slider" tabindex="0" aria-label="再生位置" aria-valuemin="0"></div>
 <div id="ctl"><button id="prev">前</button><button id="b10">10秒もどる</button><button id="play">聴く</button><button id="next">次</button><button id="rep" aria-label="リピート　なし"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l3 3-3 3M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 0 1-4 4H4"/><text x="12" y="16.3">1</text></svg></button></div></div></div>
 <audio id="a" preload="metadata"></audio>
@@ -125,4 +126,9 @@ Promise.all([J('nights.json'),J('kashi.json').catch(()=>({})),J('jikan.json').ca
  h+=`<div class="n${n.tracks.length?' rec':''}"><span>${md(n.date)}</span><b>${E(n.place)}</b>${n.note?`<small>${E(n.note)}</small>`:''}${n.with?`<small>${E(n.with)}</small>`:''}</div>`+songs(n)+photos(n)}
  $('past').innerHTML=h;if(T.length){document.body.classList.add('has');load(0,false)}
 }).catch(()=>{$('list').textContent='読めませんでした'});
-}</script></body></html>
+}
+// 写真を押すと大きく出る。もう一度押すか、もどるで閉じる（<base> があるので pushState にいまのアドレスを渡す）
+{const d=document.getElementById('oki'),m=d.firstChild;
+document.addEventListener('click',e=>{if(!e.target.matches('#ph,main img')||!d.showModal)return;m.src=e.target.currentSrc||e.target.src;m.alt=e.target.alt;d.showModal();history.pushState({oki:1},'',location.href)});
+d.onclick=()=>d.close();d.onclose=()=>{if(history.state?.oki)history.back()};addEventListener('popstate',()=>{if(d.open)d.close()})}
+</script></body></html>
