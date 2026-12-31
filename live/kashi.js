@@ -30,6 +30,12 @@ hikaru(p,t,shita=0){let g=null;const G=p?[...p.querySelectorAll('.gy[data-t]')].
  if(!g)return;g.classList.add('ima');g.setAttribute('aria-current','true');
  const r=g.getBoundingClientRect();if(ok&&r.height&&r.bottom>innerHeight-shita-20)scrollBy({top:r.top-(innerHeight-shita)*.35,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 }})();
+// 歌詞をひらいた曲は、題が画面の上についてくる。ついてきている題（右に↑が出る）を押すと、鳴らさずに題の場所までもどる
+{document.head.insertAdjacentHTML('beforeend','<style>li.kl:has(>.ka[open])>button{position:sticky;top:0;z-index:1;background:var(--bg)}li.kl.on:has(>.ka[open])>button{background:var(--on)}li.kl.tsuku>button{padding-block:10px;box-shadow:0 1px var(--line)}li.kl.tsuku>button>i:last-child{font-size:0}li.kl.tsuku>button>i:last-child::after{content:"↑";content:"↑"/"題の場所へもどる";font-size:20px;font-weight:900;line-height:1}</style>');
+let q=0;const miru=()=>{q=0;document.querySelectorAll('li.kl').forEach(l=>{const o=l.querySelector('.ka')?.open,r=o&&l.getBoundingClientRect();l.classList.toggle('tsuku',!!o&&r.top<-4&&r.bottom>60)})},yobu=()=>{q||=requestAnimationFrame(miru)};
+addEventListener('scroll',yobu,{passive:true});addEventListener('resize',yobu);document.addEventListener('toggle',yobu,true);
+document.addEventListener('click',e=>{const l=e.target.closest?.('li.kl.tsuku>button')?.parentNode;if(!l)return;e.preventDefault();e.stopPropagation();
+ scrollBy({top:l.getBoundingClientRect().top,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},true)}
 // スペースキーで再生と停止。Tabキーでボタンを選んでいるときと、字を打つ欄では、いつものスペースのまま
 {let tab=false;addEventListener('pointerdown',()=>{tab=false},true);
 const sp=e=>{if(e.code!=='Space'||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;const f=document.activeElement;
