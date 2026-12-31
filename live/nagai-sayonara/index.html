@@ -117,7 +117,7 @@ const J=f=>fetch(f,{cache:'no-cache'}).then(r=>r.json());
 Promise.all([J('nights.json'),J('kashi.json').catch(()=>({})),J('jikan.json').catch(()=>({}))]).then(([N,K,Z])=>{ // kashi.json＝題ごとの歌詞、jikan.json＝行ごとの時刻（live/kashi.js）。あれば曲の下に「歌詞」が出る
  const songs=n=>{let q=0;return n.tracks.length?'<ol>'+n.tracks.map((x,j)=>{const i=T.push({...x,date:n.date,place:n.place,src:n.all||x.f,s:n.all?x.s:0,e:n.all&&n.tracks[j+1]?.s})-1;const l=x.k==='曲'&&K[x.t];return `<li class="${x.k==='話'?'h':l?'kl':''}" id="r${i}"><button data-i="${i}"><i>${x.k==='曲'?(x.n?E(x.n):++q):''}</i><b>${E(name(x))}</b><i>${F(x.d)}</i></button>${l?`<details class="ka"><summary>歌詞</summary><p>${Kashi.html(l,Z[x.t])}</p></details>`:''}</li>`}).join('')+'</ol>':''};
  // 写真。{"by":撮った人,"kumi":[…]} と書くと、二列に組んで名前を一回だけ出す（"y":1 は横いっぱい）
- const pic=p=>p.kumi?`<div class="kumi">${p.kumi.map(pic).join('')}<p>${E(p.by)}</p></div>`:`<figure class="${p.h>p.w?'v':p.y?'y':''}"><img src="${E(p.f)}" alt="${E(p.alt)}" width="${p.w}" height="${p.h}" loading="lazy">${p.t?`<figcaption>${E(p.t)}</figcaption>`:''}</figure>`;
+ const pic=p=>p.kumi?`<div class="kumi">${p.kumi.map(pic).join('')}<p>${E(p.by)}</p></div>`:`<figure class="${p.h>p.w?'v':p.y?'y':''}"><img src="${E(p.f)}" alt="${E(p.alt)}" width="${p.w}" height="${p.h}" loading="lazy">${p.t?`<figcaption>${E(p.t)}${p.u?`　<a href="${E(p.u)}">動画</a>`:''}</figcaption>`:''}</figure>`;
  const photos=n=>(n.photos||[]).map(pic).join('');
  const last=N.pop();let y='',t=last.tracks.at(-1),d=Math.floor(t.s+t.d),h=songs(last)+photos(last);$('all').textContent=`${Math.floor(d/60)}分${d%60}秒`; // いちばん新しい日＝ラストライブが主役
  $('list').innerHTML=h;h=`<h2>これまでのライブ<span>${N.length}回</span></h2>`;
