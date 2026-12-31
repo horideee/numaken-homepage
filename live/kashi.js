@@ -1,9 +1,10 @@
-// 歌詞の行を押すとその時間に飛び、歌っている行にうすい灰色の印がつく部品。録音のページで共通に使う。
+// 歌詞の行を押すとその時間に飛び、歌っている行に、段の幅いっぱいの帯がつく部品。録音のページで共通に使う。
+// 帯の色はページの :root で決める：--uta（帯）、--utaji（字）、--utabo（左の太い線）。なければ、うすい灰色。
 // 時刻は jikan.json：{"題":[[歌いはじめ,歌いおわり,"行"],…]}。秒は曲の始まりから。
 // 紙の歌詞より多くくりかえして歌った行は、4つめに [[始,終],…] でその分の時刻を足す（印がもう一度その行にもどる）。
 // 行の文字で結びつけるので、kashi.json の歌詞を少し直しても、直した行だけ前後から割りふる。
 const Kashi=(()=>{
-document.head.insertAdjacentHTML('beforeend','<style>.gy{display:block;width:fit-content;margin-left:-6px;padding:0 6px;border-radius:3px}.gy[data-t]{cursor:pointer}.gy.ren{margin-top:1.9em}.gy.ima{background:light-dark(#ececec,#2b2b2b);box-shadow:inset 3px 0 light-dark(#111,#f4f4f4)}.gy:focus-visible{outline:3px solid #06f}.gy span{display:inline-block}@media(hover:hover){.gy[data-t]:not(.ima):hover{background:light-dark(#f5f5f5,#1f1f1f)}}</style>');
+document.head.insertAdjacentHTML('beforeend','<style>.gy{display:block;width:fit-content;margin-left:-6px;padding:0 6px;border-radius:3px}.gy[data-t]{cursor:pointer}.gy.ren{margin-top:1.9em}.gy.ima{width:auto;margin-right:-12px;background:var(--uta,light-dark(#ececec,#2b2b2b));color:var(--utaji,inherit);box-shadow:inset 6px 0 var(--utabo,light-dark(#111,#f4f4f4));padding-left:12px;margin-left:-12px;border-radius:0}.gy:focus-visible{outline:3px solid #06f}.gy span{display:inline-block}@media(hover:hover){.gy[data-t]:not(.ima):hover{background:light-dark(#f5f5f5,#1f1f1f)}}</style>');
 const E=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 function awase(L,J){const R=L.map(()=>null);let j=0;
  L.forEach((l,i)=>{for(let k=j;k<Math.min(J.length,j+4);k++)if(J[k][2]===l){R[i]=[J[k][0],J[k][1],J[k][3]||[]];j=k+1;return}});
