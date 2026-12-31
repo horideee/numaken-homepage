@@ -13,4 +13,12 @@ document.addEventListener('click',e=>{if(!e.target.closest?.('#kiku,#play,#next,
  setTimeout(()=>{const l=document.querySelector('#list li.on');if(!l||l.id===mae||document.getElementById('play').textContent!=='とめる')return;mae=l.id;
   const t=l.querySelector('b').textContent,n=dai+'：'+(t==='話'?'話 '+l.id.slice(1):t);
   yomi.then(()=>window.goatcounter.count({path:n,title:n,event:true}))},400)},true);
+// 曲（朗読も）は、8割ぶん聴かれたら「（8割）」を送る。実際に鳴った秒だけ足すので、早送りで飛ばしたところは数えない。流れでつぎに進んだ曲も入る。
+const kiita={};let li='',ato=0;
+new MutationObserver(()=>{const l=document.querySelector('#list li.on'),m=/^(\d+):(\d+) \/ (\d+):(\d+)$/.exec(document.getElementById('tm').textContent);if(!l||!m)return;
+ const t=m[1]*60+ +m[2],zen=m[3]*60+ +m[4],d=t-ato,onaji=li===l.id;li=l.id;ato=t;
+ if(!onaji||l.classList.contains('h')||d<=0||d>3||document.getElementById('play').textContent!=='とめる')return;
+ const k=kiita[li]||=({s:0});k.s+=d;
+ if(!k.okutta&&zen&&k.s>=zen*.8){k.okutta=true;const n=dai+'：'+l.querySelector('b').textContent+'（8割）';yomi.then(()=>window.goatcounter.count({path:n,title:n,event:true}))}
+}).observe(document.getElementById('tm'),{childList:true,characterData:true,subtree:true});
 }}
