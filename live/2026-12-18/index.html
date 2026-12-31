@@ -277,5 +277,6 @@ a.addEventListener('loadedmetadata',()=>setTimeout(nokori,200),{once:true});
 <script>{// 写真を押すと、同じページで大きく出る。もう一度押す、Esc、もどる、で消える（音は止まらない）
 const d=document.getElementById('oki'),m=d.firstChild;
 document.querySelector('main').addEventListener('click',e=>{const f=e.target.closest('figure'),i=f&&(e.target.closest('figure>a')||e.target.matches('img'))&&f.querySelector('img');if(!i||e.ctrlKey||e.metaKey||e.shiftKey||!d.showModal)return;e.preventDefault();m.src=i.currentSrc||i.src;m.alt=i.alt;d.showModal();history.pushState({oki:1},'')});
+{const p=document.getElementById('ph'),o=()=>{if(!d.showModal)return;m.src='kao.jpg';m.alt=p.alt;d.showModal();history.pushState({oki:1},'')};p.style.cursor='zoom-in';p.tabIndex=0;p.setAttribute('role','button');p.setAttribute('aria-label',p.alt+'。押すと写真ぜんたいが出る');p.onclick=o;p.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();o()}}} // 上の写真は、押すと切っていない全体が出る
 d.onclick=()=>d.close();d.onclose=()=>{if(history.state?.oki)history.back()};addEventListener('popstate',()=>{if(d.open)d.close()});
 }</script></body></html>
