@@ -44,15 +44,16 @@ figure{margin:20px 0}figure img{display:block;width:100%;height:auto}figcaption{
 #ctl #play{background:var(--on);color:#111;border-color:var(--on);min-width:84px}
 #ctl #rep{padding:0;flex:none;display:grid;place-items:center}#rep svg{display:block;width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#rep text{display:none;fill:currentColor;stroke:none;font-size:12px;font-weight:900;text-anchor:middle}#ctl #rep.on{background:var(--on);color:#111;border-color:var(--on)}#rep.one text{display:block}
 @media(max-width:350px){#ctl button{font-size:12px;padding:0 7px;min-width:40px}#ctl #play{min-width:70px}}
-#list+.nara{margin-top:24px}#list+.nara>figure:first-child{margin-top:0}.sha{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:36px 0 24px}.sha h2,.sha .cr,.sha .w{grid-column:1/-1}.sha .cr{margin:0;font-size:15px;color:var(--sub)}.sha h2{margin:18px 0 0;font-size:17px;font-weight:900;line-height:1.4}.sha figure{margin:0}.sha a{display:block}@media(min-width:640px){.sha{gap:16px}}</style></head><body>
+#list+.nara{margin-top:24px}#list+.nara>figure:first-child{margin-top:0}.sha{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:36px 0 24px}.sha h2,.sha .cr,.sha .w{grid-column:1/-1}.tei{margin:-8px 0 24px;font-size:14px;color:var(--sub)}.sha .cr{margin:0;border-top:2px solid var(--ink);padding-top:14px;font-size:15px;color:var(--sub)}.sha h2{margin:18px 0 0;font-size:17px;font-weight:900;line-height:1.4}.sha figure{margin:0}.sha a{display:block}@media(min-width:640px){.sha{gap:16px}}figure img{cursor:zoom-in}#oki{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#000;cursor:zoom-out;outline:0}#oki::backdrop{background:#000}#oki img{display:block;width:100%;height:100%;object-fit:contain}</style></head><body>
 <img id="ph" src="kao.jpg" alt="千葉ANGAの赤い幕の前に立つ沼田謙二朗">
 <header><h1>仮埋葬</h1><p id="day">沼田謙二朗ワンマンライブ<br>2026年12月18日　千葉ANGA</p><p>Photo: Genki Motoyama</p>
 <label for="only"><input type="checkbox" id="only">曲だけつづけて聴く</label></header>
 <main><ol id="list"></ol>
 <div class="nara"><figure><img src="bochi.jpg" alt="スクリーンに映した墓地を手で指して話す沼田謙二朗" width="1280" height="720" loading="lazy"><figcaption>横浜・保土ヶ谷の英連邦戦死者墓地</figcaption></figure>
 <figure><img src="kazu.jpg" alt="スクリーンに英語で「Our count of Russian soldiers killed in the war against Ukraine　300 131」" width="1280" height="720" loading="lazy"><figcaption>ロシアの戦死者の名前を、国ではなく記者たちが集めている<a href="https://200.zona.media/">サイト</a></figcaption></figure></div>
+<p class="tei">この二枚は、千葉ANGAの定点カメラの映像から</p>
 <p class="st">「戦没者への追悼式辞」の前の話で、スクリーンに映したサイト<br><a href="https://200.zona.media/">ロシア</a><a href="https://seohae55.org/">韓国</a><a href="https://memorial.ua/">ウクライナ</a><a href="https://vwma.org.au/explore/people/624545">ダグラス・クレイグ</a></p>
-<section class="sha"><p class="cr">Photo: Genki Motoyama</p>
+<section class="sha"><p class="cr">ここからの写真　Photo: Genki Motoyama</p>
 <h2>リハーサル</h2>
 <figure class=w><a href="riha.jpg"><img src="riha.jpg" alt="客のいない千葉ANGAのステージでギターを弾いて歌う沼田謙二朗" width="1400" height="935" loading="lazy"></a></figure>
 <figure><a href="hanten.jpg"><img src="hanten.jpg" alt="青いはんてんを着て、机の上のハーモニカを前に手もとを見る沼田謙二朗" width="1100" height="734" loading="lazy"></a></figure>
@@ -78,6 +79,7 @@ figure{margin:20px 0}figure img{display:block;width:100%;height:auto}figcaption{
 <p id="links"><a href="https://numaken.weebly.com/">ヌマケン</a>　<a href="https://x.com/numata_kenjirou">X</a>　<a href="https://www.instagram.com/numata_kenjirou/">Instagram</a></p></main>
 <div id="bar"><div><div id="now"><b id="nt"></b><span id="tm"></span></div><div id="wave" role="slider" tabindex="0" aria-label="再生位置" aria-valuemin="0"></div>
 <div id="ctl"><button id="prev">前</button><button id="b10">10秒もどる</button><button id="play">聴く</button><button id="next">次</button><button id="rep" aria-label="リピート　なし"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l3 3-3 3M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 0 1-4 4H4"/><text x="12" y="16.3">1</text></svg></button></div></div></div>
+<dialog id="oki" aria-label="大きい写真。押すと閉じる"><img alt=""></dialog>
 <audio id="a" preload="metadata"></audio>
 <script src="../kashi.js?v=3"></script>
 <script>{
@@ -159,4 +161,9 @@ $('only').onchange=()=>{const o=$('only').checked;document.body.classList.toggle
 try{if(localStorage.only){$('only').checked=true;document.body.classList.add('only')}}catch(e){}
 if('mediaSession'in navigator){const m=navigator.mediaSession;m.setActionHandler('nexttrack',()=>go(1,true));m.setActionHandler('previoustrack',()=>go(-1,true));m.setActionHandler('seekto',d=>seek(d.seekTime))}
 load($('only').checked?1:0,false);
+}</script>
+<script>{// 写真を押すと、同じページで大きく出る。もう一度押す、Esc、もどる、で消える（音は止まらない）
+const d=document.getElementById('oki'),m=d.firstChild;
+document.querySelector('main').addEventListener('click',e=>{const f=e.target.closest('figure'),i=f&&(e.target.closest('figure>a')||e.target.matches('img'))&&f.querySelector('img');if(!i||e.ctrlKey||e.metaKey||e.shiftKey||!d.showModal)return;e.preventDefault();m.src=i.currentSrc||i.src;m.alt=i.alt;d.showModal();history.pushState({oki:1},'')});
+d.onclick=()=>d.close();d.onclose=()=>{if(history.state?.oki)history.back()};addEventListener('popstate',()=>{if(d.open)d.close()});
 }</script></body></html>
