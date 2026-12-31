@@ -24,7 +24,7 @@ input{width:22px;height:22px;accent-color:var(--ink)}
 h2{font-weight:900;font-size:28px;line-height:1.1;margin:36px 0 0;padding-bottom:8px;border-bottom:2px solid var(--ink)}
 .n{display:grid;grid-template-columns:7em minmax(0,1fr);gap:0 8px;padding:12px;border-bottom:1px solid var(--line)}
 .n span{color:var(--sub);font-variant-numeric:tabular-nums}.n small{grid-column:2;font-size:14px;color:var(--sub)}
-.n.rec{border:0;padding-top:20px}.n.rec b{font-weight:900;font-size:20px;line-height:1.3}
+.n em{font-style:normal;font-weight:500;font-size:12px;color:var(--sub);margin-right:6px}.n.rec{border:0;padding-top:20px}.n.rec b{font-weight:900;font-size:20px;line-height:1.3}
 ol{list-style:none;margin:0;padding:0;border-bottom:1px solid var(--line)}
 li{border-top:1px solid var(--line)}
 li button{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:2px 8px;align-items:baseline;padding:13px 12px;cursor:pointer}
@@ -120,11 +120,11 @@ Promise.all([J('nights.json'),J('kashi.json').catch(()=>({})),J('jikan.json').ca
  const src=(t,u)=>u?E(t).replace(/[^\u3000]+$/,m=>`<a class="de" href="${E(u)}">${m}</a>`):E(t); // u＝元の投稿。「〇〇のXから」だけをリンクにする
  const pic=p=>p.kumi?`<div class="kumi">${p.kumi.map(pic).join('')}<p>${src(p.by,p.u)}</p></div>`:`<figure class="${p.h>p.w?'v':p.y?'y':''}"><img src="${E(p.f)}" alt="${E(p.alt)}" width="${p.w}" height="${p.h}" loading="lazy">${p.t?`<figcaption>${src(p.t,p.u)}</figcaption>`:''}</figure>`;
  const photos=n=>(n.photos||[]).map(pic).join('')+(n.douga?`<ul class="dg">${n.douga.map(v=>`<li><a href="${E(v.u)}">動画</a>${E(v.t)}</li>`).join('')}</ul>`:''); // 動画はXへのリンク
- const row=n=>`<div class="n${n.tracks.length&&n!==last?' rec':''}"><span>${md(n.date)}</span><b>${E(n.place)}</b>${n.note?`<small>${E(n.note)}</small>`:''}${n.with?`<small>${E(n.with)}</small>`:''}${n.x?`<small>${n.x.map(v=>`<a class="de" href="${E(v.u)}">${E(v.t)}</a>`).join('　')}</small>`:''}</div>`;
+ const row=n=>`<div class="n${n.tracks.length&&n!==last?' rec':''}"><span>${n.bangai?'<em>番外編</em>':''}${md(n.date)}</span><b>${E(n.place)}</b>${n.note?`<small>${E(n.note)}</small>`:''}${n.with?`<small>${E(n.with)}</small>`:''}${n.x?`<small>${n.x.map(v=>`<a class="de" href="${E(v.u)}">${E(v.t)}</a>`).join('　')}</small>`:''}</div>`;
  const last=N.pop();let y='',t=last.tracks.at(-1),d=Math.floor(t.s+t.d),h=songs(last)+photos(last);$('all').textContent=`${Math.floor(d/60)}分${d%60}秒`; // いちばん新しい日＝ラストライブが主役
- $('list').innerHTML=h;h=`<h2>これまでのライブ<span>${N.filter(m=>!m.reigai).length+1}回</span></h2><p id="kotowari">ネットに上げていただいていた写真を使わせていただきました。「使うな！」という人いましたら、沼田（<a href="https://x.com/numata_kenjirou">DM</a>）に連絡ください。</p><nav aria-label="年">${[...new Set(N.map(m=>m.date.slice(0,4)))].reverse().map(v=>`<button data-y="${v}">${v}</button>`).join('')}</nav>`;
+ $('list').innerHTML=h;h=`<h2>これまでのライブ<span>${N.filter(m=>!m.bangai).length+1}回</span></h2><p id="kotowari">ネットに上げていただいていた写真を使わせていただきました。「使うな！」という人いましたら、沼田（<a href="https://x.com/numata_kenjirou">DM</a>）に連絡ください。</p><nav aria-label="年">${[...new Set(N.map(m=>m.date.slice(0,4)))].reverse().map(v=>`<button data-y="${v}">${v}</button>`).join('')}</nav>`;
  for(const n of N.reverse()){
- if(n.date.slice(0,4)!==y){h+=y?'</section>':'';y=n.date.slice(0,4);h+=`<section class="nen" id="y${y}"><h3>${y}年<span>${[...N,last].filter(m=>m.date.slice(0,4)===y&&!m.reigai).length}回</span></h3>`;if(last.date.slice(0,4)===y)h+=row(last)}
+ if(n.date.slice(0,4)!==y){h+=y?'</section>':'';y=n.date.slice(0,4);h+=`<section class="nen" id="y${y}"><h3>${y}年<span>${[...N,last].filter(m=>m.date.slice(0,4)===y&&!m.bangai).length}回</span></h3>`;if(last.date.slice(0,4)===y)h+=row(last)}
  h+=row(n)+songs(n)+photos(n)}
  $('past').innerHTML=h+'</section>';$('past').querySelectorAll('nav button').forEach(b=>b.onclick=()=>$('y'+b.dataset.y).scrollIntoView());if(T.length){document.body.classList.add('has');load(0,false)}
 }).catch(()=>{$('list').textContent='読めませんでした'});
