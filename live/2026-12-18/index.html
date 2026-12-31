@@ -211,7 +211,7 @@ const T=[{"k":"話","t":"イントロ","p":1,"d":128,"s":0.0,"e":127.5,"w":"1668
 {"k":"曲","t":"小さな歌","n":"en.","p":2,"d":410,"s":3922.5,"w":"634222434545555555686777998888887754435310312132331587444688888898898899889888988882000014"}];
 const $=i=>document.getElementById(i),F=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 // 一晩を切れ目のない音（休憩の前 zenhan、後 kohan）で鳴らし、いまどの曲かは時刻（s から e）で決める
-const A=['','zenhan.mp3?v=8','kohan.mp3?v=8'],spot=i=>({f:A[T[i].p],s:T[i].s,e:T[i].e});
+const A=['','zenhan.mp3?v=9','kohan.mp3?v=9'],spot=i=>({f:A[T[i].p],s:T[i].s,e:T[i].e});
 let c=0,n=0,X=null,drag=false,rep=0,tid=0;
 // 音の部品は二つ（第1部と第2部）。鳴らすのは a。f はファイル、want は飛びたい時刻、b はまるごと読んだもの、t は押されるまえに合わせてある時刻
 const Y=[$('a'),new Audio];Y.forEach(e=>{e.preload='metadata';e.f='';e.want=e.t=null});let a=Y[0];
