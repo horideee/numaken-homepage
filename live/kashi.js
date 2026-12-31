@@ -31,20 +31,21 @@ hikaru(p,t,shita=0){let g=null;const G=p?[...p.querySelectorAll('.gy[data-t]')].
  const r=g.getBoundingClientRect();if(ok&&r.height&&r.bottom>innerHeight-shita-20)scrollBy({top:r.top-(innerHeight-shita)*.35,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 }})();
 // 再生中の曲は、題が画面の上についてくる（#ue）。ページのいちばん下まで離れない。
+// 題がまだ画面より下にあるときは、下の再生の帯のすぐ上についてくる（右は↓）。
 // 再生中でない曲は、歌詞をひらいているときだけ、その下に題がついてきて、歌詞をこえたら離れる
 // ついてきている題（右に↑が出る）を押すと、鳴らさずに題の場所までもどる
-{document.head.insertAdjacentHTML('beforeend','<style>#ue{position:fixed;z-index:4;top:0;margin:0;padding:0;list-style:none}#ue[hidden]{display:none}#ue li{border:0}#ue button{background:var(--on)}#ue b,#ue i{color:inherit}li.kl:not(.on):has(>.ka[open])>button{position:sticky;top:var(--ue,0px);z-index:3;background:var(--bg)}li.tsuku>button{padding-block:10px;box-shadow:0 1px var(--line)}li.tsuku>button>i:last-child{font-size:0}li.tsuku>button>i:last-child::after{content:"↑";content:"↑"/"題の場所へもどる";font-size:20px;font-weight:900;line-height:1}</style>');
+{document.head.insertAdjacentHTML('beforeend','<style>#ue{position:fixed;z-index:4;margin:0;padding:0;list-style:none}#ue[hidden]{display:none}#ue li{border:0}#ue button{background:var(--on)}#ue b,#ue i{color:inherit}li.kl:not(.on):has(>.ka[open])>button{position:sticky;top:var(--ue,0px);z-index:3;background:var(--bg)}li.tsuku>button{padding-block:10px;box-shadow:0 1px var(--line)}li.tsuku>button>i:last-child{font-size:0}li.tsuku>button>i:last-child::after{content:"↑";content:"↑"/"題の場所へもどる";font-size:20px;font-weight:900;line-height:1}#ue.shita button{box-shadow:0 -1px var(--line)}#ue.shita button>i:last-child::after{content:"↓";content:"↓"/"題の場所へ行く"}</style>');
 const ue=document.createElement('ul');ue.id='ue';ue.hidden=true;document.body.append(ue);
 let q=0,naru=false,mae=null;const R=e=>e.getBoundingClientRect(),miru=()=>{q=0;naru||=document.getElementById('play')?.textContent.trim()==='とめる'; // 一度鳴らすまでは出さない
- const o=document.querySelector('#list li.on,#past li.on'),r=o&&R(o),de=!!(naru&&o&&r.height&&r.top<-1);
+ const o=document.querySelector('#list li.on,#past li.on'),r=o&&R(o),bar=document.getElementById('bar'),y=R(bar).top,shita=!!r&&R(o.querySelector('button')).bottom>y+1,de=!!(naru&&o&&r.height&&(r.top<-1||shita));
  if(de){if(mae!==o){mae=o;ue.innerHTML=`<li class="tsuku${o.classList.contains('h')?' h':''}">${o.querySelector('button').outerHTML}</li>`;ue.style.color=getComputedStyle(o.querySelector('b')).color}
-  ue.style.left=r.left+'px';ue.style.width=r.width+'px'}
- ue.hidden=!de;const h=de?ue.offsetHeight:0;document.documentElement.style.setProperty('--ue',h+'px');
+  ue.classList.toggle('shita',shita);ue.style.top=shita?'auto':0;ue.style.bottom=shita?bar.offsetHeight-1+'px':'auto';ue.style.left=r.left+'px';ue.style.width=r.width+'px'}
+ ue.hidden=!de;const h=de&&!shita?ue.offsetHeight:0;document.documentElement.style.setProperty('--ue',h+'px');
  document.querySelectorAll('li.kl').forEach(l=>{const k=!l.classList.contains('on')&&l.querySelector('.ka')?.open,r=k&&R(l);l.classList.toggle('tsuku',!!k&&r.top<h-4&&r.bottom>h+60)})},yobu=()=>{q||=requestAnimationFrame(miru)};
 addEventListener('scroll',yobu,{passive:true});addEventListener('resize',yobu);document.addEventListener('toggle',yobu,true);
 new MutationObserver(yobu).observe(document.body,{subtree:true,childList:true,attributeFilter:['class']});
 document.addEventListener('click',e=>{const b=e.target.closest?.('li.tsuku>button');if(!b)return;e.preventDefault();e.stopPropagation();const u=ue.contains(b),l=u?mae:b.parentNode;
- scrollBy({top:R(l).top-(u?0:ue.offsetHeight),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},true)}
+ scrollBy({top:R(l).top-(u||ue.classList.contains('shita')?0:ue.offsetHeight),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},true)}
 // スペースキーで再生と停止。Tabキーでボタンを選んでいるときと、字を打つ欄では、いつものスペースのまま
 {let tab=false;addEventListener('pointerdown',()=>{tab=false},true);
 const sp=e=>{if(e.code!=='Space'||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;const f=document.activeElement;
