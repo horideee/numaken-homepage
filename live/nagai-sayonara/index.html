@@ -72,7 +72,7 @@ figure{margin:20px 0}figure.v{max-width:440px}#past figure.v{max-width:280px}#pa
 <div id="ctl"><button id="prev">前</button><button id="b10">10秒もどる</button><button id="play">聴く</button><button id="next">次</button><button id="rep" aria-label="リピート　なし"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l3 3-3 3M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 0 1-4 4H4"/><text x="12" y="16.3">1</text></svg></button></div></div></div>
 <audio id="a" preload="metadata"></audio>
 <script src="../kashi.js?v=8"></script>
-<script src="../kazu.js?v=2" data-dai="長いさよなら"></script>
+<script src="../kazu.js?v=3" data-dai="長いさよなら"></script>
 <script>{
 // 録音は nights.json の tracks に足す。{"k":"曲"か"話","t":題,"d":秒,"f":音のファイル,"w":波形90文字,"s":all のなかの始まりの秒}
 const $=i=>document.getElementById(i),a=$('a'),F=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
