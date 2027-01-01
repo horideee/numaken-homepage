@@ -70,4 +70,5 @@
 .nk .nkReserve{display:inline-block;margin:8px 0 2px;padding:5px 16px;border:1px solid var(--ink);font-size:13px;font-weight:400;line-height:1.6;text-decoration:none!important}
 .nk .nkReserve:hover{border-color:var(--r)}
 /* 定住ボーイズ「長いさよなら」への入り口（写真のすぐ下） */
+.nk .nkKari{margin:14px 0 0}.nk .nkKari a{display:block;padding:14px 16px;background:#151310;color:#fff!important;text-align:center;font-weight:bold;font-size:16px;text-decoration:none!important}
 .nk .nkNagai{margin:10px 0 0}.nk .nkNagai a{display:block;padding:12px;border:1px solid var(--ink)!important;text-align:center;font-weight:bold;font-size:16px;text-decoration:none!important}
